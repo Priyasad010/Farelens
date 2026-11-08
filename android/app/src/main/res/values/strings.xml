@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RideProfitAnalyzer</string>
+
+    <!-- Accessibility service -->
+    <string name="accessibility_service_label">RideProfitAnalyzer Ride Reader</string>
+    <string name="accessibility_service_description">Reads the fare and trip distance shown on PickMe and Uber ride requests so RideProfitAnalyzer can display your profit per kilometre in real time. Only PickMe and Uber screens are read. No personal data, passwords, or messages are collected.</string>
+
+    <!-- Overlay foreground service -->
+    <string name="fgs_special_use_reason">Displays a floating overlay with real-time profit per kilometre on top of ride-hailing driver apps.</string>
+
+    <!-- Notification channel -->
+    <string name="notification_channel_name">Profit overlay</string>
+    <string name="notification_channel_description">Shows while the profit/km overlay is active.</string>
+    <string name="notification_overlay_title">RideProfitAnalyzer is active</string>
+    <string name="notification_overlay_text">Watching for PickMe and Uber ride requests.</string>
+    <string name="notification_action_stop">Stop</string>
+</resources>

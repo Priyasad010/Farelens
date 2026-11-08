@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    RideReaderService configuration.
+
+    - Events: window state changes (new ride request screen opens),
+      content changes (fare/distance text updates), and text changes.
+    - packageNames restricts events to PickMe and Uber only, so we never
+      read content from unrelated apps.
+    - flagReportViewIds exposes view resource IDs, which are more stable
+      for parsing than visible text.
+    - notificationTimeout throttles bursts of content-changed events.
+-->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged|typeViewTextChanged"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagReportViewIds|flagIncludeNotImportantViews|flagRetrieveInteractiveWindows"
+    android:canRetrieveWindowContent="true"
+    android:description="@string/accessibility_service_description"
+    android:notificationTimeout="100"
+    android:packageNames="com.pickme.driver,com.pickme.passenger,com.ubercab.driver,com.ubercab"
+    android:settingsActivity="com.rideprofitanalyzer.ui.main.MainActivity" />
