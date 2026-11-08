@@ -48,19 +48,8 @@ object Constants {
         const val UBER = 0.20
     }
 
-    // ---------------------------------------------------------------------
-    // Default fuel cost per km (LKR/km), by vehicle type.
-    // Based on approx. LKR 300/L petrol and typical Sri Lankan fuel economy.
-    // ---------------------------------------------------------------------
-    enum class VehicleType(val defaultFuelCostPerKm: Double) {
-        BIKE(7.5),        // ~40 km/L
-        TUK(12.0),        // ~25 km/L three-wheeler
-        CAR_MINI(20.0),   // ~15 km/L (e.g. Alto, Wagon R)
-        CAR(25.0),        // ~12 km/L sedan
-        VAN(33.0),        // ~9 km/L
-    }
-
-    val DEFAULT_VEHICLE_TYPE = VehicleType.TUK
+    // Default running costs per vehicle type live in
+    // com.rideprofitanalyzer.data.model.VehicleType.
 
     // ---------------------------------------------------------------------
     // Profitability thresholds (net profit LKR per km)
