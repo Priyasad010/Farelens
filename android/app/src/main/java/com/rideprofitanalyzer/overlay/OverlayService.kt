@@ -1,11 +1,376 @@
 package com.rideprofitanalyzer.overlay
 
-import android.app.Service
+import android.annotation.SuppressLint
+import android.app.Notification
+import android.app.PendingIntent
+import android.content.Context
 import android.content.Intent
-import android.os.IBinder
+import android.content.pm.ServiceInfo
+import android.graphics.PixelFormat
+import android.os.Build
+import android.provider.Settings
+import android.util.Log
+import android.view.Gravity
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewConfiguration
+import android.view.WindowManager
+import androidx.core.app.NotificationChannelCompat
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.app.ServiceCompat
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.LifecycleService
+import androidx.lifecycle.lifecycleScope
+import com.rideprofitanalyzer.R
+import com.rideprofitanalyzer.data.RideEventBus
+import com.rideprofitanalyzer.data.db.AppDatabase
+import com.rideprofitanalyzer.data.model.VehicleProfile
+import com.rideprofitanalyzer.domain.FareCalculator
+import com.rideprofitanalyzer.domain.model.RideData
+import com.rideprofitanalyzer.ui.main.MainActivity
+import com.rideprofitanalyzer.utils.Constants
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.launch
+import kotlin.math.hypot
+import kotlin.math.roundToInt
 
-/** Phase 4: foreground service hosting the profit/km overlay. Stub only. */
-class OverlayService : Service() {
+/**
+ * Foreground service that draws the floating profit/km card over PickMe / Uber.
+ *
+ * ## Data flow
+ * [RideEventBus.rides] (from RideReaderService) is combined with the active
+ * [VehicleProfile] from Room. Each combination is run through
+ * [FareCalculator] and rendered by [RideOverlayView]. Changing the active
+ * vehicle re-renders the current ride immediately.
+ *
+ * ## Lifecycle
+ * Extends [LifecycleService], so [lifecycleScope] is cancelled automatically
+ * in onDestroy and no collection outlives the service.
+ *
+ * ## Starting
+ * Use [OverlayService.start]. The overlay needs SYSTEM_ALERT_WINDOW
+ * ("Display over other apps"). Holding it also exempts us from Android 12+
+ * background foreground-service start limits, so BootReceiver can start us.
+ */
+class OverlayService : LifecycleService() {
 
-    override fun onBind(intent: Intent?): IBinder? = null
+    private val windowManager by lazy { getSystemService(WindowManager::class.java) }
+
+    private var overlayView: RideOverlayView? = null
+    private var overlayParams: WindowManager.LayoutParams? = null
+    private var collectJob: Job? = null
+
+    // ---------------------------------------------------------------------
+    // Service lifecycle
+    // ---------------------------------------------------------------------
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        super.onStartCommand(intent, flags, startId)
+
+        if (intent?.action == Constants.Actions.STOP_OVERLAY) {
+            shutdown()
+            return START_NOT_STICKY
+        }
+
+        // Must run first: after startForegroundService() the system gives us a
+        // few seconds to call startForeground(), even if we then stop.
+        if (!startInForeground()) {
+            shutdown()
+            return START_NOT_STICKY
+        }
+
+        if (!Settings.canDrawOverlays(this)) {
+            Log.w(TAG, "SYSTEM_ALERT_WINDOW not granted; stopping overlay")
+            shutdown()
+            return START_NOT_STICKY
+        }
+
+        // onStartCommand runs again on every start() call; only add the view once.
+        if (overlayView == null && !showOverlay()) {
+            shutdown()
+            return START_NOT_STICKY
+        }
+
+        startCollecting()
+
+        // Restarted after being killed for memory; a null intent means "start".
+        return START_STICKY
+    }
+
+    override fun onDestroy() {
+        removeOverlay()
+        super.onDestroy()
+    }
+
+    private fun shutdown() {
+        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+        stopSelf()
+    }
+
+    // ---------------------------------------------------------------------
+    // Foreground notification
+    // ---------------------------------------------------------------------
+
+    /** @return false if Android refused the foreground start. */
+    private fun startInForeground(): Boolean {
+        val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+        } else {
+            0 // Types before API 34 come from the manifest.
+        }
+        return try {
+            ServiceCompat.startForeground(
+                this,
+                Constants.Notifications.OVERLAY_NOTIFICATION_ID,
+                buildNotification(),
+                type,
+            )
+            true
+        } catch (e: IllegalStateException) {
+            // ForegroundServiceStartNotAllowedException (API 31+) extends this.
+            Log.e(TAG, "Foreground start not allowed", e)
+            false
+        }
+    }
+
+    private fun buildNotification(): Notification {
+        ensureNotificationChannel()
+
+        val openAppIntent = PendingIntent.getActivity(
+            this,
+            REQUEST_OPEN_APP,
+            Intent(this, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val stopIntent = PendingIntent.getService(
+            this,
+            REQUEST_STOP,
+            Intent(this, OverlayService::class.java).setAction(Constants.Actions.STOP_OVERLAY),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+
+        return NotificationCompat.Builder(this, Constants.Notifications.OVERLAY_CHANNEL_ID)
+            // TODO: replace with a dedicated monochrome app icon once one exists.
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentTitle(getString(R.string.notification_overlay_title))
+            .setContentText(getString(R.string.notification_overlay_text))
+            .setContentIntent(openAppIntent)
+            .addAction(0, getString(R.string.notification_action_stop), stopIntent)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setCategory(NotificationCompat.CATEGORY_SERVICE)
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
+            .build()
+    }
+
+    /** Idempotent: creating an existing channel is a no-op. */
+    private fun ensureNotificationChannel() {
+        val channel = NotificationChannelCompat.Builder(
+            Constants.Notifications.OVERLAY_CHANNEL_ID,
+            NotificationManagerCompat.IMPORTANCE_LOW, // silent, no heads-up
+        )
+            .setName(getString(R.string.notification_channel_name))
+            .setDescription(getString(R.string.notification_channel_description))
+            .setShowBadge(false)
+            .build()
+        NotificationManagerCompat.from(this).createNotificationChannel(channel)
+    }
+
+    // ---------------------------------------------------------------------
+    // Overlay window
+    // ---------------------------------------------------------------------
+
+    /** Adds the overlay to the window. @return false if the window couldn't be added. */
+    @SuppressLint("ClickableViewAccessibility") // DragTouchListener calls performClick().
+    private fun showOverlay(): Boolean {
+        val params = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            // NOT_FOCUSABLE: touches outside the card, plus keyboard and back
+            // presses, go to the ride app underneath.
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            PixelFormat.TRANSLUCENT,
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+            x = dp(INITIAL_X_DP)
+            y = dp(INITIAL_Y_DP)
+        }
+
+        val view = RideOverlayView(this).apply {
+            setOnClickListener {
+                toggle()
+                // Size changed: keep the new size fully on screen.
+                post { clampToScreen(this) }
+            }
+            setOnTouchListener(DragTouchListener())
+        }
+
+        return try {
+            windowManager.addView(view, params)
+            overlayView = view
+            overlayParams = params
+            true
+        } catch (e: RuntimeException) {
+            // BadTokenException / SecurityException if permission was revoked
+            // between the check and addView.
+            Log.e(TAG, "Failed to add overlay window", e)
+            false
+        }
+    }
+
+    private fun removeOverlay() {
+        val view = overlayView ?: return
+        try {
+            windowManager.removeViewImmediate(view)
+        } catch (e: IllegalArgumentException) {
+            // Already detached (e.g. system removed it after permission revoked).
+        }
+        overlayView = null
+        overlayParams = null
+    }
+
+    /** Moves the overlay so it is fully on screen, e.g. after expand or rotation. */
+    private fun clampToScreen(view: View) {
+        val params = overlayParams ?: return
+        val metrics = resources.displayMetrics
+        params.x = params.x.coerceIn(0, (metrics.widthPixels - view.width).coerceAtLeast(0))
+        params.y = params.y.coerceIn(0, (metrics.heightPixels - view.height).coerceAtLeast(0))
+        if (view.isAttachedToWindow) windowManager.updateViewLayout(view, params)
+    }
+
+    /**
+     * Moves the overlay with the finger. A gesture that stays within the
+     * system touch slop counts as a tap and is forwarded to performClick(),
+     * which runs the expand/collapse toggle.
+     */
+    private inner class DragTouchListener : View.OnTouchListener {
+        private val touchSlop = ViewConfiguration.get(this@OverlayService).scaledTouchSlop
+        private var startParamX = 0
+        private var startParamY = 0
+        private var downRawX = 0f
+        private var downRawY = 0f
+        private var isDragging = false
+
+        override fun onTouch(view: View, event: MotionEvent): Boolean {
+            val params = overlayParams ?: return false
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    startParamX = params.x
+                    startParamY = params.y
+                    downRawX = event.rawX
+                    downRawY = event.rawY
+                    isDragging = false
+                }
+
+                MotionEvent.ACTION_MOVE -> {
+                    val dx = event.rawX - downRawX
+                    val dy = event.rawY - downRawY
+                    if (!isDragging && hypot(dx, dy) > touchSlop) isDragging = true
+                    if (isDragging) {
+                        params.x = startParamX + dx.roundToInt()
+                        params.y = startParamY + dy.roundToInt()
+                        clampToScreen(view)
+                    }
+                }
+
+                MotionEvent.ACTION_UP -> if (!isDragging) view.performClick()
+
+                MotionEvent.ACTION_CANCEL -> isDragging = false
+            }
+            return true
+        }
+    }
+
+    // ---------------------------------------------------------------------
+    // Data
+    // ---------------------------------------------------------------------
+
+    private fun startCollecting() {
+        if (collectJob?.isActive == true) return
+        val profileDao = AppDatabase.getInstance(this).vehicleProfileDao()
+
+        // Emit null first so the card shows "Waiting" / "No vehicle" before
+        // any ride arrives. RideEventBus replays its last ride, so drop it if
+        // it is old: a ride request on screen only lasts ~15–30 s.
+        val rides: Flow<RideData?> = flow {
+            emit(null)
+            emitAll(
+                RideEventBus.rides.filter {
+                    System.currentTimeMillis() - it.capturedAtMillis <= MAX_RIDE_AGE_MS
+                },
+            )
+        }
+
+        collectJob = lifecycleScope.launch {
+            combine(rides, profileDao.getActive()) { ride, profile -> toUiState(ride, profile) }
+                .distinctUntilChanged()
+                .catch { e ->
+                    Log.e(TAG, "Overlay data pipeline failed", e)
+                    emit(OverlayUiState.Waiting)
+                }
+                // lifecycleScope runs on the main thread, so view updates are safe.
+                .collect { state -> overlayView?.render(state) }
+        }
+    }
+
+    private fun toUiState(ride: RideData?, profile: VehicleProfile?): OverlayUiState {
+        if (profile == null) return OverlayUiState.NoActiveProfile
+        // RideReaderService already rejects distances < 0.1 km; this also
+        // protects FareCalculator's require() from a bad value.
+        if (ride == null || ride.distanceKm <= 0.0) return OverlayUiState.Waiting
+
+        val net = FareCalculator.calculateNetProfitPerKm(ride.fare, ride.distanceKm, profile, ride.platform)
+        return OverlayUiState.Ride(
+            platform = ride.platform,
+            distanceKm = ride.distanceKm,
+            grossRatePerKm = FareCalculator.calculateGrossRatePerKm(ride.fare, ride.distanceKm),
+            netProfitPerKm = net,
+            level = FareCalculator.getProfitabilityLevel(net, profile),
+        )
+    }
+
+    private fun dp(value: Float): Int = (value * resources.displayMetrics.density).roundToInt()
+
+    companion object {
+        private const val TAG = "OverlayService"
+
+        private const val REQUEST_OPEN_APP = 0
+        private const val REQUEST_STOP = 1
+
+        private const val INITIAL_X_DP = 16f
+        private const val INITIAL_Y_DP = 160f
+
+        /** Replayed rides older than this are ignored when the overlay starts. */
+        private const val MAX_RIDE_AGE_MS = 60_000L
+
+        /** True if the user has granted "Display over other apps". */
+        fun canDrawOverlays(context: Context): Boolean = Settings.canDrawOverlays(context)
+
+        /**
+         * Starts the overlay. Callers should check [canDrawOverlays] first and
+         * send the user to Settings.ACTION_MANAGE_OVERLAY_PERMISSION if false;
+         * otherwise the service starts and immediately stops itself.
+         */
+        fun start(context: Context) {
+            val intent = Intent(context, OverlayService::class.java)
+                .setAction(Constants.Actions.START_OVERLAY)
+            ContextCompat.startForegroundService(context, intent)
+        }
+
+        fun stop(context: Context) {
+            context.stopService(Intent(context, OverlayService::class.java))
+        }
+    }
 }

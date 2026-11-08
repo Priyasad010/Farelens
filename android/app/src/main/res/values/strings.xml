@@ -15,4 +15,14 @@
     <string name="notification_overlay_title">RideProfitAnalyzer is active</string>
     <string name="notification_overlay_text">Watching for PickMe and Uber ride requests.</string>
     <string name="notification_action_stop">Stop</string>
+
+    <!-- Floating overlay card -->
+    <string name="overlay_content_description">Ride profit overlay. Tap to expand or collapse, drag to move.</string>
+    <string name="overlay_waiting">Waiting for ride…</string>
+    <string name="overlay_no_profile">No active vehicle</string>
+    <!-- %1$s = platform (PickMe/Uber), %2$s = GREEN/AMBER/RED -->
+    <string name="overlay_header">%1$s · %2$s</string>
+    <string name="overlay_distance">Distance: %1$s km</string>
+    <string name="overlay_gross">Gross: %1$s LKR/km</string>
+    <string name="overlay_net">Net: %1$s LKR/km</string>
 </resources>
