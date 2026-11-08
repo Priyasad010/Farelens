@@ -1,0 +1,22 @@
+# Local PostgreSQL for the backend. Start with: docker compose up -d
+# Credentials match backend/.env.example. For local development only.
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: rideprofit
+      POSTGRES_PASSWORD: rideprofit
+      POSTGRES_DB: rideprofit
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rideprofit -d rideprofit"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:

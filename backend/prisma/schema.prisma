@@ -1,0 +1,97 @@
+// RideProfitAnalyzer database schema.
+// Enum values must stay in sync with the Android app:
+//   VehicleType        -> data/model/VehicleType.kt
+//   Platform           -> domain/model/RideData.kt (RidePlatform)
+//   ProfitabilityLevel -> domain/FareCalculator.kt
+// Postgres sorts enums by declaration order, so keep the Android order here.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum VehicleType {
+  BIKE
+  TUK_TUK
+  ZIP
+  CAR
+  SEDAN
+  VAN_XL
+  COURIER
+}
+
+enum Platform {
+  PICKME
+  UBER
+}
+
+enum ProfitabilityLevel {
+  GREEN
+  AMBER
+  RED
+}
+
+enum Role {
+  DRIVER // posts and reads own trips, reads rates
+  ADMIN  // also edits default rates and reads all trips (the web dashboard)
+}
+
+/// A driver device or the dashboard. Authenticates with an API key that is
+/// exchanged for a short-lived JWT at POST /api/auth/token.
+model Driver {
+  id         String   @id @default(cuid())
+  name       String
+  /// SHA-256 hex of the API key. The raw key is shown once and never stored.
+  apiKeyHash String   @unique @map("api_key_hash")
+  role       Role     @default(DRIVER)
+  isActive   Boolean  @default(true) @map("is_active")
+  createdAt  DateTime @default(now()) @map("created_at")
+  trips      Trip[]
+
+  @@map("drivers")
+}
+
+/// Default rates per vehicle type. Android seeds its local profiles from
+/// these; drivers can still override them on the device.
+model VehicleRate {
+  vehicleType            VehicleType @id @map("vehicle_type")
+  displayName            String      @map("display_name")
+  /// Fractions: 0.15 = 15%.
+  pickmeCommissionRate   Decimal     @map("pickme_commission_rate") @db.Decimal(5, 4)
+  uberCommissionRate     Decimal     @map("uber_commission_rate") @db.Decimal(5, 4)
+  /// LKR per km.
+  runningCostPerKm       Decimal     @map("running_cost_per_km") @db.Decimal(10, 2)
+  minProfitableRatePerKm Decimal     @map("min_profitable_rate_per_km") @db.Decimal(10, 2)
+  updatedAt              DateTime    @updatedAt @map("updated_at")
+
+  @@map("vehicle_rates")
+}
+
+/// One ride request seen by the Android app.
+model Trip {
+  id                 String             @id @default(cuid())
+  driverId           String             @map("driver_id")
+  driver             Driver             @relation(fields: [driverId], references: [id], onDelete: Cascade)
+  /// Generated on the device; makes retried uploads idempotent.
+  clientTripId       String             @map("client_trip_id")
+  platform           Platform
+  vehicleType        VehicleType        @map("vehicle_type")
+  fare               Decimal            @db.Decimal(10, 2)
+  distanceKm         Decimal            @map("distance_km") @db.Decimal(8, 2)
+  /// Computed server-side: fare / distanceKm.
+  grossRatePerKm     Decimal            @map("gross_rate_per_km") @db.Decimal(10, 2)
+  /// Computed on the device with the driver's own profile (commission + running cost).
+  netProfitPerKm     Decimal            @map("net_profit_per_km") @db.Decimal(10, 2)
+  profitabilityLevel ProfitabilityLevel @map("profitability_level")
+  capturedAt         DateTime           @map("captured_at")
+  createdAt          DateTime           @default(now()) @map("created_at")
+
+  @@unique([driverId, clientTripId])
+  @@index([driverId, capturedAt])
+  @@index([capturedAt])
+  @@map("trips")
+}
