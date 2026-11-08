@@ -23,6 +23,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
 import com.rideprofitanalyzer.R
+import com.rideprofitanalyzer.RideProfitApplication
 import com.rideprofitanalyzer.data.RideEventBus
 import com.rideprofitanalyzer.data.db.AppDatabase
 import com.rideprofitanalyzer.data.model.VehicleProfile
@@ -32,6 +33,9 @@ import com.rideprofitanalyzer.ui.main.MainActivity
 import com.rideprofitanalyzer.utils.Constants
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -76,6 +80,8 @@ class OverlayService : LifecycleService() {
         super.onStartCommand(intent, flags, startId)
 
         if (intent?.action == Constants.Actions.STOP_OVERLAY) {
+            // Explicit user stop (Home toggle or notification): don't restore on boot.
+            persistOverlayEnabled(false)
             shutdown()
             return START_NOT_STICKY
         }
@@ -100,14 +106,27 @@ class OverlayService : LifecycleService() {
         }
 
         startCollecting()
+        _isRunning.value = true
+        persistOverlayEnabled(true)
 
         // Restarted after being killed for memory; a null intent means "start".
         return START_STICKY
     }
 
     override fun onDestroy() {
+        _isRunning.value = false
         removeOverlay()
         super.onDestroy()
+    }
+
+    /**
+     * Records the user's choice for BootReceiver. Uses the application scope
+     * because lifecycleScope is cancelled in onDestroy, which can run before
+     * the write completes when we're stopping.
+     */
+    private fun persistOverlayEnabled(enabled: Boolean) {
+        val app = application as RideProfitApplication
+        app.applicationScope.launch { app.overlayStateStore.setOverlayEnabled(enabled) }
     }
 
     private fun shutdown() {
@@ -355,6 +374,11 @@ class OverlayService : LifecycleService() {
         /** Replayed rides older than this are ignored when the overlay starts. */
         private const val MAX_RIDE_AGE_MS = 60_000L
 
+        private val _isRunning = MutableStateFlow(false)
+
+        /** True while the overlay window is showing. Drives the Home toggle. */
+        val isRunning: StateFlow<Boolean> = _isRunning.asStateFlow()
+
         /** True if the user has granted "Display over other apps". */
         fun canDrawOverlays(context: Context): Boolean = Settings.canDrawOverlays(context)
 
@@ -369,8 +393,21 @@ class OverlayService : LifecycleService() {
             ContextCompat.startForegroundService(context, intent)
         }
 
+        /**
+         * Stops the overlay and records that the user turned it off. Routed
+         * through onStartCommand (not stopService) so the "off" state is
+         * persisted the same way as the notification's Stop action.
+         */
         fun stop(context: Context) {
-            context.stopService(Intent(context, OverlayService::class.java))
+            val intent = Intent(context, OverlayService::class.java)
+                .setAction(Constants.Actions.STOP_OVERLAY)
+            try {
+                context.startService(intent)
+            } catch (e: IllegalStateException) {
+                // Background start not allowed (caller not in foreground):
+                // stop directly; the persisted state stays as it was.
+                context.stopService(Intent(context, OverlayService::class.java))
+            }
         }
     }
 }

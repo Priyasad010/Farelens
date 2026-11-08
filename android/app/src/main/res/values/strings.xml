@@ -25,4 +25,44 @@
     <string name="overlay_distance">Distance: %1$s km</string>
     <string name="overlay_gross">Gross: %1$s LKR/km</string>
     <string name="overlay_net">Net: %1$s LKR/km</string>
+
+    <!-- Common -->
+    <string name="status_enabled">Enabled</string>
+    <string name="status_not_enabled">Not enabled</string>
+    <string name="action_grant">Grant</string>
+    <string name="action_open_settings">Open settings</string>
+    <string name="action_change">Change</string>
+    <string name="action_back">Back</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+
+    <!-- Home -->
+    <string name="home_overlay_permission_title">Display over other apps</string>
+    <string name="home_overlay_permission_desc">Needed to show the profit card on top of PickMe and Uber.</string>
+    <string name="home_reader_title">Ride reader (Accessibility)</string>
+    <string name="home_reader_restricted_hint">Switch greyed out? Open App info for RideProfitAnalyzer, tap ⋮ (top right), choose \"Allow restricted settings\", then try again.</string>
+    <string name="home_active_vehicle_title">Active vehicle</string>
+    <string name="home_no_active_vehicle">None selected</string>
+    <string name="home_start_overlay">Start overlay</string>
+    <string name="home_stop_overlay">Stop overlay</string>
+    <string name="home_reader_disabled_warning">The overlay will show \"Waiting for ride…\" until the ride reader is enabled.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Vehicles &amp; rates</string>
+    <string name="settings_hint">Tap a vehicle to make it active. Use the pencil to edit its rates.</string>
+    <!-- %1$s PickMe %, %2$s Uber %, %3$s cost LKR/km, %4$s green threshold LKR/km -->
+    <string name="settings_vehicle_summary">PickMe %1$s%% · Uber %2$s%% · Cost %3$s LKR/km · Green ≥ %4$s</string>
+    <string name="settings_edit_title">Edit %1$s</string>
+    <string name="action_edit_vehicle">Edit %1$s</string>
+    <string name="field_pickme_commission" formatted="false">PickMe commission (%)</string>
+    <string name="field_uber_commission" formatted="false">Uber commission (%)</string>
+    <string name="field_running_cost">Running cost (LKR/km)</string>
+    <string name="field_running_cost_hint">Fuel + maintenance</string>
+    <string name="field_min_rate">Green threshold (LKR/km)</string>
+    <string name="field_min_rate_hint">Net profit per km at or above this shows GREEN</string>
+    <string name="error_percent">Enter a number from 0 to 100</string>
+    <string name="error_rate">Enter a number from 0 to 10,000</string>
+    <string name="message_saved">Saved</string>
+    <string name="message_save_failed">Couldn\'t save. Please try again.</string>
+    <string name="message_activate_failed">Couldn\'t change vehicle. Please try again.</string>
 </resources>
