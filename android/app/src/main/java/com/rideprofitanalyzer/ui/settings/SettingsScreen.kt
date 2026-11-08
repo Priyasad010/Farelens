@@ -16,12 +16,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
@@ -43,6 +45,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -57,6 +60,9 @@ fun SettingsScreen(
     viewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.Factory),
 ) {
     val profiles by viewModel.profiles.collectAsStateWithLifecycle()
+    val savedApiKey by viewModel.apiKey.collectAsStateWithLifecycle()
+    val unsyncedCount by viewModel.unsyncedCount.collectAsStateWithLifecycle()
+    val isSyncing by viewModel.isSyncing.collectAsStateWithLifecycle()
     // Store the id, not the profile, so the dialog survives rotation and
     // always edits the latest copy from Room.
     var editingId by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -64,7 +70,9 @@ fun SettingsScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
     LaunchedEffect(viewModel) {
-        viewModel.messages.collect { resId -> snackbarHostState.showSnackbar(context.getString(resId)) }
+        viewModel.messages.collect { message ->
+            snackbarHostState.showSnackbar(context.getString(message.resId, *message.args.toTypedArray()))
+        }
     }
 
     Scaffold(
@@ -91,6 +99,15 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             item {
+                SyncCard(
+                    savedApiKey = savedApiKey,
+                    unsyncedCount = unsyncedCount,
+                    isSyncing = isSyncing,
+                    onSaveApiKey = viewModel::saveApiKey,
+                    onSyncNow = viewModel::syncNow,
+                )
+            }
+            item {
                 Text(
                     text = stringResource(R.string.settings_hint),
                     style = MaterialTheme.typography.bodyMedium,
@@ -116,6 +133,63 @@ fun SettingsScreen(
         )
     }
 }
+
+/**
+ * Backend sync: API key entry, pending upload count, manual sync.
+ * The saved key is never shown in full, only its last characters.
+ */
+@Composable
+private fun SyncCard(
+    savedApiKey: String,
+    unsyncedCount: Int,
+    isSyncing: Boolean,
+    onSaveApiKey: (String) -> Unit,
+    onSyncNow: () -> Unit,
+) {
+    var keyInput by rememberSaveable { mutableStateOf("") }
+
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.sync_title), style = MaterialTheme.typography.titleMedium)
+            Text(
+                text = if (savedApiKey.isEmpty()) {
+                    stringResource(R.string.sync_key_missing)
+                } else {
+                    stringResource(R.string.sync_key_saved, savedApiKey.takeLast(KEY_SUFFIX_LENGTH))
+                },
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            OutlinedTextField(
+                value = keyInput,
+                onValueChange = { keyInput = it },
+                label = { Text(stringResource(R.string.sync_api_key_label)) },
+                singleLine = true,
+                visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Button(
+                    onClick = {
+                        onSaveApiKey(keyInput)
+                        keyInput = ""
+                    },
+                    enabled = keyInput.isNotBlank(),
+                ) { Text(stringResource(R.string.action_save_key)) }
+                OutlinedButton(
+                    onClick = onSyncNow,
+                    enabled = savedApiKey.isNotEmpty() && !isSyncing,
+                ) { Text(stringResource(if (isSyncing) R.string.sync_in_progress else R.string.action_sync_now)) }
+            }
+            Text(
+                text = stringResource(R.string.sync_pending_count, unsyncedCount),
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+    }
+}
+
+private const val KEY_SUFFIX_LENGTH = 4
 
 @OptIn(ExperimentalMaterial3Api::class) // Card(onClick) was experimental in older Material 3.
 @Composable

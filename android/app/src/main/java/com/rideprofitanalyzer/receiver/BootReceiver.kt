@@ -32,7 +32,7 @@ class BootReceiver : BroadcastReceiver() {
         app.applicationScope.launch {
             try {
                 val wasEnabled = withTimeout(READ_TIMEOUT_MS) {
-                    app.overlayStateStore.overlayEnabled.first()
+                    app.appSettings.overlayEnabled.first()
                 }
                 when {
                     !wasEnabled -> Unit

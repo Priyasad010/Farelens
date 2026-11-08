@@ -11,7 +11,7 @@ Reads fare + distance via AccessibilityService, shows profit/km in real-time.
 - Web: Next.js (App Router) + TypeScript + Tailwind CSS
 
 ## Current Phase
-Phases 1–6 complete. Next: Phase 7, Android -> backend trip sync.
+Phases 1–7 complete (Phase 7 not yet compiled or tested against a running backend).
 
 Backend quick start: `docker compose up -d`, then in backend/: copy .env.example to .env,
 `npm install`, `npm run db:deploy`, `npm run db:seed` (prints the admin API key), `npm run dev`.
@@ -26,7 +26,7 @@ Dashboard: in web-dashboard/: copy .env.example to .env.local (DASHBOARD_API_KEY
 | 4 | OverlayService + RideOverlayView (floating card) | Done |
 | 5 | MainActivity, HomeScreen, SettingsScreen, BootReceiver | Done |
 | 6 | Backend API (backend/) + Web Dashboard (web-dashboard/) | Scaffold done (not yet run against a real Postgres) |
-| 7 | Android -> backend trip sync (not started) | — |
+| 7 | TripLog (Room v2, outbox) + TripSyncRepository (Retrofit) + API key in Settings | Done, needs build + device test |
 
 ## Folder Structure
 ```
@@ -36,9 +36,10 @@ android/app/src/main/java/com/rideprofitanalyzer/
   overlay/                  OverlayService + RideOverlayView: floating card
   receiver/                 BootReceiver: restores overlay after reboot
   data/RideEventBus.kt      SharedFlow<RideData>: reader -> overlay
-  data/db/                  AppDatabase, VehicleProfileDao
-  data/model/               VehicleType, VehicleProfile (Room entity)
-  data/prefs/               OverlayStateStore (DataStore)
+  data/db/                  AppDatabase (v2), VehicleProfileDao, TripLogDao
+  data/model/               VehicleType, VehicleProfile, TripLog (Room entities)
+  data/prefs/               AppSettingsDataStore (overlay on/off, driver API key)
+  data/remote/              ApiConfig (Retrofit), TripApiService, TripSyncRepository, dto/
   data/repository/          VehicleRepository
   domain/                   FareCalculator (pure Kotlin), domain/model/RideData
   ui/main/ ui/settings/     Compose screens + ViewModel

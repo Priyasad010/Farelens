@@ -3,7 +3,9 @@ package com.rideprofitanalyzer
 import android.app.Application
 import android.content.Context
 import com.rideprofitanalyzer.data.db.AppDatabase
-import com.rideprofitanalyzer.data.prefs.OverlayStateStore
+import com.rideprofitanalyzer.data.prefs.AppSettingsDataStore
+import com.rideprofitanalyzer.data.remote.ApiConfig
+import com.rideprofitanalyzer.data.remote.TripSyncRepository
 import com.rideprofitanalyzer.data.repository.VehicleRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -24,11 +26,17 @@ class RideProfitApplication : Application() {
      */
     val applicationScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
+    private val database: AppDatabase by lazy { AppDatabase.getInstance(this) }
+
+    val appSettings: AppSettingsDataStore by lazy { AppSettingsDataStore(this) }
+
     val vehicleRepository: VehicleRepository by lazy {
-        VehicleRepository(AppDatabase.getInstance(this).vehicleProfileDao(), applicationScope)
+        VehicleRepository(database.vehicleProfileDao(), applicationScope)
     }
 
-    val overlayStateStore: OverlayStateStore by lazy { OverlayStateStore(this) }
+    val tripSyncRepository: TripSyncRepository by lazy {
+        TripSyncRepository(database.tripLogDao(), ApiConfig.tripApiService, appSettings)
+    }
 }
 
 /** Shortcut to the [RideProfitApplication] from any Context. */

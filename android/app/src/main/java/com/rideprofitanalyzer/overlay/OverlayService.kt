@@ -23,7 +23,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
 import com.rideprofitanalyzer.R
-import com.rideprofitanalyzer.RideProfitApplication
+import com.rideprofitanalyzer.app
 import com.rideprofitanalyzer.data.RideEventBus
 import com.rideprofitanalyzer.data.db.AppDatabase
 import com.rideprofitanalyzer.data.model.VehicleProfile
@@ -31,6 +31,7 @@ import com.rideprofitanalyzer.domain.FareCalculator
 import com.rideprofitanalyzer.domain.model.RideData
 import com.rideprofitanalyzer.ui.main.MainActivity
 import com.rideprofitanalyzer.utils.Constants
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -71,6 +72,7 @@ class OverlayService : LifecycleService() {
     private var overlayView: RideOverlayView? = null
     private var overlayParams: WindowManager.LayoutParams? = null
     private var collectJob: Job? = null
+    private var tripLogJob: Job? = null
 
     // ---------------------------------------------------------------------
     // Service lifecycle
@@ -125,8 +127,7 @@ class OverlayService : LifecycleService() {
      * the write completes when we're stopping.
      */
     private fun persistOverlayEnabled(enabled: Boolean) {
-        val app = application as RideProfitApplication
-        app.applicationScope.launch { app.overlayStateStore.setOverlayEnabled(enabled) }
+        app.applicationScope.launch { app.appSettings.setOverlayEnabled(enabled) }
     }
 
     private fun shutdown() {
@@ -320,20 +321,21 @@ class OverlayService : LifecycleService() {
         if (collectJob?.isActive == true) return
         val profileDao = AppDatabase.getInstance(this).vehicleProfileDao()
 
+        // RideEventBus replays its last ride, so drop it if it is old: a ride
+        // request on screen only lasts ~15–30 s.
+        val freshRides: Flow<RideData> = RideEventBus.rides.filter {
+            System.currentTimeMillis() - it.capturedAtMillis <= MAX_RIDE_AGE_MS
+        }
+
         // Emit null first so the card shows "Waiting" / "No vehicle" before
-        // any ride arrives. RideEventBus replays its last ride, so drop it if
-        // it is old: a ride request on screen only lasts ~15–30 s.
-        val rides: Flow<RideData?> = flow {
+        // any ride arrives.
+        val ridesForDisplay: Flow<RideData?> = flow {
             emit(null)
-            emitAll(
-                RideEventBus.rides.filter {
-                    System.currentTimeMillis() - it.capturedAtMillis <= MAX_RIDE_AGE_MS
-                },
-            )
+            emitAll(freshRides)
         }
 
         collectJob = lifecycleScope.launch {
-            combine(rides, profileDao.getActive()) { ride, profile -> toUiState(ride, profile) }
+            combine(ridesForDisplay, profileDao.getActive()) { ride, profile -> toUiState(ride, profile) }
                 .distinctUntilChanged()
                 .catch { e ->
                     Log.e(TAG, "Overlay data pipeline failed", e)
@@ -342,6 +344,38 @@ class OverlayService : LifecycleService() {
                 // lifecycleScope runs on the main thread, so view updates are safe.
                 .collect { state -> overlayView?.render(state) }
         }
+
+        // Trip logging is driven by rides, not by renders: switching vehicle
+        // re-renders the same ride but must not log it twice.
+        tripLogJob = lifecycleScope.launch {
+            freshRides.collect { ride -> recordAndSync(ride) }
+        }
+
+        // Retry anything that failed to upload last time.
+        lifecycleScope.launch { syncPendingTrips() }
+    }
+
+    /**
+     * Logs [ride] locally, then tries to upload pending trips. Any failure is
+     * logged and swallowed: the overlay must keep working without the backend.
+     */
+    private suspend fun recordAndSync(ride: RideData) {
+        try {
+            if (ride.distanceKm <= 0.0) return
+            // Without a vehicle there is no profit to log (the card says so too).
+            val profile = app.vehicleRepository.getActiveProfile() ?: return
+            val isNew = app.tripSyncRepository.record(ride, profile)
+            if (isNew) syncPendingTrips()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to log trip", e)
+        }
+    }
+
+    private suspend fun syncPendingTrips() {
+        val result = app.tripSyncRepository.syncPending()
+        Log.d(TAG, "Trip sync: $result")
     }
 
     private fun toUiState(ride: RideData?, profile: VehicleProfile?): OverlayUiState {

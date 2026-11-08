@@ -10,11 +10,15 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.rideprofitanalyzer.R
 import com.rideprofitanalyzer.RideProfitApplication
 import com.rideprofitanalyzer.data.model.VehicleProfile
+import com.rideprofitanalyzer.data.prefs.AppSettingsDataStore
+import com.rideprofitanalyzer.data.remote.TripSyncRepository
 import com.rideprofitanalyzer.data.repository.VehicleRepository
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -43,19 +47,75 @@ data class VehicleFormErrors(
     }
 }
 
+/** A one-off snackbar message: a string resource plus its format arguments. */
+data class UiMessage(@StringRes val resId: Int, val args: List<Any> = emptyList())
+
 /**
- * Backs the vehicle list: selecting the active vehicle and editing rates.
+ * Backs the Settings screen: the vehicle list (select active, edit rates)
+ * and backend sync (API key, pending uploads, manual sync).
  *
  * Percentages are shown as 0–100 in the UI and stored as 0.0–1.0 fractions.
  */
-class SettingsViewModel(private val repository: VehicleRepository) : ViewModel() {
+class SettingsViewModel(
+    private val repository: VehicleRepository,
+    private val settings: AppSettingsDataStore,
+    private val tripSync: TripSyncRepository,
+) : ViewModel() {
 
     val profiles: StateFlow<List<VehicleProfile>> = repository.profiles
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
 
-    /** One-off snackbar messages (string resource ids). Each is delivered once. */
-    private val _messages = Channel<Int>(Channel.BUFFERED)
-    val messages: Flow<Int> = _messages.receiveAsFlow()
+    /** The saved API key ("" if none). The UI only shows its last characters. */
+    val apiKey: StateFlow<String> = settings.driverApiKey
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), "")
+
+    val unsyncedCount: StateFlow<Int> = tripSync.unsyncedCount
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), 0)
+
+    private val _isSyncing = MutableStateFlow(false)
+    val isSyncing: StateFlow<Boolean> = _isSyncing.asStateFlow()
+
+    /** One-off snackbar messages. Each is delivered once. */
+    private val _messages = Channel<UiMessage>(Channel.BUFFERED)
+    val messages: Flow<UiMessage> = _messages.receiveAsFlow()
+
+    /** Saves (or clears, if blank) the API key, then uploads anything pending. */
+    fun saveApiKey(apiKey: String) {
+        viewModelScope.launch {
+            settings.setDriverApiKey(apiKey)
+            if (apiKey.isBlank()) {
+                _messages.send(UiMessage(R.string.message_key_cleared))
+            } else {
+                _messages.send(UiMessage(R.string.message_key_saved))
+                runSync()
+            }
+        }
+    }
+
+    fun syncNow() {
+        viewModelScope.launch { runSync() }
+    }
+
+    private suspend fun runSync() {
+        if (_isSyncing.value) return
+        _isSyncing.value = true
+        try {
+            val message = when (val result = tripSync.syncPending()) {
+                is TripSyncRepository.SyncResult.Success ->
+                    if (result.rejected == 0) {
+                        UiMessage(R.string.message_sync_done, listOf(result.uploaded))
+                    } else {
+                        UiMessage(R.string.message_sync_done_with_rejections, listOf(result.uploaded, result.rejected))
+                    }
+                TripSyncRepository.SyncResult.NotConfigured -> UiMessage(R.string.message_sync_no_key)
+                TripSyncRepository.SyncResult.InvalidApiKey -> UiMessage(R.string.message_sync_invalid_key)
+                is TripSyncRepository.SyncResult.NetworkError -> UiMessage(R.string.message_sync_offline)
+            }
+            _messages.send(message)
+        } finally {
+            _isSyncing.value = false
+        }
+    }
 
     fun setActive(profile: VehicleProfile) {
         if (profile.isActive) return
@@ -65,7 +125,7 @@ class SettingsViewModel(private val repository: VehicleRepository) : ViewModel()
             } catch (e: IllegalArgumentException) {
                 // Profile vanished between render and tap.
                 Log.w(TAG, "setActive failed", e)
-                _messages.send(R.string.message_activate_failed)
+                _messages.send(UiMessage(R.string.message_activate_failed))
             }
         }
     }
@@ -95,12 +155,12 @@ class SettingsViewModel(private val repository: VehicleRepository) : ViewModel()
         viewModelScope.launch {
             try {
                 repository.update(updated)
-                _messages.send(R.string.message_saved)
+                _messages.send(UiMessage(R.string.message_saved))
             } catch (e: Exception) {
                 // SQLiteException etc. Never swallow cancellation.
                 if (e is kotlinx.coroutines.CancellationException) throw e
                 Log.e(TAG, "Saving profile ${profile.id} failed", e)
-                _messages.send(R.string.message_save_failed)
+                _messages.send(UiMessage(R.string.message_save_failed))
             }
         }
         return true
@@ -118,7 +178,7 @@ class SettingsViewModel(private val repository: VehicleRepository) : ViewModel()
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as RideProfitApplication
-                SettingsViewModel(app.vehicleRepository)
+                SettingsViewModel(app.vehicleRepository, app.appSettings, app.tripSyncRepository)
             }
         }
     }

@@ -6,6 +6,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 
 /**
@@ -34,6 +35,13 @@ class VehicleRepository(
      */
     val activeProfile: StateFlow<VehicleProfile?> = dao.getActive()
         .stateIn(externalScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+
+    /**
+     * The active profile right now, read straight from Room. Unlike
+     * [activeProfile] this never returns the StateFlow's initial null while
+     * the first query is still loading.
+     */
+    suspend fun getActiveProfile(): VehicleProfile? = dao.getActive().first()
 
     /** Saves edits to an existing profile, or inserts a new one (id = 0). */
     suspend fun update(profile: VehicleProfile) {

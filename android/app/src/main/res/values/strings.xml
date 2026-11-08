@@ -65,4 +65,22 @@
     <string name="message_saved">Saved</string>
     <string name="message_save_failed">Couldn\'t save. Please try again.</string>
     <string name="message_activate_failed">Couldn\'t change vehicle. Please try again.</string>
+
+    <!-- Backend sync -->
+    <string name="sync_title">Backend sync</string>
+    <string name="sync_key_missing">No API key set. Trips are kept on this phone only.</string>
+    <!-- %1$s = last 4 characters of the saved key -->
+    <string name="sync_key_saved">API key saved (ends in …%1$s). Trips upload automatically.</string>
+    <string name="sync_api_key_label">Paste API key from your admin</string>
+    <string name="sync_pending_count">Waiting to upload: %1$d</string>
+    <string name="sync_in_progress">Syncing…</string>
+    <string name="action_save_key">Save key</string>
+    <string name="action_sync_now">Sync now</string>
+    <string name="message_key_saved">API key saved</string>
+    <string name="message_key_cleared">API key removed</string>
+    <string name="message_sync_done">Sync complete: %1$d uploaded</string>
+    <string name="message_sync_done_with_rejections">Sync complete: %1$d uploaded, %2$d rejected by the server</string>
+    <string name="message_sync_no_key">Add an API key first.</string>
+    <string name="message_sync_invalid_key">The server rejected this API key.</string>
+    <string name="message_sync_offline">Couldn\'t reach the server. Trips will upload later.</string>
 </resources>

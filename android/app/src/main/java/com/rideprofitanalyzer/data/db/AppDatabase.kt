@@ -3,10 +3,12 @@ package com.rideprofitanalyzer.data.db
 import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
+import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.rideprofitanalyzer.data.model.TripLog
 import com.rideprofitanalyzer.data.model.VehicleProfile
 import com.rideprofitanalyzer.data.model.VehicleType
 import com.rideprofitanalyzer.utils.Constants
@@ -18,13 +20,20 @@ import com.rideprofitanalyzer.utils.Constants
  * Commit those files: they are needed to write and test migrations.
  */
 @Database(
-    entities = [VehicleProfile::class],
-    version = 1,
+    entities = [VehicleProfile::class, TripLog::class],
+    version = 2,
     exportSchema = true,
+    autoMigrations = [
+        // v2 adds the trip_logs table. Room generates the migration from the
+        // exported schemas (app/schemas/.../1.json and 2.json).
+        AutoMigration(from = 1, to = 2),
+    ],
 )
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun vehicleProfileDao(): VehicleProfileDao
+
+    abstract fun tripLogDao(): TripLogDao
 
     companion object {
 

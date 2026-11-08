@@ -1,0 +1,54 @@
+package com.rideprofitanalyzer.data.remote
+
+import com.rideprofitanalyzer.BuildConfig
+import okhttp3.OkHttpClient
+import okhttp3.logging.HttpLoggingInterceptor
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
+import java.util.concurrent.TimeUnit
+
+/**
+ * Process-wide HTTP setup. One OkHttpClient is shared so connections and
+ * threads are pooled.
+ *
+ * Base URL comes from BuildConfig.API_BASE_URL (app/build.gradle.kts):
+ * - debug:   http://10.0.2.2:3000/api/ (the host machine, from the emulator;
+ *            cleartext is allowed for that host only, see
+ *            src/debug/res/xml/network_security_config.xml)
+ * - release: HTTPS production URL
+ */
+object ApiConfig {
+
+    private const val CONNECT_TIMEOUT_SECONDS = 10L
+    private const val READ_WRITE_TIMEOUT_SECONDS = 15L
+    /** Hard cap on a whole call, including retries and redirects. */
+    private const val CALL_TIMEOUT_SECONDS = 30L
+
+    private val okHttpClient: OkHttpClient by lazy {
+        OkHttpClient.Builder()
+            .connectTimeout(CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            .readTimeout(READ_WRITE_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            .writeTimeout(READ_WRITE_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            .callTimeout(CALL_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            .apply {
+                if (BuildConfig.DEBUG) {
+                    // BASIC = method, URL, status, timing. Never HEADERS/BODY:
+                    // those would log the API key and bearer token.
+                    addInterceptor(
+                        HttpLoggingInterceptor().apply { level = HttpLoggingInterceptor.Level.BASIC },
+                    )
+                }
+            }
+            .build()
+    }
+
+    private val retrofit: Retrofit by lazy {
+        Retrofit.Builder()
+            .baseUrl(BuildConfig.API_BASE_URL)
+            .client(okHttpClient)
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+    }
+
+    val tripApiService: TripApiService by lazy { retrofit.create(TripApiService::class.java) }
+}
