@@ -15,5 +15,5 @@
     "resolveJsonModule": true,
     "sourceMap": true
   },
-  "include": ["src", "prisma", "scripts"]
+  "include": ["src", "prisma", "scripts", "api"]
 }

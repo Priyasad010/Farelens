@@ -9,9 +9,14 @@ generator client {
   provider = "prisma-client-js"
 }
 
+// DATABASE_URL: what the running server uses. On serverless hosts (Vercel)
+//   use the database's *pooled* connection string (Neon: "-pooler" host).
+// DIRECT_URL: a direct, non-pooled connection used by `prisma migrate`.
+//   Locally and on always-on servers both can be the same URL.
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 enum VehicleType {

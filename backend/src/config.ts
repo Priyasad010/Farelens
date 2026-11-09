@@ -23,6 +23,11 @@ const EnvSchema = z.object({
     .default('true')
     .transform((value) => value === 'true'),
   FUEL_PRICE_SYNC_INTERVAL_MINUTES: z.coerce.number().int().min(5).max(24 * 60).default(30),
+  /**
+   * Shared secret for the daily fuel price cron (GET /api/fuel-prices/cron).
+   * Vercel sends it automatically as "Authorization: Bearer <CRON_SECRET>".
+   */
+  CRON_SECRET: z.string().min(16).optional(),
   /** Ceypetco's public price feed (the one ceypetco.gov.lk itself loads). */
   CEYPETCO_PRICES_URL: z
     .string()

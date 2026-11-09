@@ -63,6 +63,35 @@ export async function refreshFromCeypetco(): Promise<RefreshResult> {
   return { status: 'updated', revision };
 }
 
+/** How long a Ceypetco check counts as fresh for on-request refreshes. */
+const LAZY_REFRESH_INTERVAL_MS = 30 * 60_000;
+
+/** Longest a request waits for Ceypetco before answering with stored prices. */
+const LAZY_REFRESH_TIMEOUT_MS = 5_000;
+
+/** Last on-request check in this server instance (epoch ms). */
+let lastLazyCheckAt = 0;
+
+/**
+ * Checks Ceypetco if this instance hasn't in the last 30 minutes. Lets hosts
+ * without a background scheduler (Vercel) stay current: any app asking for
+ * prices triggers the check. Never throws and never waits more than 5 s;
+ * on failure the stored prices are served as before.
+ */
+export async function refreshIfStale(): Promise<void> {
+  if (Date.now() - lastLazyCheckAt < LAZY_REFRESH_INTERVAL_MS) return;
+  lastLazyCheckAt = Date.now();
+  const timeout = new Promise<'timeout'>((resolve) => setTimeout(() => resolve('timeout'), LAZY_REFRESH_TIMEOUT_MS).unref());
+  try {
+    const result = await Promise.race([refreshFromCeypetco(), timeout]);
+    if (result !== 'timeout' && result.status === 'updated') {
+      console.log(`[fuel] Updated from Ceypetco on request (from ${result.revision.effectiveFrom.toISOString().slice(0, 10)})`);
+    }
+  } catch (err) {
+    console.warn(`[fuel] On-request Ceypetco check failed: ${(err as Error).message}`);
+  }
+}
+
 /** Admin override, e.g. if Ceypetco's feed is down on revision day. */
 export function setManualFuelPrices(prices: FuelPriceSet): Promise<FuelPriceRevision> {
   return prisma.fuelPriceRevision.create({ data: { ...prices, source: 'manual' } });
