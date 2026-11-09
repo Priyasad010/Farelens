@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- සිංහල (Sinhala). Brand names (PickMe, Uber, RideProfit) and units (LKR, km) stay in English. -->
+<resources>
+    <!-- Accessibility service -->
+    <string name="accessibility_service_label">RideProfitAnalyzer ගමන් කියවනය</string>
+    <string name="accessibility_service_description">ඔබේ කිලෝමීටරයකට ලාභය තත්‍ය කාලීනව පෙන්වීම සඳහා, PickMe සහ Uber ගමන් ඉල්ලීම්වල පෙන්වන ගාස්තුව සහ ගමන් දුර RideProfitAnalyzer කියවයි. කියවන්නේ PickMe සහ Uber තිර පමණි. පුද්ගලික දත්ත, මුරපද හෝ පණිවිඩ කිසිවක් එකතු නොකෙරේ.</string>
+
+    <!-- Overlay foreground service -->
+    <string name="fgs_special_use_reason">ගමන් සේවා රියදුරු යෙදුම් මත කිලෝමීටරයකට ලාභය තත්‍ය කාලීනව පෙන්වන පාවෙන කාඩ්පතක් පෙන්වයි.</string>
+
+    <!-- Notification channel -->
+    <string name="notification_channel_name">ලාභ කාඩ්පත</string>
+    <string name="notification_channel_description">ලාභ/km කාඩ්පත ක්‍රියාත්මක වන විට පෙන්වයි.</string>
+    <string name="notification_overlay_title">RideProfit ක්‍රියාත්මකයි</string>
+    <string name="notification_overlay_text">PickMe සහ Uber ගමන් ඉල්ලීම් බලාගෙන සිටී.</string>
+    <string name="notification_action_stop">නවත්වන්න</string>
+
+    <!-- Floating overlay card -->
+    <string name="overlay_content_description">ගමන් ලාභ කාඩ්පත. විවෘත කිරීමට හෝ හැකිළීමට තට්ටු කරන්න, ගෙන යාමට අදින්න.</string>
+    <string name="overlay_waiting">ගමනක් එනතුරු…</string>
+    <string name="overlay_waiting_hint">PickMe හෝ Uber විවෘත කර online වන්න</string>
+    <string name="overlay_no_profile">වාහනයක් තෝරා නැත</string>
+    <string name="overlay_no_profile_hint">RideProfit තුළ ඔබේ වාහනය තෝරන්න</string>
+    <string name="overlay_net_caption">ධාවනය කරන km එකකට LKR</string>
+    <string name="overlay_net_caption_with_pickup">ධාවනය කරන km එකකට LKR · පිකප් ඇතුළුව</string>
+    <string name="overlay_trip_label">ගමන</string>
+    <string name="overlay_pickup_label">පිකප්</string>
+    <string name="overlay_profit_label">ලාභය LKR</string>
+
+    <!-- Common -->
+    <string name="action_allow">ඉඩ දෙන්න</string>
+    <string name="action_enable">සක්‍රිය කරන්න</string>
+    <string name="action_choose">තෝරන්න</string>
+    <string name="action_change">වෙනස් කරන්න</string>
+    <string name="status_live">සක්‍රියයි</string>
+    <string name="status_offline">අක්‍රියයි</string>
+    <string name="status_done">හරි</string>
+    <string name="action_back">ආපසු</string>
+    <string name="action_save">සුරකින්න</string>
+    <string name="action_cancel">අවලංගු කරන්න</string>
+
+    <!-- Home -->
+    <string name="greeting_morning">සුබ උදෑසනක්</string>
+    <string name="greeting_afternoon">සුබ දහවලක්</string>
+    <string name="greeting_evening">සුබ සන්ධ්‍යාවක්</string>
+
+    <string name="live_title">ඔබ සක්‍රියයි</string>
+    <string name="live_subtitle">PickMe සහ Uber බලාගෙන සිටී. සෑම ගමන් ඉල්ලීමකම ඔබේ ලාභ කාඩ්පත පෙන්වයි.</string>
+    <string name="live_subtitle_reader_off">කාඩ්පත ක්‍රියාත්මකයි, නමුත් ගමන් කියවනය අක්‍රියයි. ලාභය බැලීමට පහතින් එය සක්‍රිය කරන්න.</string>
+    <string name="offline_title">ඔබ අක්‍රියයි</string>
+    <string name="offline_subtitle">ඔබේ ලාභ සහායකයා ආරම්භ කිරීමට බොත්තම තට්ටු කරන්න.</string>
+    <string name="offline_subtitle_setup">සක්‍රිය වීමට පහත සැකසුම අවසන් කරන්න.</string>
+    <string name="home_start_overlay">සක්‍රිය වන්න</string>
+    <string name="home_stop_overlay">අක්‍රිය වන්න</string>
+
+    <string name="setup_title">සැකසුම අවසන් කරන්න</string>
+    <!-- %1$d done, %2$d total: "3 න් 1" -->
+    <string name="setup_progress">%2$d න් %1$d</string>
+    <string name="setup_reader_desc">ගමන් ඉල්ලීම්වල ගාස්තුව සහ දුර කියවීමට RideProfit හට ඉඩ දෙයි.</string>
+    <string name="setup_vehicle_title">ඔබේ වාහනය තෝරන්න</string>
+    <string name="setup_vehicle_desc">හොඳ ගමනක් කුමක්දැයි තීරණය වන්නේ ඔබේ ධාවන වියදම අනුවයි.</string>
+
+    <string name="home_overlay_permission_title">අනෙක් යෙදුම් මත පෙන්වීම</string>
+    <string name="home_overlay_permission_desc">PickMe සහ Uber මත ලාභ කාඩ්පත පෙන්වයි.</string>
+    <string name="home_reader_title">ගමන් කියවනය</string>
+    <string name="home_reader_restricted_hint">Switch එක අළු පාටින්ද? App info → ⋮ → \"Allow restricted settings\" තෝරා නැවත උත්සාහ කරන්න.</string>
+    <string name="home_active_vehicle_title">ඔබේ වාහනය</string>
+    <string name="home_no_active_vehicle">වාහනයක් තෝරන්න</string>
+    <!-- %1$d running cost, %2$d green threshold, both LKR/km -->
+    <string name="home_vehicle_details">වියදම %1$d LKR/km · කොළ %2$d LKR/km සිට</string>
+
+    <string name="home_today">අද</string>
+    <string name="stat_rides">ගමන්</string>
+    <string name="stat_avg_net">සාමාන්‍ය ලාභය</string>
+    <string name="stat_green">කොළ</string>
+    <string name="home_recent_rides">මෑත ගමන්</string>
+    <!-- %1$d = number of trips waiting to upload -->
+    <string name="home_pending_uploads">යැවීමට %1$d</string>
+    <string name="empty_rides_title">තවම ගමන් නැත</string>
+    <string name="empty_rides_body">සක්‍රිය වී PickMe හෝ Uber විවෘත කරන්න. ඔබ දකින සෑම ගමන් ඉල්ලීමක්ම ශ්‍රේණිගත කර මෙහි පෙන්වයි.</string>
+
+    <!-- Profit levels -->
+    <string name="level_green">කොළ</string>
+    <string name="level_amber">තැඹිලි</string>
+    <string name="level_red">රතු</string>
+
+    <!-- Language -->
+    <string name="language_title">භාෂාව</string>
+    <string name="language_system">දුරකථනයේ භාෂාව</string>
+
+    <!-- Settings -->
+    <string name="settings_title">සැකසුම්</string>
+    <string name="settings_vehicles_header">වාහන සහ ගාස්තු</string>
+    <string name="settings_hint">වාහනයක් සක්‍රිය කිරීමට එය තට්ටු කරන්න. ගාස්තු වෙනස් කිරීමට පැන්සල භාවිත කරන්න.</string>
+    <string name="settings_active_badge">සක්‍රිය</string>
+    <string name="settings_auto_detect_title">ගමන් ඉල්ලීමෙන් වාහනය හඳුනාගන්න</string>
+    <string name="settings_auto_detect_desc">ගමන් ඉල්ලීමේ පෙන්වන වාහනය (උදා: BIKE) අනුව ලාභය ගණනය කරන වාහනය තෝරයි. ඔබේ එකම වාහනයකට ගමන් වර්ග කිහිපයක් ලැබේ නම් මෙය අක්‍රිය කරන්න; එවිට සක්‍රිය වාහනය භාවිත වේ.</string>
+    <!-- %1$s PickMe %, %2$s Uber %, %3$s cost LKR/km, %4$s green threshold LKR/km -->
+    <string name="settings_vehicle_summary">PickMe %1$s%% · Uber %2$s%% · වියදම %3$s LKR/km · කොළ ≥ %4$s</string>
+    <string name="settings_edit_title">%1$s සංස්කරණය</string>
+    <string name="action_edit_vehicle">%1$s සංස්කරණය කරන්න</string>
+    <string name="field_pickme_commission" formatted="false">PickMe කොමිස් (%)</string>
+    <string name="field_uber_commission" formatted="false">Uber කොමිස් (%)</string>
+    <string name="field_running_cost">ධාවන වියදම (LKR/km)</string>
+    <string name="field_running_cost_hint">ඉන්ධන + නඩත්තු</string>
+    <string name="field_min_rate">කොළ සීමාව (LKR/km)</string>
+    <string name="field_min_rate_hint">km එකකට ලාභය මෙම අගය හෝ ඊට වැඩි නම් කොළ පෙන්වයි</string>
+    <string name="error_percent">0 සිට 100 දක්වා අංකයක් ඇතුළත් කරන්න</string>
+    <string name="error_rate">0 සිට 10,000 දක්වා අංකයක් ඇතුළත් කරන්න</string>
+    <string name="message_saved">සුරැකිණි</string>
+    <string name="message_save_failed">සුරැකීමට නොහැකි විය. නැවත උත්සාහ කරන්න.</string>
+    <string name="message_activate_failed">වාහනය වෙනස් කිරීමට නොහැකි විය. නැවත උත්සාහ කරන්න.</string>
+
+    <!-- Backend sync -->
+    <string name="sync_title">දත්ත සමමුහුර්තය</string>
+    <string name="sync_key_missing">API key එකක් නැත. ගමන් මෙම දුරකථනයේ පමණක් තබා ඇත.</string>
+    <!-- %1$s = last 4 characters of the saved key -->
+    <string name="sync_key_saved">API key සුරැකිණි (අවසානය …%1$s). ගමන් ස්වයංක්‍රීයව යවයි.</string>
+    <string name="sync_api_key_label">Admin ලබාදුන් API key එක paste කරන්න</string>
+    <string name="sync_pending_count">යැවීමට ඇත: %1$d</string>
+    <string name="sync_in_progress">සමමුහුර්ත වෙමින්…</string>
+    <string name="action_save_key">Key සුරකින්න</string>
+    <string name="action_sync_now">දැන් සමමුහුර්ත කරන්න</string>
+    <string name="message_key_saved">API key සුරැකිණි</string>
+    <string name="message_key_cleared">API key ඉවත් කළා</string>
+    <string name="message_sync_done">සමමුහුර්තය අවසන්: %1$d ක් යැවිණි</string>
+    <string name="message_sync_done_with_rejections">සමමුහුර්තය අවසන්: %1$d ක් යැවිණි, %2$d ක් server එක ප්‍රතික්ෂේප කළා</string>
+    <string name="message_sync_no_key">පළමුව API key එකක් එක් කරන්න.</string>
+    <string name="message_sync_invalid_key">Server එක මෙම API key එක ප්‍රතික්ෂේප කළා.</string>
+    <string name="message_sync_offline">Server එකට සම්බන්ධ විය නොහැක. ගමන් පසුව යවනු ඇත.</string>
+</resources>

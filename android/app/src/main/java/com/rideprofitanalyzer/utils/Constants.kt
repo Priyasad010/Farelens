@@ -10,7 +10,8 @@ object Constants {
     // Ride-hailing app package names
     // ---------------------------------------------------------------------
     object Packages {
-        const val PICKME_DRIVER = "com.pickme.driver"
+        /** "PickMe Driver (Sri Lanka)" on Google Play. */
+        const val PICKME_DRIVER = "com.pickme.driver.byod"
         const val PICKME_PASSENGER = "com.pickme.passenger"
         const val UBER_DRIVER = "com.ubercab.driver"
         const val UBER = "com.ubercab"

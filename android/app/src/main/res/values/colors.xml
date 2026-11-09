@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="window_background">#F6F7F9</color>
+    <!-- Notification accent (same as BrandColors.Violet in Compose). -->
+    <color name="brand_violet">#7C5CFF</color>
 </resources>

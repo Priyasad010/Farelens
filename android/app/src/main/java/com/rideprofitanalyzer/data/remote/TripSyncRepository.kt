@@ -69,14 +69,21 @@ class TripSyncRepository(
      *   (e.g. replayed after the overlay restarted).
      */
     suspend fun record(ride: RideData, profile: VehicleProfile): Boolean {
-        val net = FareCalculator.calculateNetProfitPerKm(ride.fare, ride.distanceKm, profile, ride.platform)
+        // Same figure the overlay showed: profit per km driven, pickup included.
+        val result = FareCalculator.calculateRideProfit(
+            fareTotal = ride.fare,
+            tripKm = ride.distanceKm,
+            pickupKm = ride.pickupDistanceKm ?: 0.0,
+            profile = profile,
+            platform = ride.platform,
+        )
         val trip = TripLog(
             platform = ride.platform,
             vehicleType = profile.vehicleType,
             fare = ride.fare,
             distanceKm = ride.distanceKm,
-            netProfitPerKm = net,
-            profitabilityLevel = FareCalculator.getProfitabilityLevel(net, profile),
+            netProfitPerKm = result.profitPerKmDriven,
+            profitabilityLevel = result.level,
             capturedAtMillis = ride.capturedAtMillis,
         )
         return tripLogDao.insert(trip) != DUPLICATE_ROW_ID

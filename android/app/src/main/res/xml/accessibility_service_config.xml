@@ -17,5 +17,5 @@
     android:canRetrieveWindowContent="true"
     android:description="@string/accessibility_service_description"
     android:notificationTimeout="100"
-    android:packageNames="com.pickme.driver,com.pickme.passenger,com.ubercab.driver,com.ubercab"
+    android:packageNames="com.pickme.driver.byod,com.pickme.passenger,com.ubercab.driver,com.ubercab"
     android:settingsActivity="com.rideprofitanalyzer.ui.main.MainActivity" />

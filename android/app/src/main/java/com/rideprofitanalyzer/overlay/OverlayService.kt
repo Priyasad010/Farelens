@@ -25,14 +25,15 @@ import androidx.lifecycle.lifecycleScope
 import com.rideprofitanalyzer.R
 import com.rideprofitanalyzer.app
 import com.rideprofitanalyzer.data.RideEventBus
-import com.rideprofitanalyzer.data.db.AppDatabase
 import com.rideprofitanalyzer.data.model.VehicleProfile
 import com.rideprofitanalyzer.domain.FareCalculator
 import com.rideprofitanalyzer.domain.model.RideData
 import com.rideprofitanalyzer.ui.main.MainActivity
 import com.rideprofitanalyzer.utils.Constants
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -40,9 +41,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
 import kotlin.math.hypot
 import kotlin.math.roundToInt
@@ -179,8 +183,8 @@ class OverlayService : LifecycleService() {
         )
 
         return NotificationCompat.Builder(this, Constants.Notifications.OVERLAY_CHANNEL_ID)
-            // TODO: replace with a dedicated monochrome app icon once one exists.
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setSmallIcon(R.drawable.ic_stat_ride_profit)
+            .setColor(ContextCompat.getColor(this, R.color.brand_violet))
             .setContentTitle(getString(R.string.notification_overlay_title))
             .setContentText(getString(R.string.notification_overlay_text))
             .setContentIntent(openAppIntent)
@@ -317,9 +321,9 @@ class OverlayService : LifecycleService() {
     // Data
     // ---------------------------------------------------------------------
 
+    @OptIn(ExperimentalCoroutinesApi::class) // transformLatest
     private fun startCollecting() {
         if (collectJob?.isActive == true) return
-        val profileDao = AppDatabase.getInstance(this).vehicleProfileDao()
 
         // RideEventBus replays its last ride, so drop it if it is old: a ride
         // request on screen only lasts ~15–30 s.
@@ -327,15 +331,37 @@ class OverlayService : LifecycleService() {
             System.currentTimeMillis() - it.capturedAtMillis <= MAX_RIDE_AGE_MS
         }
 
-        // Emit null first so the card shows "Waiting" / "No vehicle" before
-        // any ride arrives.
-        val ridesForDisplay: Flow<RideData?> = flow {
+        // The ride currently on screen. When it goes away (accepted, declined,
+        // expired) the card returns to "Waiting" after a short grace period,
+        // so a single in-between screen doesn't make it flicker. A ride is
+        // also never shown longer than MAX_RIDE_DISPLAY_MS, in case the
+        // driver left the ride app while the request was up.
+        val ridesForDisplay: Flow<RideData?> = RideEventBus.currentRide.transformLatest { ride ->
+            if (ride == null) {
+                delay(RIDE_CLEAR_GRACE_MS)
+                emit(null)
+                return@transformLatest
+            }
+            val remainingMs = MAX_RIDE_DISPLAY_MS - (System.currentTimeMillis() - ride.capturedAtMillis)
+            if (remainingMs <= 0) {
+                emit(null)
+                return@transformLatest
+            }
+            emit(ride)
+            delay(remainingMs)
             emit(null)
-            emitAll(freshRides)
-        }
+        }.onStart { emit(null) }
 
         collectJob = lifecycleScope.launch {
-            combine(ridesForDisplay, profileDao.getActive()) { ride, profile -> toUiState(ride, profile) }
+            combine(ridesForDisplay, app.appSettings.autoDetectVehicle) { ride, autoDetect -> ride to autoDetect }
+                // Price each ride with the profile for its vehicle category
+                // ("BIKE" -> Bike) when auto-detect is on, else the active one.
+                // Live: editing that profile in Settings re-prices the card.
+                .flatMapLatest { (ride, autoDetect) ->
+                    val vehicleType = if (autoDetect) ride?.vehicleType else null
+                    app.vehicleRepository.observeProfileForRide(vehicleType)
+                        .map { profile -> toUiState(ride, profile) }
+                }
                 .distinctUntilChanged()
                 .catch { e ->
                     Log.e(TAG, "Overlay data pipeline failed", e)
@@ -362,8 +388,10 @@ class OverlayService : LifecycleService() {
     private suspend fun recordAndSync(ride: RideData) {
         try {
             if (ride.distanceKm <= 0.0) return
-            // Without a vehicle there is no profit to log (the card says so too).
-            val profile = app.vehicleRepository.getActiveProfile() ?: return
+            // Same profile choice as the card. Without one there is no profit
+            // to log (the card says so too).
+            val autoDetect = app.appSettings.autoDetectVehicle.first()
+            val profile = app.vehicleRepository.getProfileForRide(if (autoDetect) ride.vehicleType else null) ?: return
             val isNew = app.tripSyncRepository.record(ride, profile)
             if (isNew) syncPendingTrips()
         } catch (e: CancellationException) {
@@ -384,13 +412,21 @@ class OverlayService : LifecycleService() {
         // protects FareCalculator's require() from a bad value.
         if (ride == null || ride.distanceKm <= 0.0) return OverlayUiState.Waiting
 
-        val net = FareCalculator.calculateNetProfitPerKm(ride.fare, ride.distanceKm, profile, ride.platform)
+        val result = FareCalculator.calculateRideProfit(
+            fareTotal = ride.fare,
+            tripKm = ride.distanceKm,
+            pickupKm = ride.pickupDistanceKm ?: 0.0,
+            profile = profile,
+            platform = ride.platform,
+        )
         return OverlayUiState.Ride(
             platform = ride.platform,
-            distanceKm = ride.distanceKm,
-            grossRatePerKm = FareCalculator.calculateGrossRatePerKm(ride.fare, ride.distanceKm),
-            netProfitPerKm = net,
-            level = FareCalculator.getProfitabilityLevel(net, profile),
+            vehicleName = profile.displayName,
+            tripKm = result.tripKm,
+            pickupKm = ride.pickupDistanceKm,
+            profitPerKmDriven = result.profitPerKmDriven,
+            profitLkr = result.profit,
+            level = result.level,
         )
     }
 
@@ -407,6 +443,12 @@ class OverlayService : LifecycleService() {
 
         /** Replayed rides older than this are ignored when the overlay starts. */
         private const val MAX_RIDE_AGE_MS = 60_000L
+
+        /** How long the card keeps a ride after it left the screen. */
+        private const val RIDE_CLEAR_GRACE_MS = 1_500L
+
+        /** Longest a ride stays on the card (a request lasts ~15–30 s). */
+        private const val MAX_RIDE_DISPLAY_MS = 60_000L
 
         private val _isRunning = MutableStateFlow(false)
 

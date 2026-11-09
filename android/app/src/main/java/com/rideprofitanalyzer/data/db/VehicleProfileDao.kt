@@ -5,6 +5,7 @@ import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Upsert
 import com.rideprofitanalyzer.data.model.VehicleProfile
+import com.rideprofitanalyzer.data.model.VehicleType
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -26,6 +27,20 @@ abstract class VehicleProfileDao {
     /** The active profile, or null if none is active. */
     @Query("SELECT * FROM vehicle_profiles WHERE is_active = 1 LIMIT 1")
     abstract fun getActive(): Flow<VehicleProfile?>
+
+    /**
+     * A profile of [type], preferring the active one, then the oldest.
+     * Used to match a ride request's vehicle category ("BIKE") to a profile.
+     */
+    @Query(
+        """
+        SELECT * FROM vehicle_profiles
+        WHERE vehicle_type = :type
+        ORDER BY is_active DESC, id ASC
+        LIMIT 1
+        """,
+    )
+    abstract fun observeByType(type: VehicleType): Flow<VehicleProfile?>
 
     /**
      * Inserts [profile] (when id = 0) or updates it (existing id).

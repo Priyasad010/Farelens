@@ -32,7 +32,15 @@ private fun Overlay(state: OverlayUiState, collapsed: Boolean = false) {
 }
 
 private fun ride(level: ProfitabilityLevel, net: Double, platform: RidePlatform = RidePlatform.PICKME) =
-    OverlayUiState.Ride(platform = platform, distanceKm = 12.4, grossRatePerKm = 100.8, netProfitPerKm = net, level = level)
+    OverlayUiState.Ride(
+        platform = platform,
+        vehicleName = "Bike",
+        tripKm = 5.0,
+        pickupKm = 4.0,
+        profitPerKmDriven = net,
+        profitLkr = net * 9.0,
+        level = level,
+    )
 
 @Preview(name = "Overlay states", widthDp = 520, heightDp = 560)
 @Composable

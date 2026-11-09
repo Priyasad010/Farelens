@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Status bar / notification icon: the profit gauge in white (Android tints it). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M4.005,13.721 A8,8 0 0,1 7.761,7.216"
+        android:strokeWidth="2.6"
+        android:strokeColor="#FFFFFFFF" />
+    <path
+        android:pathData="M8.244,6.936 A8,8 0 0,1 15.756,6.936"
+        android:strokeWidth="2.6"
+        android:strokeColor="#FFFFFFFF" />
+    <path
+        android:pathData="M16.239,7.216 A8,8 0 0,1 19.995,13.721"
+        android:strokeWidth="2.6"
+        android:strokeColor="#FFFFFFFF" />
+    <path
+        android:pathData="M12,14 L15.44,9.09"
+        android:strokeWidth="1.8"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M10.2,14 a1.8,1.8 0 1,0 3.6,0 a1.8,1.8 0 1,0 -3.6,0" />
+    <path
+        android:pathData="M8,18.5 L16,18.5"
+        android:strokeWidth="1.4"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round" />
+</vector>

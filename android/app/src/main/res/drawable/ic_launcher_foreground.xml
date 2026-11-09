@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    App icon foreground: a profit gauge.
+    Three arc segments (red, amber, green, the overlay's profit levels) with
+    a white needle pointing into green and a hub. Gauge centre (54,58),
+    radius 24; segments span 178-122, 118-62 and 58-2 degrees, leaving small
+    gaps between them. Everything sits inside the 66dp adaptive-icon safe zone.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Faint full track behind the segments -->
+    <path
+        android:pathData="M30.015,57.162 A24,24 0 0,1 77.985,57.162"
+        android:strokeWidth="12"
+        android:strokeColor="#26FFFFFF"
+        android:strokeLineCap="round" />
+
+    <!-- Red: loss -->
+    <path
+        android:pathData="M30.015,57.162 A24,24 0 0,1 41.282,37.648"
+        android:strokeWidth="8"
+        android:strokeColor="#FFF44336" />
+
+    <!-- Amber: okay -->
+    <path
+        android:pathData="M42.733,36.809 A24,24 0 0,1 65.267,36.809"
+        android:strokeWidth="8"
+        android:strokeColor="#FFFF9800" />
+
+    <!-- Green: profitable -->
+    <path
+        android:pathData="M66.718,37.648 A24,24 0 0,1 77.985,57.162"
+        android:strokeWidth="8"
+        android:strokeColor="#FF4CAF50" />
+
+    <!-- Needle pointing into green (55 degrees) -->
+    <path
+        android:pathData="M54,58 L64.32,43.25"
+        android:strokeWidth="4"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round" />
+
+    <!-- Hub -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M48.5,58 a5.5,5.5 0 1,0 11,0 a5.5,5.5 0 1,0 -11,0" />
+    <path
+        android:fillColor="#FF4B2FD6"
+        android:pathData="M51.8,58 a2.2,2.2 0 1,0 4.4,0 a2.2,2.2 0 1,0 -4.4,0" />
+
+    <!-- Road line under the gauge -->
+    <path
+        android:pathData="M42,71 L66,71"
+        android:strokeWidth="3"
+        android:strokeColor="#80FFFFFF"
+        android:strokeLineCap="round" />
+</vector>

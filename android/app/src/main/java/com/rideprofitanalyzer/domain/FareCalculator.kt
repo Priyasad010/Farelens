@@ -8,6 +8,29 @@ import com.rideprofitanalyzer.utils.Constants
 enum class ProfitabilityLevel { GREEN, AMBER, RED }
 
 /**
+ * Full profit picture for one ride request, counting the unpaid drive to
+ * the pickup. All money in LKR.
+ *
+ * @property driverEarnings fare after the platform's commission.
+ * @property runningCost fuel + maintenance for pickup + trip kilometres.
+ * @property profit what the driver actually keeps (can be negative).
+ * @property totalKm pickup + trip kilometres driven.
+ * @property profitPerKmDriven profit / totalKm: the number the overlay leads with.
+ * @property grossRatePerKm fare / trip km, as the platform advertises it.
+ */
+data class RideProfit(
+    val driverEarnings: Double,
+    val runningCost: Double,
+    val profit: Double,
+    val tripKm: Double,
+    val pickupKm: Double,
+    val totalKm: Double,
+    val profitPerKmDriven: Double,
+    val grossRatePerKm: Double,
+    val level: ProfitabilityLevel,
+)
+
+/**
  * Pure profit math. No Android dependencies, so it is unit-testable on the JVM.
  *
  * Definitions (all LKR, per km of trip distance):
@@ -57,6 +80,53 @@ object FareCalculator {
         }
         val driverEarnings = fareTotal * (1.0 - commissionRate)
         return driverEarnings / distanceKm - profile.runningCostPerKm
+    }
+
+    /**
+     * Profit for a ride, counting the pickup drive:
+     *
+     *     earnings   = fare x (1 - commission)
+     *     cost       = running cost per km x (pickup km + trip km)
+     *     profit     = earnings - cost
+     *     per km     = profit / (pickup km + trip km)
+     *
+     * With [pickupKm] = 0 the per-km figure equals [calculateNetProfitPerKm].
+     * Example (Tuk, 15%, 16 LKR/km): fare 600, trip 5 km, pickup 4 km ->
+     * earnings 510, cost 144, profit 366, 40.7 LKR/km (AMBER), versus 86
+     * (GREEN) when the pickup is ignored.
+     *
+     * @throws IllegalArgumentException if [tripKm] <= 0, [fareTotal] < 0 or [pickupKm] < 0.
+     */
+    fun calculateRideProfit(
+        fareTotal: Double,
+        tripKm: Double,
+        pickupKm: Double,
+        profile: VehicleProfile,
+        platform: RidePlatform,
+    ): RideProfit {
+        validate(fareTotal, tripKm)
+        require(pickupKm >= 0.0 && pickupKm.isFinite()) { "pickupKm must be >= 0, was $pickupKm" }
+
+        val commissionRate = when (platform) {
+            RidePlatform.PICKME -> profile.pickmeCommissionRate
+            RidePlatform.UBER -> profile.uberCommissionRate
+        }
+        val earnings = fareTotal * (1.0 - commissionRate)
+        val totalKm = tripKm + pickupKm
+        val cost = profile.runningCostPerKm * totalKm
+        val profit = earnings - cost
+        val perKm = profit / totalKm
+        return RideProfit(
+            driverEarnings = earnings,
+            runningCost = cost,
+            profit = profit,
+            tripKm = tripKm,
+            pickupKm = pickupKm,
+            totalKm = totalKm,
+            profitPerKmDriven = perKm,
+            grossRatePerKm = fareTotal / tripKm,
+            level = getProfitabilityLevel(perKm, profile),
+        )
     }
 
     /**

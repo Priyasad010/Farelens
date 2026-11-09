@@ -24,7 +24,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 
 /**
@@ -119,7 +119,7 @@ class RideReaderService : AccessibilityService() {
                 // the focused one. Ride requests often arrive as a popup or
                 // bottom sheet that is a separate window from the map.
                 AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS or
-                // Exposes view resource IDs (e.g. "com.pickme.driver:id/fare"),
+                // Exposes view resource IDs (e.g. "com.pickme.driver.byod:id/fare"),
                 // which are more stable parse anchors than visible text.
                 AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS or
                 // Include views marked not important for accessibility; fare
@@ -143,6 +143,8 @@ class RideReaderService : AccessibilityService() {
         val packageName = event.packageName?.toString() ?: return
         if (packageName !in MONITORED_PACKAGES) return
         if ((event.eventType and HANDLED_EVENT_TYPES) == 0) return
+
+        ReaderDiagnostics.onEvent(packageName)
 
         val platform = RidePlatform.fromPackageName(packageName) ?: return
 
@@ -272,15 +274,29 @@ class RideReaderService : AccessibilityService() {
             .debounce(SNAPSHOT_DEBOUNCE_MS)
             // Skip screens identical to the last one (common during map redraws).
             .distinctUntilChanged()
-            .onEach { if (BuildConfig.DEBUG) logSnapshot(it) }
-            .mapNotNull(::parseRideData)
-            // Only publish when the ride actually changed, ignoring timestamp.
+            .onEach { if (BuildConfig.DEBUG) recordDiagnostics(it) }
+            // null = this screen of the ride app has no ride request on it.
+            .map(::parseRideData)
+            // Only act when the ride actually changed (or appeared/left),
+            // ignoring the capture timestamp.
             .distinctUntilChanged { old, new ->
-                old.platform == new.platform &&
-                    old.fare == new.fare &&
-                    old.distanceKm == new.distanceKm
+                when {
+                    old == null || new == null -> old == null && new == null
+                    else -> old.platform == new.platform &&
+                        old.fare == new.fare &&
+                        old.distanceKm == new.distanceKm &&
+                        old.pickupDistanceKm == new.pickupDistanceKm &&
+                        old.vehicleType == new.vehicleType
+                }
             }
-            .onEach(::publishToOverlay)
+            .onEach { ride ->
+                if (ride != null) {
+                    publishToOverlay(ride)
+                } else {
+                    // Request accepted, declined or expired: the card should stop showing it.
+                    RideEventBus.clearCurrent()
+                }
+            }
             .launchIn(serviceScope)
     }
 
@@ -293,54 +309,27 @@ class RideReaderService : AccessibilityService() {
      * because the event is recycled before this runs on the background
      * dispatcher (see class docs).
      *
-     * TODO(phase2-calibration): Capture real ride-request screens from both
-     *  apps (debug builds log every snapshot under tag "RideReader") and
-     *  verify [FARE_REGEX] / [DISTANCE_REGEX] against them. Expected formats:
-     *  - PickMe: "LKR 1,250.00", "Rs. 1250", possibly Sinhala "රු. 1250"
-     *  - Uber:   "LKR 1,250", "Rs1,250", ranges like "LKR 1,200-1,400"
+     * The text rules live in [RideScreenParser], calibrated against a real
+     * PickMe Driver request screen. Uber Driver is not calibrated yet.
      *
-     * TODO(phase2-calibration): Disambiguate pickup distance vs trip distance.
-     *  Both apps show a "x km away" pickup distance next to the trip distance.
-     *  Current heuristic: ignore any km value whose text contains "away".
-     *  Preferred: anchor on view resource IDs (FLAG_REPORT_VIEW_IDS) once
-     *  they're known, since text heuristics break when the apps update.
-     *
-     * TODO(phase2-calibration): Fare ranges ("LKR 1,200-1,400") currently
-     *  parse as the lower bound. Decide: low, high, or midpoint.
-     *
-     * TODO(phase2-calibration): Handle metre distances ("850 m") for short
-     *  trips, and Uber's per-trip surge text, if they appear on screen.
+     * TODO(calibration): Anchor on view resource IDs (FLAG_REPORT_VIEW_IDS)
+     *  once known; text rules can break when the apps update their layout.
      */
     private fun parseRideData(snapshot: ScreenSnapshot): RideData? {
-        val fare = snapshot.texts.firstNotNullOfOrNull(::parseFare) ?: return null
-
-        val distanceKm = snapshot.texts
-            .asSequence()
-            .filterNot { it.contains("away", ignoreCase = true) }
-            .firstNotNullOfOrNull(::parseDistanceKm)
-            ?: return null
+        val fare = RideScreenParser.findFare(snapshot.texts) ?: return null
+        val distanceKm = RideScreenParser.findTripDistanceKm(snapshot.texts) ?: return null
+        val service = RideScreenParser.findVehicleType(snapshot.texts)
 
         return RideData(
             platform = snapshot.platform,
             sourcePackage = snapshot.packageName,
             fare = fare,
             distanceKm = distanceKm,
+            pickupDistanceKm = RideScreenParser.findPickupDistanceKm(snapshot.texts),
+            vehicleType = service?.vehicleType,
+            serviceLabel = service?.label,
             capturedAtMillis = System.currentTimeMillis(),
         )
-    }
-
-    /** Parses the first currency amount in [text], within plausible bounds. */
-    private fun parseFare(text: String): Double? {
-        val match = FARE_REGEX.find(text) ?: return null
-        val value = match.groupValues[1].replace(",", "").toDoubleOrNull() ?: return null
-        return value.takeIf { it in MIN_FARE_LKR..MAX_FARE_LKR }
-    }
-
-    /** Parses the first "<number> km" value in [text], within plausible bounds. */
-    private fun parseDistanceKm(text: String): Double? {
-        val match = DISTANCE_REGEX.find(text) ?: return null
-        val value = match.groupValues[1].toDoubleOrNull() ?: return null
-        return value.takeIf { it in MIN_DISTANCE_KM..MAX_DISTANCE_KM }
     }
 
     // ---------------------------------------------------------------------
@@ -358,11 +347,24 @@ class RideReaderService : AccessibilityService() {
     }
 
     /**
-     * Debug-only dump used to calibrate the regexes. Screen text can include
-     * passenger names and addresses, so this never runs in release builds.
+     * Debug-only: logs the screen to Logcat and keeps it in [ReaderDiagnostics]
+     * for the in-app "Ride reader test" screen, with what each parser found
+     * on its own. Screen text can include passenger names and addresses, so
+     * this never runs in release builds.
      */
-    private fun logSnapshot(snapshot: ScreenSnapshot) {
+    private fun recordDiagnostics(snapshot: ScreenSnapshot) {
         Log.d(TAG, "[${snapshot.packageName}] ${snapshot.texts.joinToString(" | ")}")
+        ReaderDiagnostics.record(
+            ReaderSnapshotLog(
+                capturedAtMillis = System.currentTimeMillis(),
+                packageName = snapshot.packageName,
+                texts = snapshot.texts,
+                fare = RideScreenParser.findFare(snapshot.texts),
+                distanceKm = RideScreenParser.findTripDistanceKm(snapshot.texts),
+                pickupKm = RideScreenParser.findPickupDistanceKm(snapshot.texts),
+                vehicleLabel = RideScreenParser.findVehicleType(snapshot.texts)?.label,
+            ),
+        )
     }
 
     // ---------------------------------------------------------------------
@@ -398,33 +400,6 @@ class RideReaderService : AccessibilityService() {
         /** Tree-walk safety limits (see collectTexts). */
         const val MAX_NODES = 500
         const val MAX_DEPTH = 40
-
-        /** Sanity bounds; values outside are treated as misreads. */
-        const val MIN_FARE_LKR = 50.0
-        const val MAX_FARE_LKR = 100_000.0
-        const val MIN_DISTANCE_KM = 0.1
-        const val MAX_DISTANCE_KM = 300.0
-
-        /**
-         * Currency prefix (LKR, Rs, Rs., Sinhala රු) followed by an amount with
-         * optional thousands separators and up to 2 decimals. Group 1 = amount.
-         * Matches: "LKR 1,250.00", "Rs.1250", "Rs 1,250", "රු. 850".
-         * TODO(phase2-calibration): verify against real screens.
-         */
-        val FARE_REGEX = Regex(
-            """(?:LKR|Rs\.?|රු\.?)\s*(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)""",
-            RegexOption.IGNORE_CASE,
-        )
-
-        /**
-         * A decimal number followed by "km". Group 1 = number.
-         * Matches: "12.4 km", "3km", "8.0 KM".
-         * TODO(phase2-calibration): verify against real screens.
-         */
-        val DISTANCE_REGEX = Regex(
-            """(\d+(?:\.\d+)?)\s*km\b""",
-            RegexOption.IGNORE_CASE,
-        )
     }
 }
 

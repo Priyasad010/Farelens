@@ -2,10 +2,12 @@ package com.rideprofitanalyzer.data.repository
 
 import com.rideprofitanalyzer.data.db.VehicleProfileDao
 import com.rideprofitanalyzer.data.model.VehicleProfile
+import com.rideprofitanalyzer.data.model.VehicleType
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 
@@ -42,6 +44,21 @@ class VehicleRepository(
      * the first query is still loading.
      */
     suspend fun getActiveProfile(): VehicleProfile? = dao.getActive().first()
+
+    /**
+     * The profile to price a ride with: one matching the ride's vehicle
+     * category when [vehicleType] is known (e.g. "BIKE" -> the Bike profile),
+     * otherwise the active profile. Live, so edits re-price the card.
+     */
+    fun observeProfileForRide(vehicleType: VehicleType?): Flow<VehicleProfile?> =
+        if (vehicleType == null) {
+            dao.getActive()
+        } else {
+            combine(dao.getActive(), dao.observeByType(vehicleType)) { active, matched -> matched ?: active }
+        }
+
+    suspend fun getProfileForRide(vehicleType: VehicleType?): VehicleProfile? =
+        observeProfileForRide(vehicleType).first()
 
     /** Saves edits to an existing profile, or inserts a new one (id = 0). */
     suspend fun update(profile: VehicleProfile) {

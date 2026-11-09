@@ -3,26 +3,22 @@ package com.rideprofitanalyzer.data
 import com.rideprofitanalyzer.domain.model.RideData
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * In-process bus carrying parsed ride requests from producers to consumers.
  *
- * - Producer: `RideReaderService` (accessibility) calls [publish].
- * - Consumer: `OverlayService` (Phase 4) collects [rides].
+ * - Producer: `RideReaderService` (accessibility) calls [publish] when a ride
+ *   request appears and [clearCurrent] when it leaves the screen.
+ * - Consumers: `OverlayService` shows [currentRide] and logs every ride from
+ *   [rides].
  *
  * Both services run in the same process, so a process-wide singleton is
  * sufficient; nothing is serialized and no data leaves the app.
- *
- * ## Semantics
- * - `replay = 1`: a collector that starts late (e.g. the overlay starting
- *   after a ride request is already on screen) immediately receives the
- *   latest ride. Consumers should check [RideData.capturedAtMillis] if they
- *   need to ignore stale rides.
- * - `DROP_OLDEST`: [publish] never suspends or fails. If a collector is slow,
- *   it skips intermediate rides and sees the newest one, which is the right
- *   behaviour for a live display.
  */
 object RideEventBus {
 
@@ -31,23 +27,40 @@ object RideEventBus {
         onBufferOverflow = BufferOverflow.DROP_OLDEST,
     )
 
-    /** Hot stream of parsed rides. Never completes. */
+    /**
+     * Every ride request seen, for trip logging. Never emits null.
+     *
+     * - `replay = 1`: a collector that starts late still receives the latest
+     *   ride. Check [RideData.capturedAtMillis] to ignore stale ones.
+     * - `DROP_OLDEST`: [publish] never suspends or fails.
+     */
     val rides: SharedFlow<RideData> = _rides.asSharedFlow()
 
+    private val _currentRide = MutableStateFlow<RideData?>(null)
+
     /**
-     * Publishes [ride] to all current collectors and stores it as the replay
-     * value. Non-suspending and thread-safe; always succeeds because the
-     * buffer drops the oldest value on overflow.
+     * The ride request on screen right now, or null once it has gone (the
+     * driver accepted, declined, or it timed out). Drives the overlay card.
      */
+    val currentRide: StateFlow<RideData?> = _currentRide.asStateFlow()
+
+    /** A ride request is on screen. Non-suspending and thread-safe. */
     fun publish(ride: RideData) {
         _rides.tryEmit(ride)
+        _currentRide.value = ride
+    }
+
+    /** The ride request left the screen. */
+    fun clearCurrent() {
+        _currentRide.value = null
     }
 
     /**
-     * Drops the replayed ride so new collectors don't see a stale request,
-     * e.g. when the reader service is disabled.
+     * Drops everything so new collectors don't see a stale request, e.g. when
+     * the reader service is disabled.
      */
     fun clear() {
         _rides.resetReplayCache()
+        _currentRide.value = null
     }
 }

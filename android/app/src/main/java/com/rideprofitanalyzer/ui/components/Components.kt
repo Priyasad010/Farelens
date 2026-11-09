@@ -27,6 +27,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.stringResource
+import com.rideprofitanalyzer.R
 import com.rideprofitanalyzer.data.model.VehicleType
 import com.rideprofitanalyzer.domain.ProfitabilityLevel
 import com.rideprofitanalyzer.ui.theme.color
@@ -42,6 +45,15 @@ val VehicleType.icon: ImageVector
         VehicleType.SEDAN -> Icons.Rounded.LocalTaxi
         VehicleType.VAN_XL -> Icons.Rounded.AirportShuttle
         VehicleType.COURIER -> Icons.Rounded.DeliveryDining
+    }
+
+/** Translated name of the level (GREEN / කොළ / பச்சை). */
+@get:StringRes
+val ProfitabilityLevel.labelRes: Int
+    get() = when (this) {
+        ProfitabilityLevel.GREEN -> R.string.level_green
+        ProfitabilityLevel.AMBER -> R.string.level_amber
+        ProfitabilityLevel.RED -> R.string.level_red
     }
 
 val ProfitabilityLevel.icon: ImageVector
@@ -85,7 +97,7 @@ fun LevelPill(level: ProfitabilityLevel, modifier: Modifier = Modifier) {
     ) {
         Icon(level.icon, contentDescription = null, tint = level.onColor, modifier = Modifier.size(12.dp))
         Text(
-            text = level.name,
+            text = stringResource(level.labelRes),
             style = MaterialTheme.typography.labelSmall,
             color = level.onColor,
         )

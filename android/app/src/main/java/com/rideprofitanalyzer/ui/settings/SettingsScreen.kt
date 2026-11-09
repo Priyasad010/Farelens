@@ -10,9 +10,20 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.CloudUpload
+import com.rideprofitanalyzer.accessibility.ReaderDiagnostics
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.Switch
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material.icons.rounded.Translate
+import androidx.compose.material3.RadioButton
+import com.rideprofitanalyzer.utils.AppLanguage
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import com.rideprofitanalyzer.ui.components.VehicleBadge
@@ -70,12 +81,14 @@ import com.rideprofitanalyzer.data.model.VehicleProfile
 @Composable
 fun SettingsScreen(
     onBack: () -> Unit,
+    onOpenReaderTest: () -> Unit,
     viewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.Factory),
 ) {
     val profiles by viewModel.profiles.collectAsStateWithLifecycle()
     val savedApiKey by viewModel.apiKey.collectAsStateWithLifecycle()
     val unsyncedCount by viewModel.unsyncedCount.collectAsStateWithLifecycle()
     val isSyncing by viewModel.isSyncing.collectAsStateWithLifecycle()
+    val autoDetectVehicle by viewModel.autoDetectVehicle.collectAsStateWithLifecycle()
     // Store the id, not the profile, so the dialog survives rotation and
     // always edits the latest copy from Room.
     var editingId by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -113,6 +126,10 @@ fun SettingsScreen(
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            item { LanguageCard() }
+            if (ReaderDiagnostics.enabled) {
+                item { ReaderTestEntryCard(onClick = onOpenReaderTest) }
+            }
             item {
                 SyncCard(
                     savedApiKey = savedApiKey,
@@ -131,6 +148,12 @@ fun SettingsScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+            }
+            item {
+                AutoDetectVehicleCard(
+                    checked = autoDetectVehicle,
+                    onCheckedChange = viewModel::setAutoDetectVehicle,
+                )
             }
             items(profiles, key = { it.id }) { profile ->
                 VehicleCard(
@@ -219,6 +242,110 @@ private fun SyncCard(
 }
 
 private const val KEY_SUFFIX_LENGTH = 4
+
+/**
+ * Language picker: Phone default / English / සිංහල / தமிழ். Choosing one
+ * recreates the screen in that language straight away.
+ */
+@Composable
+private fun LanguageCard() {
+    // Read once per composition; the activity is recreated after a change.
+    val current = remember { AppLanguage.current() }
+    Card(
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.padding(vertical = 12.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+            ) {
+                Icon(Icons.Rounded.Translate, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Spacer(Modifier.width(12.dp))
+                Text(stringResource(R.string.language_title), style = MaterialTheme.typography.titleMedium)
+            }
+            Column(modifier = Modifier.selectableGroup()) {
+                AppLanguage.entries.forEach { language ->
+                    val selected = language == current
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .selectable(
+                                selected = selected,
+                                role = Role.RadioButton,
+                                onClick = { if (!selected) AppLanguage.apply(language) },
+                            )
+                            .padding(horizontal = 12.dp),
+                    ) {
+                        RadioButton(selected = selected, onClick = null, modifier = Modifier.padding(12.dp))
+                        Text(
+                            text = language.nativeName ?: stringResource(R.string.language_system),
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Switch: price each ride with the profile matching its vehicle category. */
+@Composable
+private fun AutoDetectVehicleCard(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    Card(
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        modifier = Modifier
+            .fillMaxWidth()
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(20.dp)) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(stringResource(R.string.settings_auto_detect_title), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    stringResource(R.string.settings_auto_detect_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Spacer(Modifier.width(12.dp))
+            // onCheckedChange = null: the whole card is the toggle (bigger touch target).
+            Switch(checked = checked, onCheckedChange = null)
+        }
+    }
+}
+
+/** Opens the "Ride reader test" screen (debug builds only). */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ReaderTestEntryCard(onClick: () -> Unit) {
+    Card(
+        onClick = onClick,
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(20.dp)) {
+            Icon(Icons.Rounded.BugReport, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            Spacer(Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(stringResource(R.string.reader_test_title), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    stringResource(R.string.reader_test_entry_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Icon(
+                Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class) // Card(onClick) was experimental in older Material 3.
 @Composable

@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- தமிழ் (Tamil). Brand names (PickMe, Uber, RideProfit) and units (LKR, km) stay in English. -->
+<resources>
+    <!-- Accessibility service -->
+    <string name="accessibility_service_label">RideProfitAnalyzer பயண வாசிப்பான்</string>
+    <string name="accessibility_service_description">உங்கள் ஒரு கிலோமீட்டருக்கான லாபத்தை நிகழ்நேரத்தில் காட்ட, PickMe மற்றும் Uber பயணக் கோரிக்கைகளில் காட்டப்படும் கட்டணத்தையும் பயண தூரத்தையும் RideProfitAnalyzer படிக்கிறது. PickMe மற்றும் Uber திரைகள் மட்டுமே படிக்கப்படும். தனிப்பட்ட தரவு, கடவுச்சொற்கள் அல்லது செய்திகள் எதுவும் சேகரிக்கப்படுவதில்லை.</string>
+
+    <!-- Overlay foreground service -->
+    <string name="fgs_special_use_reason">சவாரி ஓட்டுநர் செயலிகளின் மேல் கிலோமீட்டருக்கான லாபத்தை நிகழ்நேரத்தில் காட்டும் மிதக்கும் அட்டையைக் காட்டுகிறது.</string>
+
+    <!-- Notification channel -->
+    <string name="notification_channel_name">லாப அட்டை</string>
+    <string name="notification_channel_description">லாபம்/km அட்டை இயங்கும்போது காட்டப்படும்.</string>
+    <string name="notification_overlay_title">RideProfit இயங்குகிறது</string>
+    <string name="notification_overlay_text">PickMe மற்றும் Uber பயணக் கோரிக்கைகளைக் கவனிக்கிறது.</string>
+    <string name="notification_action_stop">நிறுத்து</string>
+
+    <!-- Floating overlay card -->
+    <string name="overlay_content_description">பயண லாப அட்டை. விரிக்க அல்லது சுருக்க தட்டவும், நகர்த்த இழுக்கவும்.</string>
+    <string name="overlay_waiting">பயணத்திற்காகக் காத்திருக்கிறது…</string>
+    <string name="overlay_waiting_hint">PickMe அல்லது Uber ஐத் திறந்து ஆன்லைனில் செல்லவும்</string>
+    <string name="overlay_no_profile">வாகனம் தேர்ந்தெடுக்கப்படவில்லை</string>
+    <string name="overlay_no_profile_hint">RideProfit இல் உங்கள் வாகனத்தைத் தேர்ந்தெடுக்கவும்</string>
+    <string name="overlay_net_caption">நீங்கள் ஓட்டும் km க்கு LKR</string>
+    <string name="overlay_net_caption_with_pickup">நீங்கள் ஓட்டும் km க்கு LKR · பிக்அப் உட்பட</string>
+    <string name="overlay_trip_label">பயணம்</string>
+    <string name="overlay_pickup_label">பிக்அப்</string>
+    <string name="overlay_profit_label">லாபம் LKR</string>
+
+    <!-- Common -->
+    <string name="action_allow">அனுமதி</string>
+    <string name="action_enable">இயக்கு</string>
+    <string name="action_choose">தேர்ந்தெடு</string>
+    <string name="action_change">மாற்று</string>
+    <string name="status_live">செயலில்</string>
+    <string name="status_offline">ஆஃப்லைன்</string>
+    <string name="status_done">முடிந்தது</string>
+    <string name="action_back">பின்செல்</string>
+    <string name="action_save">சேமி</string>
+    <string name="action_cancel">ரத்துசெய்</string>
+
+    <!-- Home -->
+    <string name="greeting_morning">காலை வணக்கம்</string>
+    <string name="greeting_afternoon">மதிய வணக்கம்</string>
+    <string name="greeting_evening">மாலை வணக்கம்</string>
+
+    <string name="live_title">நீங்கள் செயலில் உள்ளீர்கள்</string>
+    <string name="live_subtitle">PickMe மற்றும் Uber ஐக் கவனிக்கிறது. ஒவ்வொரு பயணக் கோரிக்கையிலும் உங்கள் லாப அட்டை தோன்றும்.</string>
+    <string name="live_subtitle_reader_off">அட்டை இயங்குகிறது, ஆனால் பயண வாசிப்பான் அணைக்கப்பட்டுள்ளது. லாபத்தைக் காண கீழே அதை இயக்கவும்.</string>
+    <string name="offline_title">நீங்கள் ஆஃப்லைனில் உள்ளீர்கள்</string>
+    <string name="offline_subtitle">உங்கள் லாப உதவியாளரைத் தொடங்க பொத்தானைத் தட்டவும்.</string>
+    <string name="offline_subtitle_setup">செயலில் செல்ல கீழே அமைப்பை முடிக்கவும்.</string>
+    <string name="home_start_overlay">செயலில் செல்</string>
+    <string name="home_stop_overlay">ஆஃப்லைன் செல்</string>
+
+    <string name="setup_title">அமைப்பை முடிக்கவும்</string>
+    <!-- %1$d done, %2$d total: "3 இல் 1" -->
+    <string name="setup_progress">%2$d இல் %1$d</string>
+    <string name="setup_reader_desc">பயணக் கோரிக்கைகளில் உள்ள கட்டணத்தையும் தூரத்தையும் RideProfit படிக்க அனுமதிக்கிறது.</string>
+    <string name="setup_vehicle_title">உங்கள் வாகனத்தைத் தேர்ந்தெடுக்கவும்</string>
+    <string name="setup_vehicle_desc">நல்ல பயணம் எது என்பதை உங்கள் இயக்கச் செலவே தீர்மானிக்கிறது.</string>
+
+    <string name="home_overlay_permission_title">பிற செயலிகளின் மேல் காட்டு</string>
+    <string name="home_overlay_permission_desc">PickMe மற்றும் Uber இன் மேல் லாப அட்டையைக் காட்டுகிறது.</string>
+    <string name="home_reader_title">பயண வாசிப்பான்</string>
+    <string name="home_reader_restricted_hint">சுவிட்ச் சாம்பல் நிறத்தில் உள்ளதா? App info → ⋮ → \"Allow restricted settings\", பின்னர் மீண்டும் முயலவும்.</string>
+    <string name="home_active_vehicle_title">உங்கள் வாகனம்</string>
+    <string name="home_no_active_vehicle">வாகனத்தைத் தேர்ந்தெடுக்கவும்</string>
+    <!-- %1$d running cost, %2$d green threshold, both LKR/km -->
+    <string name="home_vehicle_details">செலவு %1$d LKR/km · பச்சை %2$d LKR/km முதல்</string>
+
+    <string name="home_today">இன்று</string>
+    <string name="stat_rides">பயணங்கள்</string>
+    <string name="stat_avg_net">சராசரி லாபம்</string>
+    <string name="stat_green">பச்சை</string>
+    <string name="home_recent_rides">சமீபத்திய பயணங்கள்</string>
+    <!-- %1$d = number of trips waiting to upload -->
+    <string name="home_pending_uploads">%1$d ஒத்திசைக்க</string>
+    <string name="empty_rides_title">இன்னும் பயணங்கள் இல்லை</string>
+    <string name="empty_rides_body">செயலில் சென்று PickMe அல்லது Uber ஐத் திறக்கவும். நீங்கள் பார்க்கும் ஒவ்வொரு பயணக் கோரிக்கையும் மதிப்பிடப்பட்டு இங்கே காட்டப்படும்.</string>
+
+    <!-- Profit levels -->
+    <string name="level_green">பச்சை</string>
+    <string name="level_amber">மஞ்சள்</string>
+    <string name="level_red">சிவப்பு</string>
+
+    <!-- Language -->
+    <string name="language_title">மொழி</string>
+    <string name="language_system">தொலைபேசியின் மொழி</string>
+
+    <!-- Settings -->
+    <string name="settings_title">அமைப்புகள்</string>
+    <string name="settings_vehicles_header">வாகனங்கள் மற்றும் கட்டணங்கள்</string>
+    <string name="settings_hint">வாகனத்தைச் செயலில் வைக்க அதைத் தட்டவும். கட்டணங்களைத் திருத்த பென்சிலைப் பயன்படுத்தவும்.</string>
+    <string name="settings_active_badge">செயலில்</string>
+    <string name="settings_auto_detect_title">பயணக் கோரிக்கையிலிருந்து வாகனத்தைக் கண்டறி</string>
+    <string name="settings_auto_detect_desc">கோரிக்கையில் காட்டப்படும் வாகனத்தை (எ.கா. BIKE) வைத்து லாபத்தைக் கணக்கிடும் வாகனத்தைத் தேர்ந்தெடுக்கிறது. உங்கள் ஒரே வாகனம் பல பயண வகைகளைப் பெற்றால் இதை அணைக்கவும்; பதிலாகச் செயலில் உள்ள வாகனம் பயன்படுத்தப்படும்.</string>
+    <!-- %1$s PickMe %, %2$s Uber %, %3$s cost LKR/km, %4$s green threshold LKR/km -->
+    <string name="settings_vehicle_summary">PickMe %1$s%% · Uber %2$s%% · செலவு %3$s LKR/km · பச்சை ≥ %4$s</string>
+    <string name="settings_edit_title">%1$s திருத்து</string>
+    <string name="action_edit_vehicle">%1$s திருத்து</string>
+    <string name="field_pickme_commission" formatted="false">PickMe கமிஷன் (%)</string>
+    <string name="field_uber_commission" formatted="false">Uber கமிஷன் (%)</string>
+    <string name="field_running_cost">இயக்கச் செலவு (LKR/km)</string>
+    <string name="field_running_cost_hint">எரிபொருள் + பராமரிப்பு</string>
+    <string name="field_min_rate">பச்சை வரம்பு (LKR/km)</string>
+    <string name="field_min_rate_hint">km க்கான லாபம் இதற்குச் சமமாக அல்லது அதிகமாக இருந்தால் பச்சை காட்டும்</string>
+    <string name="error_percent">0 முதல் 100 வரை ஒரு எண்ணை உள்ளிடவும்</string>
+    <string name="error_rate">0 முதல் 10,000 வரை ஒரு எண்ணை உள்ளிடவும்</string>
+    <string name="message_saved">சேமிக்கப்பட்டது</string>
+    <string name="message_save_failed">சேமிக்க முடியவில்லை. மீண்டும் முயலவும்.</string>
+    <string name="message_activate_failed">வாகனத்தை மாற்ற முடியவில்லை. மீண்டும் முயலவும்.</string>
+
+    <!-- Backend sync -->
+    <string name="sync_title">தரவு ஒத்திசைவு</string>
+    <string name="sync_key_missing">API key அமைக்கப்படவில்லை. பயணங்கள் இந்த தொலைபேசியில் மட்டுமே வைக்கப்படும்.</string>
+    <!-- %1$s = last 4 characters of the saved key -->
+    <string name="sync_key_saved">API key சேமிக்கப்பட்டது (முடிவு …%1$s). பயணங்கள் தானாகப் பதிவேற்றப்படும்.</string>
+    <string name="sync_api_key_label">நிர்வாகி வழங்கிய API key ஐ ஒட்டவும்</string>
+    <string name="sync_pending_count">பதிவேற்றக் காத்திருக்கிறது: %1$d</string>
+    <string name="sync_in_progress">ஒத்திசைக்கிறது…</string>
+    <string name="action_save_key">Key ஐச் சேமி</string>
+    <string name="action_sync_now">இப்போது ஒத்திசை</string>
+    <string name="message_key_saved">API key சேமிக்கப்பட்டது</string>
+    <string name="message_key_cleared">API key அகற்றப்பட்டது</string>
+    <string name="message_sync_done">ஒத்திசைவு முடிந்தது: %1$d பதிவேற்றப்பட்டது</string>
+    <string name="message_sync_done_with_rejections">ஒத்திசைவு முடிந்தது: %1$d பதிவேற்றப்பட்டது, %2$d சேவையகத்தால் நிராகரிக்கப்பட்டது</string>
+    <string name="message_sync_no_key">முதலில் ஒரு API key ஐச் சேர்க்கவும்.</string>
+    <string name="message_sync_invalid_key">சேவையகம் இந்த API key ஐ நிராகரித்தது.</string>
+    <string name="message_sync_offline">சேவையகத்தை அடைய முடியவில்லை. பயணங்கள் பின்னர் பதிவேற்றப்படும்.</string>
+</resources>

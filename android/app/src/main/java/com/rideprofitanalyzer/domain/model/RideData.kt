@@ -1,5 +1,6 @@
 package com.rideprofitanalyzer.domain.model
 
+import com.rideprofitanalyzer.data.model.VehicleType
 import com.rideprofitanalyzer.utils.Constants
 
 /** Ride-hailing platform a ride request was read from. */
@@ -22,6 +23,11 @@ enum class RidePlatform {
  *
  * @property fare Gross fare shown to the driver, in LKR (before commission).
  * @property distanceKm Trip distance in kilometres (pickup -> drop-off).
+ * @property pickupDistanceKm Distance from the driver to the pickup ("2 min
+ *   away (0.3 km)"), or null if the screen doesn't show it.
+ * @property vehicleType Vehicle category the request is for, read from the
+ *   card (e.g. "BIKE"), or null if not shown or not recognised.
+ * @property serviceLabel The raw label that [vehicleType] came from.
  * @property capturedAtMillis Wall-clock time the screen was read.
  */
 data class RideData(
@@ -29,5 +35,8 @@ data class RideData(
     val sourcePackage: String,
     val fare: Double,
     val distanceKm: Double,
+    val pickupDistanceKm: Double? = null,
+    val vehicleType: VehicleType? = null,
+    val serviceLabel: String? = null,
     val capturedAtMillis: Long,
 )

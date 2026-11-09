@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 13+ themed icon: the same gauge in one colour (the launcher tints it). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M30.015,57.162 A24,24 0 0,1 41.282,37.648"
+        android:strokeWidth="8"
+        android:strokeColor="#FFFFFFFF" />
+    <path
+        android:pathData="M42.733,36.809 A24,24 0 0,1 65.267,36.809"
+        android:strokeWidth="8"
+        android:strokeColor="#FFFFFFFF" />
+    <path
+        android:pathData="M66.718,37.648 A24,24 0 0,1 77.985,57.162"
+        android:strokeWidth="8"
+        android:strokeColor="#FFFFFFFF" />
+    <path
+        android:pathData="M54,58 L64.32,43.25"
+        android:strokeWidth="4"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M48.5,58 a5.5,5.5 0 1,0 11,0 a5.5,5.5 0 1,0 -11,0" />
+    <path
+        android:pathData="M42,71 L66,71"
+        android:strokeWidth="3"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round" />
+</vector>

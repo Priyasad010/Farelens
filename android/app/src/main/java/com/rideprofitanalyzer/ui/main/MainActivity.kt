@@ -1,7 +1,7 @@
 package com.rideprofitanalyzer.ui.main
 
 import android.os.Bundle
-import androidx.activity.ComponentActivity
+import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -10,6 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import com.rideprofitanalyzer.ui.diagnostics.ReaderTestScreen
 import com.rideprofitanalyzer.ui.settings.SettingsScreen
 import com.rideprofitanalyzer.ui.theme.RideProfitTheme
 
@@ -19,7 +20,12 @@ import com.rideprofitanalyzer.ui.theme.RideProfitTheme
  * Navigation is a saved enum plus BackHandler: with two screens, the
  * Navigation library would add a dependency without adding value.
  */
-class MainActivity : ComponentActivity() {
+/**
+ * AppCompatActivity (a ComponentActivity, so Compose works the same) is needed
+ * for AppCompat's per-app language switch to recreate this screen in the
+ * chosen language.
+ */
+class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -32,17 +38,23 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private enum class Screen { HOME, SETTINGS }
+private enum class Screen { HOME, SETTINGS, READER_TEST }
 
 @Composable
 private fun AppRoot() {
     // rememberSaveable keeps the current screen across rotation and process death.
     var screen by rememberSaveable { mutableStateOf(Screen.HOME) }
 
-    BackHandler(enabled = screen != Screen.HOME) { screen = Screen.HOME }
+    BackHandler(enabled = screen != Screen.HOME) {
+        screen = if (screen == Screen.READER_TEST) Screen.SETTINGS else Screen.HOME
+    }
 
     when (screen) {
         Screen.HOME -> HomeScreen(onOpenSettings = { screen = Screen.SETTINGS })
-        Screen.SETTINGS -> SettingsScreen(onBack = { screen = Screen.HOME })
+        Screen.SETTINGS -> SettingsScreen(
+            onBack = { screen = Screen.HOME },
+            onOpenReaderTest = { screen = Screen.READER_TEST },
+        )
+        Screen.READER_TEST -> ReaderTestScreen(onBack = { screen = Screen.SETTINGS })
     }
 }

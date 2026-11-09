@@ -15,6 +15,7 @@ import androidx.annotation.ColorInt
 import com.rideprofitanalyzer.R
 import com.rideprofitanalyzer.domain.ProfitabilityLevel
 import com.rideprofitanalyzer.domain.model.RidePlatform
+import com.rideprofitanalyzer.ui.components.labelRes
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -28,9 +29,15 @@ sealed interface OverlayUiState {
 
     data class Ride(
         val platform: RidePlatform,
-        val distanceKm: Double,
-        val grossRatePerKm: Double,
-        val netProfitPerKm: Double,
+        /** Vehicle profile used to price the ride, e.g. "Bike". */
+        val vehicleName: String,
+        val tripKm: Double,
+        /** Distance to the pickup, or null when the screen didn't show one. */
+        val pickupKm: Double?,
+        /** Profit per km driven, pickup included: the headline number. */
+        val profitPerKmDriven: Double,
+        /** What the driver keeps for the whole ride, LKR. */
+        val profitLkr: Double,
         val level: ProfitabilityLevel,
     ) : OverlayUiState
 }
@@ -40,14 +47,14 @@ sealed interface OverlayUiState {
  *
  * Expanded card (dark glass, readable over any map):
  * ```
- *  ┌──────────────────────────┐
- *  │ [PickMe]        ✓ GREEN  │  platform chip + level pill
- *  │ 61                       │  net profit per km, level colour
- *  │ LKR/km net profit        │
- *  │ ──────────────────────── │
- *  │ 12.4 km       95         │  distance · gross per km
- *  │ Distance      Gross /km  │
- *  └──────────────────────────┘
+ *  ┌──────────────────────────────┐
+ *  │ [PickMe · Bike]    ! AMBER   │  platform + priced vehicle, level pill
+ *  │ 41                           │  profit per km driven, level colour
+ *  │ LKR/km you drive · incl. pickup
+ *  │ ──────────────────────────── │
+ *  │ 5.0 km    4.0 km    366      │  trip · pickup · total profit
+ *  │ Trip      Pickup    Profit LKR
+ *  └──────────────────────────────┘
  * ```
  * Collapsed bubble: dark circle with a level-coloured ring and the net value.
  *
@@ -97,13 +104,15 @@ class RideOverlayView(context: Context) : FrameLayout(context) {
     }
     private val netCaption = text(sizeSp = 11f, color = COLOR_TEXT_MUTED)
     private val divider = View(context).apply { setBackgroundColor(COLOR_DIVIDER) }
-    private val distanceValue = text(sizeSp = 15f, bold = true)
-    private val grossValue = text(sizeSp = 15f, bold = true)
+    private val tripValue = text(sizeSp = 15f, bold = true)
+    private val pickupValue = text(sizeSp = 15f, bold = true)
+    private val profitValue = text(sizeSp = 15f, bold = true)
 
     private val metricsRow = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
-        addView(metric(distanceValue, R.string.overlay_distance_label), weighted())
-        addView(metric(grossValue, R.string.overlay_gross_label), weighted())
+        addView(metric(tripValue, R.string.overlay_trip_label), weighted())
+        addView(metric(pickupValue, R.string.overlay_pickup_label), weighted())
+        addView(metric(profitValue, R.string.overlay_profit_label), weighted())
     }
 
     private val headerRow = LinearLayout(context).apply {
@@ -119,7 +128,7 @@ class RideOverlayView(context: Context) : FrameLayout(context) {
         background = cardBackground
         val pad = dpInt(16f)
         setPadding(pad, dpInt(14f), pad, pad)
-        minimumWidth = dpInt(212f)
+        minimumWidth = dpInt(236f)
         addView(headerRow)
         addView(statusText, topMargin(12f))
         addView(statusHint, topMargin(2f))
@@ -189,22 +198,26 @@ class RideOverlayView(context: Context) : FrameLayout(context) {
     private fun renderRide(ride: OverlayUiState.Ride) {
         val levelColor = colorFor(ride.level)
 
-        platformChip.text = platformLabel(ride.platform)
+        // Shows which vehicle profile priced the ride, so a wrong auto-detect is obvious.
+        platformChip.text = "${platformLabel(ride.platform)} · ${ride.vehicleName}"
         levelPill.visibility = View.VISIBLE
-        levelPill.text = "${levelIcon(ride.level)} ${ride.level.name}"
+        levelPill.text = "${levelIcon(ride.level)} ${context.getString(ride.level.labelRes)}"
         levelPill.setTextColor(if (ride.level == ProfitabilityLevel.AMBER) COLOR_INK else Color.WHITE)
         pillBackground.setColor(levelColor)
 
-        netValue.text = formatRate(ride.netProfitPerKm)
+        netValue.text = formatRate(ride.profitPerKmDriven)
         netValue.setTextColor(levelColor)
-        netCaption.text = context.getString(R.string.overlay_net_caption)
-        distanceValue.text = String.format(Locale.US, "%.1f km", ride.distanceKm)
-        grossValue.text = formatRate(ride.grossRatePerKm)
+        netCaption.text = context.getString(
+            if (ride.pickupKm != null) R.string.overlay_net_caption_with_pickup else R.string.overlay_net_caption,
+        )
+        tripValue.text = String.format(Locale.US, "%.1f km", ride.tripKm)
+        pickupValue.text = ride.pickupKm?.let { String.format(Locale.US, "%.1f km", it) } ?: "–"
+        profitValue.text = formatRate(ride.profitLkr)
 
         setVisible(false, statusText, statusHint)
         setVisible(true, netValue, netCaption, divider, metricsRow)
 
-        bubble.text = formatRate(ride.netProfitPerKm)
+        bubble.text = formatRate(ride.profitPerKmDriven)
         bubbleBackground.setStroke(dpInt(3f), levelColor)
     }
 

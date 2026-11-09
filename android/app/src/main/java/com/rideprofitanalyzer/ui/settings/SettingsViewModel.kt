@@ -72,6 +72,13 @@ class SettingsViewModel(
     val unsyncedCount: StateFlow<Int> = tripSync.unsyncedCount
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), 0)
 
+    val autoDetectVehicle: StateFlow<Boolean> = settings.autoDetectVehicle
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), true)
+
+    fun setAutoDetectVehicle(enabled: Boolean) {
+        viewModelScope.launch { settings.setAutoDetectVehicle(enabled) }
+    }
+
     private val _isSyncing = MutableStateFlow(false)
     val isSyncing: StateFlow<Boolean> = _isSyncing.asStateFlow()
 

@@ -63,7 +63,20 @@ class AppSettingsDataStore(context: Context) {
         }
     }
 
+    /**
+     * Price each ride with the vehicle profile matching its category on the
+     * card ("BIKE" -> Bike) instead of the active profile. On by default.
+     * Drivers whose one vehicle takes several service types (e.g. a car on
+     * both "Flex" and "Mini") should turn it off and keep one active profile.
+     */
+    val autoDetectVehicle: Flow<Boolean> = safeData.map { it[KEY_AUTO_DETECT_VEHICLE] ?: true }
+
+    suspend fun setAutoDetectVehicle(enabled: Boolean) {
+        dataStore.edit { it[KEY_AUTO_DETECT_VEHICLE] = enabled }
+    }
+
     private companion object {
+        val KEY_AUTO_DETECT_VEHICLE = booleanPreferencesKey("auto_detect_vehicle")
         val KEY_OVERLAY_ENABLED = booleanPreferencesKey("overlay_enabled")
         val KEY_DRIVER_API_KEY = stringPreferencesKey("driver_api_key")
     }
