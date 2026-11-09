@@ -36,49 +36,106 @@ sealed interface OverlayUiState {
 }
 
 /**
- * The floating overlay: an expanded card, or a collapsed circular bubble.
+ * The floating overlay, in two forms:
+ *
+ * Expanded card (dark glass, readable over any map):
+ * ```
+ *  ┌──────────────────────────┐
+ *  │ [PickMe]        ✓ GREEN  │  platform chip + level pill
+ *  │ 61                       │  net profit per km, level colour
+ *  │ LKR/km net profit        │
+ *  │ ──────────────────────── │
+ *  │ 12.4 km       95         │  distance · gross per km
+ *  │ Distance      Gross /km  │
+ *  └──────────────────────────┘
+ * ```
+ * Collapsed bubble: dark circle with a level-coloured ring and the net value.
  *
  * Built with plain Views rather than Compose: a view added directly to
  * WindowManager has no Activity, so Compose would need a hand-wired
- * Lifecycle / SavedStateRegistry / ViewModelStore owner. Plain Views avoid
- * that and keep the overlay light.
- *
- * Dragging and click handling are attached by [OverlayService], which owns
- * the WindowManager.LayoutParams. This class only draws.
+ * Lifecycle / SavedStateRegistry owner. Dragging and taps are attached by
+ * [OverlayService], which owns the WindowManager.LayoutParams.
  */
-@SuppressLint("ViewConstructor")
+@SuppressLint("ViewConstructor", "SetTextI18n")
 class RideOverlayView(context: Context) : FrameLayout(context) {
 
     var isExpanded: Boolean = true
         private set
 
-    private val cardBackground = GradientDrawable().apply { cornerRadius = dp(16f) }
-    private val bubbleBackground = GradientDrawable().apply { shape = GradientDrawable.OVAL }
+    // ---- Backgrounds -----------------------------------------------------
 
-    private val headerText = label(sizeSp = 13f, bold = true)
-    private val distanceText = label(sizeSp = 14f)
-    private val grossText = label(sizeSp = 14f)
-    private val netText = label(sizeSp = 20f, bold = true)
+    private val cardBackground = GradientDrawable().apply {
+        cornerRadius = dp(20f)
+        setColor(COLOR_CARD)
+        setStroke(dpInt(1f), COLOR_CARD_STROKE)
+    }
+    private val chipBackground = GradientDrawable().apply {
+        cornerRadius = dp(999f)
+        setColor(COLOR_CHIP)
+    }
+    private val pillBackground = GradientDrawable().apply { cornerRadius = dp(999f) }
+    private val bubbleBackground = GradientDrawable().apply {
+        shape = GradientDrawable.OVAL
+        setColor(COLOR_CARD)
+    }
+
+    // ---- Views -----------------------------------------------------------
+
+    private val platformChip = text(sizeSp = 11f, bold = true).apply {
+        background = chipBackground
+        setPadding(dpInt(8f), dpInt(3f), dpInt(8f), dpInt(3f))
+    }
+    private val levelPill = text(sizeSp = 11f, bold = true).apply {
+        background = pillBackground
+        setPadding(dpInt(8f), dpInt(3f), dpInt(8f), dpInt(3f))
+    }
+    private val statusText = text(sizeSp = 15f, bold = true)
+    private val statusHint = text(sizeSp = 12f, color = COLOR_TEXT_MUTED)
+    private val netValue = text(sizeSp = 36f, bold = true).apply {
+        includeFontPadding = false
+        letterSpacing = -0.02f
+    }
+    private val netCaption = text(sizeSp = 11f, color = COLOR_TEXT_MUTED)
+    private val divider = View(context).apply { setBackgroundColor(COLOR_DIVIDER) }
+    private val distanceValue = text(sizeSp = 15f, bold = true)
+    private val grossValue = text(sizeSp = 15f, bold = true)
+
+    private val metricsRow = LinearLayout(context).apply {
+        orientation = LinearLayout.HORIZONTAL
+        addView(metric(distanceValue, R.string.overlay_distance_label), weighted())
+        addView(metric(grossValue, R.string.overlay_gross_label), weighted())
+    }
+
+    private val headerRow = LinearLayout(context).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        addView(platformChip)
+        addView(View(context), LinearLayout.LayoutParams(0, 0, 1f)) // spacer
+        addView(levelPill)
+    }
 
     private val card = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         background = cardBackground
-        val pad = dp(12f).roundToInt()
-        setPadding(pad, pad, pad, pad)
-        minimumWidth = dp(168f).roundToInt()
-        addView(headerText)
-        addView(distanceText)
-        addView(grossText)
-        addView(netText)
+        val pad = dpInt(16f)
+        setPadding(pad, dpInt(14f), pad, pad)
+        minimumWidth = dpInt(212f)
+        addView(headerRow)
+        addView(statusText, topMargin(12f))
+        addView(statusHint, topMargin(2f))
+        addView(netValue, topMargin(10f))
+        addView(netCaption, topMargin(2f))
+        addView(divider, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dpInt(1f)).apply {
+            topMargin = dpInt(12f)
+            bottomMargin = dpInt(10f)
+        })
+        addView(metricsRow)
     }
 
-    private val bubble = TextView(context).apply {
+    private val bubble = text(sizeSp = 16f, bold = true).apply {
         background = bubbleBackground
         gravity = Gravity.CENTER
-        setTextColor(Color.WHITE)
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
-        typeface = Typeface.DEFAULT_BOLD
-        val size = dp(56f).roundToInt()
+        val size = dpInt(60f)
         layoutParams = FrameLayout.LayoutParams(size, size)
         visibility = View.GONE
     }
@@ -86,10 +143,7 @@ class RideOverlayView(context: Context) : FrameLayout(context) {
     init {
         addView(
             card,
-            FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.WRAP_CONTENT,
-                FrameLayout.LayoutParams.WRAP_CONTENT,
-            ),
+            FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT),
         )
         addView(bubble)
         contentDescription = context.getString(R.string.overlay_content_description)
@@ -105,81 +159,117 @@ class RideOverlayView(context: Context) : FrameLayout(context) {
 
     fun render(state: OverlayUiState) {
         when (state) {
-            OverlayUiState.Waiting -> {
-                setColor(COLOR_NEUTRAL)
-                headerText.text = context.getString(R.string.overlay_waiting)
-                distanceText.text = ""
-                grossText.text = ""
-                netText.text = ""
-                bubble.text = "…"
-            }
+            OverlayUiState.Waiting -> renderMessage(
+                title = context.getString(R.string.overlay_waiting),
+                hint = context.getString(R.string.overlay_waiting_hint),
+                bubbleText = "•••",
+            )
 
-            OverlayUiState.NoActiveProfile -> {
-                setColor(COLOR_NEUTRAL)
-                headerText.text = context.getString(R.string.overlay_no_profile)
-                distanceText.text = ""
-                grossText.text = ""
-                netText.text = ""
-                bubble.text = "!"
-            }
+            OverlayUiState.NoActiveProfile -> renderMessage(
+                title = context.getString(R.string.overlay_no_profile),
+                hint = context.getString(R.string.overlay_no_profile_hint),
+                bubbleText = "!",
+            )
 
-            is OverlayUiState.Ride -> {
-                setColor(colorFor(state.level))
-                headerText.text = context.getString(
-                    R.string.overlay_header,
-                    platformLabel(state.platform),
-                    state.level.name,
-                )
-                distanceText.text = context.getString(
-                    R.string.overlay_distance,
-                    String.format(Locale.US, "%.1f", state.distanceKm),
-                )
-                grossText.text = context.getString(
-                    R.string.overlay_gross,
-                    formatRate(state.grossRatePerKm),
-                )
-                netText.text = context.getString(
-                    R.string.overlay_net,
-                    formatRate(state.netProfitPerKm),
-                )
-                bubble.text = formatRate(state.netProfitPerKm)
-            }
-        }
-        // Hide empty rows so the waiting card stays compact.
-        listOf(distanceText, grossText, netText).forEach {
-            it.visibility = if (it.text.isNullOrEmpty()) View.GONE else View.VISIBLE
+            is OverlayUiState.Ride -> renderRide(state)
         }
     }
 
-    private fun setColor(@ColorInt color: Int) {
-        cardBackground.setColor(color)
-        bubbleBackground.setColor(color)
+    private fun renderMessage(title: String, hint: String, bubbleText: String) {
+        platformChip.text = context.getString(R.string.brand_name)
+        levelPill.visibility = View.GONE
+        statusText.text = title
+        statusHint.text = hint
+        setVisible(true, statusText, statusHint)
+        setVisible(false, netValue, netCaption, divider, metricsRow)
+        bubble.text = bubbleText
+        bubbleBackground.setStroke(dpInt(3f), COLOR_NEUTRAL_RING)
     }
 
-    private fun label(sizeSp: Float, bold: Boolean = false) = TextView(context).apply {
-        setTextColor(Color.WHITE)
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp)
-        if (bold) typeface = Typeface.DEFAULT_BOLD
+    private fun renderRide(ride: OverlayUiState.Ride) {
+        val levelColor = colorFor(ride.level)
+
+        platformChip.text = platformLabel(ride.platform)
+        levelPill.visibility = View.VISIBLE
+        levelPill.text = "${levelIcon(ride.level)} ${ride.level.name}"
+        levelPill.setTextColor(if (ride.level == ProfitabilityLevel.AMBER) COLOR_INK else Color.WHITE)
+        pillBackground.setColor(levelColor)
+
+        netValue.text = formatRate(ride.netProfitPerKm)
+        netValue.setTextColor(levelColor)
+        netCaption.text = context.getString(R.string.overlay_net_caption)
+        distanceValue.text = String.format(Locale.US, "%.1f km", ride.distanceKm)
+        grossValue.text = formatRate(ride.grossRatePerKm)
+
+        setVisible(false, statusText, statusHint)
+        setVisible(true, netValue, netCaption, divider, metricsRow)
+
+        bubble.text = formatRate(ride.netProfitPerKm)
+        bubbleBackground.setStroke(dpInt(3f), levelColor)
     }
+
+    // ---- View helpers ----------------------------------------------------
+
+    private fun text(sizeSp: Float, bold: Boolean = false, @ColorInt color: Int = Color.WHITE) =
+        TextView(context).apply {
+            setTextColor(color)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp)
+            if (bold) typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+        }
+
+    /** Value over a small muted label. */
+    private fun metric(value: TextView, labelRes: Int) = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        addView(value)
+        addView(text(sizeSp = 11f, color = COLOR_TEXT_MUTED).apply { setText(labelRes) })
+    }
+
+    private fun weighted() = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+
+    private fun topMargin(dpValue: Float) = LinearLayout.LayoutParams(
+        LinearLayout.LayoutParams.WRAP_CONTENT,
+        LinearLayout.LayoutParams.WRAP_CONTENT,
+    ).apply { topMargin = dpInt(dpValue) }
+
+    private fun setVisible(visible: Boolean, vararg views: View) {
+        views.forEach { it.visibility = if (visible) View.VISIBLE else View.GONE }
+    }
+
+    private fun dp(value: Float): Float = value * resources.displayMetrics.density
+    private fun dpInt(value: Float): Int = dp(value).roundToInt().coerceAtLeast(1)
 
     private fun platformLabel(platform: RidePlatform) = when (platform) {
         RidePlatform.PICKME -> "PickMe"
         RidePlatform.UBER -> "Uber"
     }
 
-    private fun dp(value: Float): Float = value * resources.displayMetrics.density
-
     companion object {
+        // Profit signal colours (also used by the app's Compose theme).
         @ColorInt val COLOR_GREEN: Int = Color.parseColor("#4CAF50")
         @ColorInt val COLOR_AMBER: Int = Color.parseColor("#FF9800")
         @ColorInt val COLOR_RED: Int = Color.parseColor("#F44336")
-        @ColorInt val COLOR_NEUTRAL: Int = Color.parseColor("#616161")
+
+        // Dark glass surface: readable over both light and dark maps.
+        @ColorInt private val COLOR_CARD: Int = Color.parseColor("#EB111418")
+        @ColorInt private val COLOR_CARD_STROKE: Int = Color.parseColor("#33FFFFFF")
+        @ColorInt private val COLOR_CHIP: Int = Color.parseColor("#26FFFFFF")
+        @ColorInt private val COLOR_DIVIDER: Int = Color.parseColor("#1FFFFFFF")
+        @ColorInt private val COLOR_TEXT_MUTED: Int = Color.parseColor("#9AA3AF")
+        @ColorInt private val COLOR_NEUTRAL_RING: Int = Color.parseColor("#5B6472")
+        @ColorInt private val COLOR_INK: Int = Color.parseColor("#0B0D10")
 
         @ColorInt
         fun colorFor(level: ProfitabilityLevel): Int = when (level) {
             ProfitabilityLevel.GREEN -> COLOR_GREEN
             ProfitabilityLevel.AMBER -> COLOR_AMBER
             ProfitabilityLevel.RED -> COLOR_RED
+        }
+
+        /** Icon glyph so the level never relies on colour alone. */
+        private fun levelIcon(level: ProfitabilityLevel): String = when (level) {
+            ProfitabilityLevel.GREEN -> "✓"
+            ProfitabilityLevel.AMBER -> "!"
+            ProfitabilityLevel.RED -> "✕"
         }
 
         /** Whole LKR with thousands separators; negatives keep their sign. */

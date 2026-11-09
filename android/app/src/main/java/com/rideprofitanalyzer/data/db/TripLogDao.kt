@@ -5,6 +5,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import com.rideprofitanalyzer.data.model.TripLog
+import com.rideprofitanalyzer.data.model.TripSummary
 import kotlinx.coroutines.flow.Flow
 
 /** Local trip log used as the upload outbox. */
@@ -41,6 +42,23 @@ interface TripLogDao {
     /** Live count of trips waiting to upload, for the Settings screen. */
     @Query("SELECT COUNT(*) FROM trip_logs WHERE synced = 0 AND sync_error IS NULL")
     fun observeUnsyncedCount(): Flow<Int>
+
+    /** Live stats for trips captured at or after [sinceMillis] (e.g. start of today). */
+    @Query(
+        """
+        SELECT COUNT(*) AS trip_count,
+               AVG(net_profit_per_km) AS avg_net,
+               MAX(net_profit_per_km) AS best_net,
+               COALESCE(SUM(CASE WHEN profitability_level = 'GREEN' THEN 1 ELSE 0 END), 0) AS green_count
+        FROM trip_logs
+        WHERE captured_at_millis >= :sinceMillis
+        """,
+    )
+    fun observeSummarySince(sinceMillis: Long): Flow<TripSummary>
+
+    /** Most recent trips, newest first. */
+    @Query("SELECT * FROM trip_logs ORDER BY captured_at_millis DESC LIMIT :limit")
+    fun observeRecent(limit: Int): Flow<List<TripLog>>
 
     companion object {
         const val DEFAULT_BATCH_SIZE = 50

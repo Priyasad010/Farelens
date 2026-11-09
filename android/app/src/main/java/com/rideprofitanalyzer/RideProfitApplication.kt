@@ -6,6 +6,7 @@ import com.rideprofitanalyzer.data.db.AppDatabase
 import com.rideprofitanalyzer.data.prefs.AppSettingsDataStore
 import com.rideprofitanalyzer.data.remote.ApiConfig
 import com.rideprofitanalyzer.data.remote.TripSyncRepository
+import com.rideprofitanalyzer.data.repository.TripHistoryRepository
 import com.rideprofitanalyzer.data.repository.VehicleRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -32,6 +33,10 @@ class RideProfitApplication : Application() {
 
     val vehicleRepository: VehicleRepository by lazy {
         VehicleRepository(database.vehicleProfileDao(), applicationScope)
+    }
+
+    val tripHistoryRepository: TripHistoryRepository by lazy {
+        TripHistoryRepository(database.tripLogDao())
     }
 
     val tripSyncRepository: TripSyncRepository by lazy {

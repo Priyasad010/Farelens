@@ -19,37 +19,78 @@
     <!-- Floating overlay card -->
     <string name="overlay_content_description">Ride profit overlay. Tap to expand or collapse, drag to move.</string>
     <string name="overlay_waiting">Waiting for ride…</string>
+    <string name="overlay_waiting_hint">Open PickMe or Uber and go online</string>
     <string name="overlay_no_profile">No active vehicle</string>
-    <!-- %1$s = platform (PickMe/Uber), %2$s = GREEN/AMBER/RED -->
-    <string name="overlay_header">%1$s · %2$s</string>
-    <string name="overlay_distance">Distance: %1$s km</string>
-    <string name="overlay_gross">Gross: %1$s LKR/km</string>
-    <string name="overlay_net">Net: %1$s LKR/km</string>
+    <string name="overlay_no_profile_hint">Choose your vehicle in RideProfit</string>
+    <string name="overlay_net_caption">LKR/km net profit</string>
+    <string name="overlay_distance_label">Distance</string>
+    <string name="overlay_gross_label">Gross /km</string>
+
+    <!-- Brand -->
+    <string name="brand_name">RideProfit</string>
 
     <!-- Common -->
-    <string name="status_enabled">Enabled</string>
-    <string name="status_not_enabled">Not enabled</string>
-    <string name="action_grant">Grant</string>
-    <string name="action_open_settings">Open settings</string>
+    <string name="action_allow">Allow</string>
+    <string name="action_enable">Enable</string>
+    <string name="action_choose">Choose</string>
     <string name="action_change">Change</string>
+    <string name="status_live">LIVE</string>
+    <string name="status_offline">OFFLINE</string>
+    <string name="status_done">Done</string>
+    <string name="unit_lkr_km">LKR/km</string>
     <string name="action_back">Back</string>
     <string name="action_save">Save</string>
     <string name="action_cancel">Cancel</string>
 
     <!-- Home -->
+    <string name="greeting_morning">Good morning</string>
+    <string name="greeting_afternoon">Good afternoon</string>
+    <string name="greeting_evening">Good evening</string>
+
+    <string name="live_title">You\'re live</string>
+    <string name="live_subtitle">Watching PickMe &amp; Uber. Your profit card appears on every ride request.</string>
+    <string name="live_subtitle_reader_off">The overlay is on, but the ride reader is off. Enable it below to see profits.</string>
+    <string name="offline_title">You\'re offline</string>
+    <string name="offline_subtitle">Tap the button to start your profit co-pilot.</string>
+    <string name="offline_subtitle_setup">Finish setup below to go live.</string>
+    <string name="home_start_overlay">Go live</string>
+    <string name="home_stop_overlay">Go offline</string>
+
+    <string name="setup_title">Finish setup</string>
+    <!-- %1$d done, %2$d total -->
+    <string name="setup_progress">%1$d of %2$d</string>
+    <string name="setup_reader_desc">Lets RideProfit read the fare and distance on ride requests.</string>
+    <string name="setup_vehicle_title">Choose your vehicle</string>
+    <string name="setup_vehicle_desc">Your running cost decides what counts as a good ride.</string>
+
     <string name="home_overlay_permission_title">Display over other apps</string>
-    <string name="home_overlay_permission_desc">Needed to show the profit card on top of PickMe and Uber.</string>
-    <string name="home_reader_title">Ride reader (Accessibility)</string>
-    <string name="home_reader_restricted_hint">Switch greyed out? Open App info for RideProfitAnalyzer, tap ⋮ (top right), choose \"Allow restricted settings\", then try again.</string>
-    <string name="home_active_vehicle_title">Active vehicle</string>
-    <string name="home_no_active_vehicle">None selected</string>
-    <string name="home_start_overlay">Start overlay</string>
-    <string name="home_stop_overlay">Stop overlay</string>
-    <string name="home_reader_disabled_warning">The overlay will show \"Waiting for ride…\" until the ride reader is enabled.</string>
+    <string name="home_overlay_permission_desc">Shows the profit card on top of PickMe and Uber.</string>
+    <string name="home_reader_title">Ride reader</string>
+    <string name="home_reader_restricted_hint">Switch greyed out? App info → ⋮ → \"Allow restricted settings\", then try again.</string>
+    <string name="home_active_vehicle_title">Your vehicle</string>
+    <string name="home_no_active_vehicle">Choose a vehicle</string>
+    <!-- %1$d running cost, %2$d green threshold, both LKR/km -->
+    <string name="home_vehicle_details">Cost %1$d LKR/km · Green from %2$d LKR/km</string>
+
+    <string name="home_today">Today</string>
+    <string name="stat_rides">Rides</string>
+    <string name="stat_avg_net">Avg net</string>
+    <string name="stat_green">Green</string>
+    <string name="home_recent_rides">Recent rides</string>
+    <!-- %1$d = number of trips waiting to upload -->
+    <string name="home_pending_uploads">%1$d to sync</string>
+    <!-- %1$s platform, %2$s distance in km -->
+    <string name="ride_title">%1$s · %2$s km</string>
+    <!-- %1$s fare, %2$s time -->
+    <string name="ride_subtitle">LKR %1$s · %2$s</string>
+    <string name="empty_rides_title">No rides yet</string>
+    <string name="empty_rides_body">Go live, then open PickMe or Uber. Every ride request you see is rated and listed here.</string>
 
     <!-- Settings -->
-    <string name="settings_title">Vehicles &amp; rates</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_vehicles_header">Vehicles &amp; rates</string>
     <string name="settings_hint">Tap a vehicle to make it active. Use the pencil to edit its rates.</string>
+    <string name="settings_active_badge">ACTIVE</string>
     <!-- %1$s PickMe %, %2$s Uber %, %3$s cost LKR/km, %4$s green threshold LKR/km -->
     <string name="settings_vehicle_summary">PickMe %1$s%% · Uber %2$s%% · Cost %3$s LKR/km · Green ≥ %4$s</string>
     <string name="settings_edit_title">Edit %1$s</string>

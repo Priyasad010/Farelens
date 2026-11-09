@@ -1,6 +1,21 @@
 package com.rideprofitanalyzer.ui.settings
 
+import android.content.res.Configuration
+import androidx.compose.ui.tooling.preview.Preview
+import com.rideprofitanalyzer.data.model.VehicleType
+import com.rideprofitanalyzer.ui.theme.RideProfitTheme
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.rounded.CloudUpload
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import com.rideprofitanalyzer.ui.components.VehicleBadge
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -14,7 +29,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -25,7 +39,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -76,9 +89,11 @@ fun SettingsScreen(
     }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.settings_title)) },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+                title = { Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.titleLarge) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
@@ -95,8 +110,8 @@ fun SettingsScreen(
             modifier = Modifier
                 .padding(padding)
                 .fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
                 SyncCard(
@@ -108,11 +123,14 @@ fun SettingsScreen(
                 )
             }
             item {
-                Text(
-                    text = stringResource(R.string.settings_hint),
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.padding(bottom = 8.dp),
-                )
+                Column(modifier = Modifier.padding(top = 12.dp)) {
+                    Text(stringResource(R.string.settings_vehicles_header), style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        text = stringResource(R.string.settings_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
             items(profiles, key = { it.id }) { profile ->
                 VehicleCard(
@@ -148,9 +166,20 @@ private fun SyncCard(
 ) {
     var keyInput by rememberSaveable { mutableStateOf("") }
 
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.sync_title), style = MaterialTheme.typography.titleMedium)
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+    ) {
+        Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Icon(
+                    Icons.Rounded.CloudUpload,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+                Text(stringResource(R.string.sync_title), style = MaterialTheme.typography.titleMedium)
+            }
             Text(
                 text = if (savedApiKey.isEmpty()) {
                     stringResource(R.string.sync_key_missing)
@@ -198,22 +227,38 @@ private fun VehicleCard(
     onSelect: () -> Unit,
     onEdit: () -> Unit,
 ) {
+    val colors = MaterialTheme.colorScheme
     Card(
         onClick = onSelect,
-        modifier = Modifier.fillMaxWidth(),
-        colors = if (profile.isActive) {
-            CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
-        } else {
-            CardDefaults.cardColors()
-        },
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics { selected = profile.isActive },
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = if (profile.isActive) colors.primaryContainer else colors.surfaceContainer,
+        ),
+        border = if (profile.isActive) BorderStroke(1.5.dp, colors.primary) else null,
     ) {
         Row(
-            modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+            modifier = Modifier.padding(start = 16.dp, end = 4.dp, top = 14.dp, bottom = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            RadioButton(selected = profile.isActive, onClick = onSelect)
+            VehicleBadge(type = profile.vehicleType, active = profile.isActive)
+            Spacer(Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(profile.displayName, style = MaterialTheme.typography.titleMedium)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(profile.displayName, style = MaterialTheme.typography.titleMedium)
+                    if (profile.isActive) {
+                        Text(
+                            text = stringResource(R.string.settings_active_badge),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colors.onPrimary,
+                            modifier = Modifier
+                                .background(colors.primary, RoundedCornerShape(50))
+                                .padding(horizontal = 8.dp, vertical = 2.dp),
+                        )
+                    }
+                }
                 Text(
                     text = stringResource(
                         R.string.settings_vehicle_summary,
@@ -227,7 +272,7 @@ private fun VehicleCard(
             }
             IconButton(onClick = onEdit) {
                 Icon(
-                    Icons.Default.Edit,
+                    Icons.Rounded.Edit,
                     contentDescription = stringResource(R.string.action_edit_vehicle, profile.displayName),
                 )
             }
@@ -327,4 +372,33 @@ private fun NumberField(
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = imeAction),
         modifier = Modifier.fillMaxWidth(),
     )
+}
+
+// -------------------------------------------------------------------------
+// Previews: open this file and choose "Split" or "Design" (top right).
+// -------------------------------------------------------------------------
+
+@Preview(name = "Settings: vehicles + sync (dark)", device = "id:pixel_7", showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+private fun SettingsCardsPreview() {
+    val profiles = VehicleType.entries.mapIndexed { index, type ->
+        VehicleProfile.defaultFor(type, isActive = type == VehicleType.TUK_TUK).copy(id = index + 1)
+    }
+    RideProfitTheme {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier
+                .background(MaterialTheme.colorScheme.background)
+                .padding(20.dp),
+        ) {
+            SyncCard(
+                savedApiKey = "rpa_example_key_abcd",
+                unsyncedCount = 3,
+                isSyncing = false,
+                onSaveApiKey = {},
+                onSyncNow = {},
+            )
+            profiles.forEach { profile -> VehicleCard(profile = profile, onSelect = {}, onEdit = {}) }
+        }
+    }
 }
