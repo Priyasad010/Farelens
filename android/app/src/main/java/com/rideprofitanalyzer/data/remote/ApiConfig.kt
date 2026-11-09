@@ -51,4 +51,18 @@ object ApiConfig {
     }
 
     val tripApiService: TripApiService by lazy { retrofit.create(TripApiService::class.java) }
+
+    val fuelPriceApiService: FuelPriceApiService by lazy { retrofit.create(FuelPriceApiService::class.java) }
+
+    /** Ceypetco's own API (HTTPS), the fallback when our backend is unreachable. */
+    val ceypetcoApiService: CeypetcoApiService by lazy {
+        Retrofit.Builder()
+            .baseUrl(CEYPETCO_BASE_URL)
+            .client(okHttpClient)
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+            .create(CeypetcoApiService::class.java)
+    }
+
+    private const val CEYPETCO_BASE_URL = "https://api.ceypetco.gov.lk/api/"
 }

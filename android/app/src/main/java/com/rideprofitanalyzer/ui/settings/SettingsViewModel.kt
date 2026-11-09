@@ -9,8 +9,12 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.rideprofitanalyzer.R
 import com.rideprofitanalyzer.RideProfitApplication
+import com.rideprofitanalyzer.data.model.FuelPrices
+import com.rideprofitanalyzer.data.model.FuelType
 import com.rideprofitanalyzer.data.model.VehicleProfile
+import java.time.LocalDate
 import com.rideprofitanalyzer.data.prefs.AppSettingsDataStore
+import com.rideprofitanalyzer.data.remote.FuelPriceSyncRepository
 import com.rideprofitanalyzer.data.remote.TripSyncRepository
 import com.rideprofitanalyzer.data.repository.VehicleRepository
 import kotlinx.coroutines.channels.Channel
@@ -29,7 +33,9 @@ import java.math.RoundingMode
 data class VehicleFormInput(
     val pickmeCommissionPercent: String,
     val uberCommissionPercent: String,
-    val runningCostPerKm: String,
+    val fuelType: FuelType,
+    val kmPerLitre: String,
+    val maintenancePerKm: String,
     val minProfitableRatePerKm: String,
 )
 
@@ -37,10 +43,12 @@ data class VehicleFormInput(
 data class VehicleFormErrors(
     val pickmeCommission: Boolean = false,
     val uberCommission: Boolean = false,
-    val runningCost: Boolean = false,
+    val kmPerLitre: Boolean = false,
+    val maintenance: Boolean = false,
     val minProfitableRate: Boolean = false,
 ) {
-    val hasErrors: Boolean get() = pickmeCommission || uberCommission || runningCost || minProfitableRate
+    val hasErrors: Boolean
+        get() = pickmeCommission || uberCommission || kmPerLitre || maintenance || minProfitableRate
 
     companion object {
         val NONE = VehicleFormErrors()
@@ -60,6 +68,7 @@ class SettingsViewModel(
     private val repository: VehicleRepository,
     private val settings: AppSettingsDataStore,
     private val tripSync: TripSyncRepository,
+    private val fuelPriceSync: FuelPriceSyncRepository,
 ) : ViewModel() {
 
     val profiles: StateFlow<List<VehicleProfile>> = repository.profiles
@@ -77,6 +86,83 @@ class SettingsViewModel(
 
     fun setAutoDetectVehicle(enabled: Boolean) {
         viewModelScope.launch { settings.setAutoDetectVehicle(enabled) }
+    }
+
+    /** Current fuel prices (LKR/L), used for running cost. */
+    val fuelPrices: StateFlow<FuelPrices> = settings.fuelPrices
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), FuelPrices.DEFAULT)
+
+    /** Per-fuel validity of the fuel price dialog; true = invalid. */
+    fun validateFuelPrices(input: Map<FuelType, String>): Map<FuelType, Boolean> =
+        FuelType.entries.associateWith { type ->
+            input[type]?.toNumberOrNull()?.takeIf { it in FUEL_PRICE_RANGE } == null
+        }
+
+    /**
+     * Saves fuel prices typed in by the driver, dated today, and turns
+     * automatic updates off so the next check doesn't overwrite them.
+     * @return true if every price was valid and saved.
+     */
+    fun saveFuelPrices(input: Map<FuelType, String>): Boolean {
+        if (validateFuelPrices(input).values.any { it }) return false
+        val prices = FuelPrices(
+            pricesLkrPerLitre = FuelType.entries.associateWith { input.getValue(it).toNumberOrNull()!! },
+            effectiveFrom = LocalDate.now().toString(),
+            source = FuelPrices.SOURCE_MANUAL,
+        )
+        viewModelScope.launch {
+            settings.setFuelPrices(prices)
+            settings.setFuelPricesAutoUpdate(false)
+            _messages.send(UiMessage(R.string.message_fuel_manual_auto_off))
+        }
+        return true
+    }
+
+    /** Automatic Ceypetco updates on/off. */
+    val fuelAutoUpdate: StateFlow<Boolean> = settings.fuelPricesAutoUpdate
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), true)
+
+    /** Last successful check, epoch millis, or null if never. */
+    val fuelCheckedAt: StateFlow<Long?> = settings.fuelPricesCheckedAt
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+
+    private val _isCheckingFuel = MutableStateFlow(false)
+    val isCheckingFuel: StateFlow<Boolean> = _isCheckingFuel.asStateFlow()
+
+    fun setFuelAutoUpdate(enabled: Boolean) {
+        viewModelScope.launch {
+            settings.setFuelPricesAutoUpdate(enabled)
+            if (enabled) checkFuelPricesNow()
+        }
+    }
+
+    /** "Check now": fetch Ceypetco prices immediately and say what happened. */
+    fun checkFuelPricesNow() {
+        if (_isCheckingFuel.value) return
+        viewModelScope.launch {
+            _isCheckingFuel.value = true
+            try {
+                val message = when (fuelPriceSync.refresh()) {
+                    FuelPriceSyncRepository.Result.UPDATED -> R.string.message_fuel_updated
+                    FuelPriceSyncRepository.Result.UNCHANGED -> R.string.message_fuel_unchanged
+                    FuelPriceSyncRepository.Result.AUTO_OFF -> R.string.message_fuel_auto_off
+                    FuelPriceSyncRepository.Result.FAILED -> R.string.message_fuel_failed
+                }
+                _messages.send(UiMessage(message))
+            } finally {
+                _isCheckingFuel.value = false
+            }
+        }
+    }
+
+    /**
+     * Running cost (LKR/km) the edit dialog would save, for a live preview,
+     * or null while km/L or maintenance is not a valid number yet.
+     */
+    fun previewRunningCost(input: VehicleFormInput): Double? {
+        val kmPerLitre = input.kmPerLitre.toNumberOrNull()?.takeIf { it in KM_PER_LITRE_RANGE } ?: return null
+        val maintenance = input.maintenancePerKm.toNumberOrNull()?.takeIf { it in MAINTENANCE_RANGE } ?: return null
+        return fuelPrices.value.priceOf(input.fuelType) / kmPerLitre + maintenance
     }
 
     private val _isSyncing = MutableStateFlow(false)
@@ -141,7 +227,8 @@ class SettingsViewModel(
     fun validate(input: VehicleFormInput): VehicleFormErrors = VehicleFormErrors(
         pickmeCommission = input.pickmeCommissionPercent.toNumberOrNull()?.takeIf { it in PERCENT_RANGE } == null,
         uberCommission = input.uberCommissionPercent.toNumberOrNull()?.takeIf { it in PERCENT_RANGE } == null,
-        runningCost = input.runningCostPerKm.toNumberOrNull()?.takeIf { it in RATE_RANGE } == null,
+        kmPerLitre = input.kmPerLitre.toNumberOrNull()?.takeIf { it in KM_PER_LITRE_RANGE } == null,
+        maintenance = input.maintenancePerKm.toNumberOrNull()?.takeIf { it in MAINTENANCE_RANGE } == null,
         minProfitableRate = input.minProfitableRatePerKm.toNumberOrNull()?.takeIf { it in RATE_RANGE } == null,
     )
 
@@ -152,13 +239,16 @@ class SettingsViewModel(
     fun save(profile: VehicleProfile, input: VehicleFormInput): Boolean {
         if (validate(input).hasErrors) return false
 
-        // Safe: validate() guarantees every field parses.
+        // Safe: validate() guarantees every field parses. Saving always
+        // switches the profile to fuel-based running cost.
         val updated = profile.copy(
             pickmeCommissionRate = input.pickmeCommissionPercent.toNumberOrNull()!! / 100.0,
             uberCommissionRate = input.uberCommissionPercent.toNumberOrNull()!! / 100.0,
-            runningCostPerKm = input.runningCostPerKm.toNumberOrNull()!!,
+            fuelType = input.fuelType,
+            kmPerLitre = input.kmPerLitre.toNumberOrNull()!!,
+            maintenancePerKm = input.maintenancePerKm.toNumberOrNull()!!,
             minProfitableRatePerKm = input.minProfitableRatePerKm.toNumberOrNull()!!,
-        )
+        ).let { it.pricedWith(fuelPrices.value) }
         viewModelScope.launch {
             try {
                 repository.update(updated)
@@ -182,10 +272,21 @@ class SettingsViewModel(
         /** Upper bound guards against typos like an extra zero. */
         private val RATE_RANGE = 0.0..10_000.0
 
+        private val KM_PER_LITRE_RANGE = 1.0..200.0
+        private val MAINTENANCE_RANGE = 0.0..1_000.0
+
+        /** LKR per litre; wide enough for future CPC revisions, catches typos. */
+        private val FUEL_PRICE_RANGE = 50.0..5_000.0
+
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as RideProfitApplication
-                SettingsViewModel(app.vehicleRepository, app.appSettings, app.tripSyncRepository)
+                SettingsViewModel(
+                    app.vehicleRepository,
+                    app.appSettings,
+                    app.tripSyncRepository,
+                    app.fuelPriceSyncRepository,
+                )
             }
         }
     }

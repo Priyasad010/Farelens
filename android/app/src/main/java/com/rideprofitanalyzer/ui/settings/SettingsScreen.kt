@@ -23,6 +23,16 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material3.RadioButton
 import com.rideprofitanalyzer.utils.AppLanguage
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material.icons.rounded.LocalGasStation
+import androidx.compose.material3.FilterChip
+import com.rideprofitanalyzer.data.model.FuelPrices
+import com.rideprofitanalyzer.data.model.FuelType
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -89,6 +99,11 @@ fun SettingsScreen(
     val unsyncedCount by viewModel.unsyncedCount.collectAsStateWithLifecycle()
     val isSyncing by viewModel.isSyncing.collectAsStateWithLifecycle()
     val autoDetectVehicle by viewModel.autoDetectVehicle.collectAsStateWithLifecycle()
+    val fuelPrices by viewModel.fuelPrices.collectAsStateWithLifecycle()
+    val fuelAutoUpdate by viewModel.fuelAutoUpdate.collectAsStateWithLifecycle()
+    val fuelCheckedAt by viewModel.fuelCheckedAt.collectAsStateWithLifecycle()
+    val isCheckingFuel by viewModel.isCheckingFuel.collectAsStateWithLifecycle()
+    var editingFuelPrices by rememberSaveable { mutableStateOf(false) }
     // Store the id, not the profile, so the dialog survives rotation and
     // always edits the latest copy from Room.
     var editingId by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -140,6 +155,17 @@ fun SettingsScreen(
                 )
             }
             item {
+                FuelPricesCard(
+                    prices = fuelPrices,
+                    autoUpdate = fuelAutoUpdate,
+                    checkedAt = fuelCheckedAt,
+                    isChecking = isCheckingFuel,
+                    onAutoUpdateChange = viewModel::setFuelAutoUpdate,
+                    onCheckNow = viewModel::checkFuelPricesNow,
+                    onEdit = { editingFuelPrices = true },
+                )
+            }
+            item {
                 Column(modifier = Modifier.padding(top = 12.dp)) {
                     Text(stringResource(R.string.settings_vehicles_header), style = MaterialTheme.typography.titleMedium)
                     Text(
@@ -169,8 +195,18 @@ fun SettingsScreen(
         EditVehicleDialog(
             profile = profile,
             validate = viewModel::validate,
+            previewRunningCost = viewModel::previewRunningCost,
             onDismiss = { editingId = null },
             onSave = { input -> if (viewModel.save(profile, input)) editingId = null },
+        )
+    }
+
+    if (editingFuelPrices) {
+        FuelPricesDialog(
+            prices = fuelPrices,
+            validate = viewModel::validateFuelPrices,
+            onDismiss = { editingFuelPrices = false },
+            onSave = { input -> if (viewModel.saveFuelPrices(input)) editingFuelPrices = false },
         )
     }
 }
@@ -407,23 +443,198 @@ private fun VehicleCard(
     }
 }
 
+/** Translated fuel name: "Petrol 92", "පෙට්‍රල් 92", ... */
+private val FuelType.labelRes: Int
+    get() = when (this) {
+        FuelType.PETROL_92 -> R.string.fuel_petrol_92
+        FuelType.PETROL_95 -> R.string.fuel_petrol_95
+        FuelType.AUTO_DIESEL -> R.string.fuel_auto_diesel
+        FuelType.SUPER_DIESEL -> R.string.fuel_super_diesel
+    }
+
+private val checkedAtFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMM, h:mm a", Locale.getDefault())
+
+/**
+ * Current fuel prices with: an "Update automatically" switch, where the
+ * prices came from (Ceypetco / you / built-in) and when they were checked,
+ * Check now, and Edit for typing prices in by hand.
+ */
+@Composable
+private fun FuelPricesCard(
+    prices: FuelPrices,
+    autoUpdate: Boolean,
+    checkedAt: Long?,
+    isChecking: Boolean,
+    onAutoUpdateChange: (Boolean) -> Unit,
+    onCheckNow: () -> Unit,
+    onEdit: () -> Unit,
+) {
+    Card(
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.LocalGasStation, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Spacer(Modifier.width(12.dp))
+                Text(
+                    stringResource(R.string.fuel_prices_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f),
+                )
+                TextButton(onClick = onEdit) { Text(stringResource(R.string.action_edit)) }
+            }
+            FuelType.entries.forEach { type ->
+                Row {
+                    Text(stringResource(type.labelRes), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                    Text(
+                        stringResource(R.string.fuel_price_per_litre, prices.priceOf(type).toInputText()),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+            }
+            Text(
+                stringResource(R.string.fuel_prices_source, prices.effectiveFrom),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            // Where the prices came from.
+            val checked = checkedAt?.let {
+                Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).format(checkedAtFormatter)
+            }
+            Text(
+                text = when {
+                    prices.source == FuelPrices.SOURCE_MANUAL -> stringResource(R.string.fuel_source_manual)
+                    prices.source == FuelPrices.SOURCE_AUTO && checked != null ->
+                        stringResource(R.string.fuel_source_auto, checked)
+                    else -> stringResource(R.string.fuel_source_default)
+                },
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .toggleable(value = autoUpdate, role = Role.Switch, onValueChange = onAutoUpdateChange),
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(stringResource(R.string.fuel_auto_update_title), style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        stringResource(R.string.fuel_auto_update_desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Spacer(Modifier.width(12.dp))
+                Switch(checked = autoUpdate, onCheckedChange = null)
+            }
+            if (autoUpdate) {
+                OutlinedButton(onClick = onCheckNow, enabled = !isChecking) {
+                    Text(stringResource(if (isChecking) R.string.fuel_checking else R.string.action_check_now))
+                }
+            }
+        }
+    }
+}
+
+/** Edit all four fuel prices at once (a CPC revision changes several). */
+@Composable
+private fun FuelPricesDialog(
+    prices: FuelPrices,
+    validate: (Map<FuelType, String>) -> Map<FuelType, Boolean>,
+    onDismiss: () -> Unit,
+    onSave: (Map<FuelType, String>) -> Unit,
+) {
+    var petrol92 by rememberSaveable { mutableStateOf(prices.priceOf(FuelType.PETROL_92).toInputText()) }
+    var petrol95 by rememberSaveable { mutableStateOf(prices.priceOf(FuelType.PETROL_95).toInputText()) }
+    var autoDiesel by rememberSaveable { mutableStateOf(prices.priceOf(FuelType.AUTO_DIESEL).toInputText()) }
+    var superDiesel by rememberSaveable { mutableStateOf(prices.priceOf(FuelType.SUPER_DIESEL).toInputText()) }
+    var showErrors by rememberSaveable { mutableStateOf(false) }
+
+    val input = mapOf(
+        FuelType.PETROL_92 to petrol92,
+        FuelType.PETROL_95 to petrol95,
+        FuelType.AUTO_DIESEL to autoDiesel,
+        FuelType.SUPER_DIESEL to superDiesel,
+    )
+    val errors = if (showErrors) validate(input) else emptyMap()
+    val setters: Map<FuelType, (String) -> Unit> = mapOf(
+        FuelType.PETROL_92 to { v -> petrol92 = v },
+        FuelType.PETROL_95 to { v -> petrol95 = v },
+        FuelType.AUTO_DIESEL to { v -> autoDiesel = v },
+        FuelType.SUPER_DIESEL to { v -> superDiesel = v },
+    )
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.fuel_prices_edit_title)) },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    stringResource(R.string.fuel_prices_edit_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                FuelType.entries.forEach { type ->
+                    NumberField(
+                        value = input.getValue(type),
+                        onValueChange = setters.getValue(type),
+                        label = stringResource(type.labelRes),
+                        isError = errors[type] == true,
+                        errorText = stringResource(R.string.error_fuel_price),
+                        imeAction = if (type == FuelType.entries.last()) ImeAction.Done else ImeAction.Next,
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                showErrors = true
+                onSave(input)
+            }) { Text(stringResource(R.string.action_save)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+        },
+    )
+}
+
+@OptIn(ExperimentalLayoutApi::class) // FlowRow
 @Composable
 private fun EditVehicleDialog(
     profile: VehicleProfile,
     validate: (VehicleFormInput) -> VehicleFormErrors,
+    previewRunningCost: (VehicleFormInput) -> Double?,
     onDismiss: () -> Unit,
     onSave: (VehicleFormInput) -> Unit,
 ) {
     // Keyed on profile.id so opening a different vehicle resets the fields.
     var pickme by rememberSaveable(profile.id) { mutableStateOf(profile.pickmeCommissionRate.toPercentInputText()) }
     var uber by rememberSaveable(profile.id) { mutableStateOf(profile.uberCommissionRate.toPercentInputText()) }
-    var runningCost by rememberSaveable(profile.id) { mutableStateOf(profile.runningCostPerKm.toInputText()) }
+    var fuelType by rememberSaveable(profile.id) { mutableStateOf(profile.fuelType) }
+    var kmPerLitre by rememberSaveable(profile.id) {
+        // A profile saved before fuel pricing has no km/L yet: suggest the vehicle's default.
+        val value = if (profile.usesFuelPrice) profile.kmPerLitre else profile.vehicleType.defaultKmPerLitre
+        mutableStateOf(value.toInputText())
+    }
+    var maintenance by rememberSaveable(profile.id) {
+        val value = if (profile.usesFuelPrice) profile.maintenancePerKm else profile.vehicleType.defaultMaintenancePerKm
+        mutableStateOf(value.toInputText())
+    }
     var minRate by rememberSaveable(profile.id) { mutableStateOf(profile.minProfitableRatePerKm.toInputText()) }
 
     // Show errors only after the first Save attempt, then live as the user types.
     var showErrors by rememberSaveable(profile.id) { mutableStateOf(false) }
-    val input = VehicleFormInput(pickme, uber, runningCost, minRate)
+    val input = VehicleFormInput(pickme, uber, fuelType, kmPerLitre, maintenance, minRate)
     val errors = if (showErrors) validate(input) else VehicleFormErrors.NONE
+    val runningCost = previewRunningCost(input)
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -437,6 +648,7 @@ private fun EditVehicleDialog(
                     value = pickme,
                     onValueChange = { pickme = it },
                     label = stringResource(R.string.field_pickme_commission),
+                    supportingText = stringResource(R.string.field_commission_hint),
                     isError = errors.pickmeCommission,
                     errorText = stringResource(R.string.error_percent),
                 )
@@ -444,16 +656,45 @@ private fun EditVehicleDialog(
                     value = uber,
                     onValueChange = { uber = it },
                     label = stringResource(R.string.field_uber_commission),
+                    supportingText = stringResource(R.string.field_commission_hint),
                     isError = errors.uberCommission,
                     errorText = stringResource(R.string.error_percent),
                 )
+
+                Text(stringResource(R.string.field_fuel_type), style = MaterialTheme.typography.labelLarge)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FuelType.entries.forEach { type ->
+                        FilterChip(
+                            selected = fuelType == type,
+                            onClick = { fuelType = type },
+                            label = { Text(stringResource(type.labelRes)) },
+                        )
+                    }
+                }
                 NumberField(
-                    value = runningCost,
-                    onValueChange = { runningCost = it },
-                    label = stringResource(R.string.field_running_cost),
-                    supportingText = stringResource(R.string.field_running_cost_hint),
-                    isError = errors.runningCost,
-                    errorText = stringResource(R.string.error_rate),
+                    value = kmPerLitre,
+                    onValueChange = { kmPerLitre = it },
+                    label = stringResource(R.string.field_km_per_litre),
+                    isError = errors.kmPerLitre,
+                    errorText = stringResource(R.string.error_km_per_litre),
+                )
+                NumberField(
+                    value = maintenance,
+                    onValueChange = { maintenance = it },
+                    label = stringResource(R.string.field_maintenance),
+                    supportingText = stringResource(R.string.field_maintenance_hint),
+                    isError = errors.maintenance,
+                    errorText = stringResource(R.string.error_maintenance),
+                )
+                // Live result of fuel price / km per litre + maintenance.
+                Text(
+                    text = if (runningCost != null) {
+                        stringResource(R.string.running_cost_preview, runningCost.toInputText())
+                    } else {
+                        stringResource(R.string.running_cost_preview, "–")
+                    },
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary,
                 )
                 NumberField(
                     value = minRate,

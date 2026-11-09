@@ -44,9 +44,10 @@ object Constants {
     // ---------------------------------------------------------------------
     // Platform commission (fraction of fare taken by the platform)
     // ---------------------------------------------------------------------
+    // Fallbacks only; per-vehicle defaults live in data.model.VehicleType.
     object Commission {
-        const val PICKME = 0.15
-        const val UBER = 0.20
+        const val PICKME = 0.20
+        const val UBER = 0.25
     }
 
     // Default running costs per vehicle type live in

@@ -4,6 +4,10 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.doublePreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
+import com.rideprofitanalyzer.data.model.FuelPrices
+import com.rideprofitanalyzer.data.model.FuelType
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -75,7 +79,49 @@ class AppSettingsDataStore(context: Context) {
         dataStore.edit { it[KEY_AUTO_DETECT_VEHICLE] = enabled }
     }
 
+    /**
+     * Fuel prices (LKR per litre) used to work out running cost. Defaults to
+     * the Ceypetco revision of 1 Nov 2026 until the driver saves their own.
+     */
+    val fuelPrices: Flow<FuelPrices> = safeData.map { prefs ->
+        FuelPrices(
+            pricesLkrPerLitre = FuelType.entries.associateWith { prefs[fuelPriceKey(it)] ?: it.defaultPriceLkr },
+            effectiveFrom = prefs[KEY_FUEL_PRICES_FROM] ?: FuelPrices.DEFAULT_EFFECTIVE_FROM,
+            source = prefs[KEY_FUEL_PRICES_SOURCE] ?: FuelPrices.SOURCE_DEFAULT,
+        )
+    }
+
+    suspend fun setFuelPrices(prices: FuelPrices) {
+        dataStore.edit { prefs ->
+            FuelType.entries.forEach { prefs[fuelPriceKey(it)] = prices.priceOf(it) }
+            prefs[KEY_FUEL_PRICES_FROM] = prices.effectiveFrom
+            prefs[KEY_FUEL_PRICES_SOURCE] = prices.source
+        }
+    }
+
+    /**
+     * Fetch Ceypetco prices automatically (on by default). Turned off when the
+     * driver types prices in by hand, so the next check doesn't overwrite them.
+     */
+    val fuelPricesAutoUpdate: Flow<Boolean> = safeData.map { it[KEY_FUEL_AUTO_UPDATE] ?: true }
+
+    suspend fun setFuelPricesAutoUpdate(enabled: Boolean) {
+        dataStore.edit { it[KEY_FUEL_AUTO_UPDATE] = enabled }
+    }
+
+    /** When prices were last successfully checked (epoch millis), or null if never. */
+    val fuelPricesCheckedAt: Flow<Long?> = safeData.map { it[KEY_FUEL_CHECKED_AT] }
+
+    suspend fun setFuelPricesCheckedAt(epochMillis: Long) {
+        dataStore.edit { it[KEY_FUEL_CHECKED_AT] = epochMillis }
+    }
+
     private companion object {
+        fun fuelPriceKey(type: FuelType) = doublePreferencesKey("fuel_price_${type.name}")
+        val KEY_FUEL_PRICES_FROM = stringPreferencesKey("fuel_prices_effective_from")
+        val KEY_FUEL_PRICES_SOURCE = stringPreferencesKey("fuel_prices_source")
+        val KEY_FUEL_AUTO_UPDATE = booleanPreferencesKey("fuel_prices_auto_update")
+        val KEY_FUEL_CHECKED_AT = longPreferencesKey("fuel_prices_checked_at")
         val KEY_AUTO_DETECT_VEHICLE = booleanPreferencesKey("auto_detect_vehicle")
         val KEY_OVERLAY_ENABLED = booleanPreferencesKey("overlay_enabled")
         val KEY_DRIVER_API_KEY = stringPreferencesKey("driver_api_key")

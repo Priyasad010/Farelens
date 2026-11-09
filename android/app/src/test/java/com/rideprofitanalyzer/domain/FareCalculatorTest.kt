@@ -8,9 +8,15 @@ import org.junit.Test
 
 class FareCalculatorTest {
 
-    /** Defaults: PickMe 15%, Green from 60 LKR/km. */
-    private val tuk = VehicleProfile.defaultFor(VehicleType.TUK_TUK)   // 16 LKR/km
-    private val bike = VehicleProfile.defaultFor(VehicleType.BIKE)     // 10 LKR/km
+    /** Fixed numbers (not the seeded defaults) so these tests never drift. PickMe 15%, Green from 60. */
+    private val tuk = VehicleProfile(
+        vehicleType = VehicleType.TUK_TUK, displayName = "Tuk",
+        pickmeCommissionRate = 0.15, runningCostPerKm = 16.0, minProfitableRatePerKm = 60.0,
+    )
+    private val bike = VehicleProfile(
+        vehicleType = VehicleType.BIKE, displayName = "Bike",
+        pickmeCommissionRate = 0.15, runningCostPerKm = 10.0, minProfitableRatePerKm = 60.0,
+    )
 
     @Test
     fun `short pickup - still green`() {

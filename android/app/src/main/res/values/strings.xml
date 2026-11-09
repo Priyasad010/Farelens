@@ -110,8 +110,43 @@
     <string name="action_edit_vehicle">Edit %1$s</string>
     <string name="field_pickme_commission" formatted="false">PickMe commission (%)</string>
     <string name="field_uber_commission" formatted="false">Uber commission (%)</string>
-    <string name="field_running_cost">Running cost (LKR/km)</string>
-    <string name="field_running_cost_hint">Fuel + maintenance</string>
+    <string name="field_commission_hint">Check a recent trip in your PickMe / Uber earnings for the exact rate</string>
+    <string name="field_fuel_type">Fuel</string>
+    <string name="field_km_per_litre">Fuel economy (km per litre)</string>
+    <string name="field_maintenance">Maintenance (LKR/km)</string>
+    <string name="field_maintenance_hint">Tyres, servicing and repairs, per km</string>
+    <!-- %1$s = running cost in LKR/km -->
+    <string name="running_cost_preview">Running cost: %1$s LKR/km</string>
+    <string name="error_km_per_litre">Enter a number from 1 to 200</string>
+    <string name="error_maintenance">Enter a number from 0 to 1,000</string>
+
+    <!-- Fuel prices -->
+    <string name="fuel_prices_title">Fuel prices</string>
+    <!-- %1$s = date the prices took effect, yyyy-MM-dd -->
+    <string name="fuel_prices_source">Prices from %1$s. Update them when Ceypetco revises prices, usually at the start of the month.</string>
+    <string name="fuel_prices_edit_title">Fuel prices (LKR per litre)</string>
+    <string name="fuel_prices_edit_hint">Enter the latest Ceypetco (CPC) prices. Every vehicle\'s running cost updates straight away.</string>
+    <string name="fuel_petrol_92">Petrol 92</string>
+    <string name="fuel_petrol_95">Petrol 95</string>
+    <string name="fuel_auto_diesel">Auto diesel</string>
+    <string name="fuel_super_diesel">Super diesel</string>
+    <!-- %1$s = price -->
+    <string name="fuel_price_per_litre">Rs. %1$s /L</string>
+    <string name="error_fuel_price">Enter a price from 50 to 5,000</string>
+    <string name="action_edit">Edit</string>
+    <string name="fuel_auto_update_title">Update automatically</string>
+    <string name="fuel_auto_update_desc">Gets the latest Ceypetco prices soon after they change. All calculations update by themselves.</string>
+    <!-- %1$s = date and time of the last check -->
+    <string name="fuel_source_auto">✓ From Ceypetco automatically · checked %1$s</string>
+    <string name="fuel_source_manual">Entered by you · automatic updates are off</string>
+    <string name="fuel_source_default">Built-in prices · not checked online yet</string>
+    <string name="action_check_now">Check now</string>
+    <string name="fuel_checking">Checking…</string>
+    <string name="message_fuel_updated">Fuel prices updated. Profits recalculated.</string>
+    <string name="message_fuel_unchanged">Fuel prices are up to date</string>
+    <string name="message_fuel_auto_off">Automatic updates are off</string>
+    <string name="message_fuel_failed">Couldn\'t get fuel prices. Check your internet connection and try again.</string>
+    <string name="message_fuel_manual_auto_off">Saved. Automatic updates are now off; turn them on to follow Ceypetco again.</string>
     <string name="field_min_rate">Green threshold (LKR/km)</string>
     <string name="field_min_rate_hint">Net profit per km at or above this shows GREEN</string>
     <string name="error_percent">Enter a number from 0 to 100</string>

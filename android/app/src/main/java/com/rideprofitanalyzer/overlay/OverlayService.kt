@@ -30,6 +30,7 @@ import com.rideprofitanalyzer.domain.FareCalculator
 import com.rideprofitanalyzer.domain.model.RideData
 import com.rideprofitanalyzer.ui.main.MainActivity
 import com.rideprofitanalyzer.utils.Constants
+import com.rideprofitanalyzer.work.FuelPriceRefreshWorker
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -379,6 +380,9 @@ class OverlayService : LifecycleService() {
 
         // Retry anything that failed to upload last time.
         lifecycleScope.launch { syncPendingTrips() }
+
+        // Going live: make sure today's Ceypetco fuel prices are in use.
+        FuelPriceRefreshWorker.refreshNow(this)
     }
 
     /**

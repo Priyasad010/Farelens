@@ -5,6 +5,8 @@ import android.content.Context
 import com.rideprofitanalyzer.data.db.AppDatabase
 import com.rideprofitanalyzer.data.prefs.AppSettingsDataStore
 import com.rideprofitanalyzer.data.remote.ApiConfig
+import com.rideprofitanalyzer.data.remote.FuelPriceSyncRepository
+import com.rideprofitanalyzer.work.FuelPriceRefreshWorker
 import com.rideprofitanalyzer.data.remote.TripSyncRepository
 import com.rideprofitanalyzer.data.repository.TripHistoryRepository
 import com.rideprofitanalyzer.data.repository.VehicleRepository
@@ -32,7 +34,7 @@ class RideProfitApplication : Application() {
     val appSettings: AppSettingsDataStore by lazy { AppSettingsDataStore(this) }
 
     val vehicleRepository: VehicleRepository by lazy {
-        VehicleRepository(database.vehicleProfileDao(), applicationScope)
+        VehicleRepository(database.vehicleProfileDao(), appSettings, applicationScope)
     }
 
     val tripHistoryRepository: TripHistoryRepository by lazy {
@@ -41,6 +43,16 @@ class RideProfitApplication : Application() {
 
     val tripSyncRepository: TripSyncRepository by lazy {
         TripSyncRepository(database.tripLogDao(), ApiConfig.tripApiService, appSettings)
+    }
+
+    val fuelPriceSyncRepository: FuelPriceSyncRepository by lazy {
+        FuelPriceSyncRepository(ApiConfig.fuelPriceApiService, ApiConfig.ceypetcoApiService, appSettings)
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        // Hourly background check for new Ceypetco fuel prices, plus one now.
+        FuelPriceRefreshWorker.schedule(this)
     }
 }
 

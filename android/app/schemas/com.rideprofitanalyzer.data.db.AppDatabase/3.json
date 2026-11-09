@@ -1,0 +1,216 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 3,
+    "identityHash": "e9f7fb7e4a9818f5fdbec27d12d400f0",
+    "entities": [
+      {
+        "tableName": "vehicle_profiles",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `vehicle_type` TEXT NOT NULL, `display_name` TEXT NOT NULL, `pickme_commission_rate` REAL NOT NULL, `uber_commission_rate` REAL NOT NULL, `running_cost_per_km` REAL NOT NULL, `min_profitable_rate_per_km` REAL NOT NULL, `is_active` INTEGER NOT NULL, `fuel_type` TEXT NOT NULL DEFAULT 'PETROL_92', `km_per_litre` REAL NOT NULL DEFAULT 0, `maintenance_per_km` REAL NOT NULL DEFAULT 0)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "vehicleType",
+            "columnName": "vehicle_type",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "displayName",
+            "columnName": "display_name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "pickmeCommissionRate",
+            "columnName": "pickme_commission_rate",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "uberCommissionRate",
+            "columnName": "uber_commission_rate",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "runningCostPerKm",
+            "columnName": "running_cost_per_km",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "minProfitableRatePerKm",
+            "columnName": "min_profitable_rate_per_km",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "isActive",
+            "columnName": "is_active",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fuelType",
+            "columnName": "fuel_type",
+            "affinity": "TEXT",
+            "notNull": true,
+            "defaultValue": "'PETROL_92'"
+          },
+          {
+            "fieldPath": "kmPerLitre",
+            "columnName": "km_per_litre",
+            "affinity": "REAL",
+            "notNull": true,
+            "defaultValue": "0"
+          },
+          {
+            "fieldPath": "maintenancePerKm",
+            "columnName": "maintenance_per_km",
+            "affinity": "REAL",
+            "notNull": true,
+            "defaultValue": "0"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_vehicle_profiles_is_active",
+            "unique": false,
+            "columnNames": [
+              "is_active"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_vehicle_profiles_is_active` ON `${TABLE_NAME}` (`is_active`)"
+          }
+        ],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "trip_logs",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `client_trip_id` TEXT NOT NULL, `platform` TEXT NOT NULL, `vehicle_type` TEXT NOT NULL, `fare` REAL NOT NULL, `distance_km` REAL NOT NULL, `net_profit_per_km` REAL NOT NULL, `profitability_level` TEXT NOT NULL, `captured_at_millis` INTEGER NOT NULL, `synced` INTEGER NOT NULL, `sync_error` TEXT)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "clientTripId",
+            "columnName": "client_trip_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "platform",
+            "columnName": "platform",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "vehicleType",
+            "columnName": "vehicle_type",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fare",
+            "columnName": "fare",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "distanceKm",
+            "columnName": "distance_km",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "netProfitPerKm",
+            "columnName": "net_profit_per_km",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "profitabilityLevel",
+            "columnName": "profitability_level",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "capturedAtMillis",
+            "columnName": "captured_at_millis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "synced",
+            "columnName": "synced",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "syncError",
+            "columnName": "sync_error",
+            "affinity": "TEXT",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_trip_logs_client_trip_id",
+            "unique": true,
+            "columnNames": [
+              "client_trip_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_trip_logs_client_trip_id` ON `${TABLE_NAME}` (`client_trip_id`)"
+          },
+          {
+            "name": "index_trip_logs_platform_captured_at_millis",
+            "unique": true,
+            "columnNames": [
+              "platform",
+              "captured_at_millis"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_trip_logs_platform_captured_at_millis` ON `${TABLE_NAME}` (`platform`, `captured_at_millis`)"
+          },
+          {
+            "name": "index_trip_logs_synced",
+            "unique": false,
+            "columnNames": [
+              "synced"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_trip_logs_synced` ON `${TABLE_NAME}` (`synced`)"
+          }
+        ],
+        "foreignKeys": []
+      }
+    ],
+    "views": [],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'e9f7fb7e4a9818f5fdbec27d12d400f0')"
+    ]
+  }
+}

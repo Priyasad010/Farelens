@@ -101,8 +101,43 @@
     <string name="action_edit_vehicle">%1$s සංස්කරණය කරන්න</string>
     <string name="field_pickme_commission" formatted="false">PickMe කොමිස් (%)</string>
     <string name="field_uber_commission" formatted="false">Uber කොමිස් (%)</string>
-    <string name="field_running_cost">ධාවන වියදම (LKR/km)</string>
-    <string name="field_running_cost_hint">ඉන්ධන + නඩත්තු</string>
+    <string name="field_commission_hint">නිවැරදි ප්‍රතිශතය ඔබේ PickMe / Uber ආදායම්වල මෑත ගමනකින් බලන්න</string>
+    <string name="field_fuel_type">ඉන්ධන</string>
+    <string name="field_km_per_litre">ඉන්ධන කාර්යක්ෂමතාව (ලීටරයකට km)</string>
+    <string name="field_maintenance">නඩත්තු (LKR/km)</string>
+    <string name="field_maintenance_hint">ටයර්, සර්විස් සහ අලුත්වැඩියා, km එකකට</string>
+    <!-- %1$s = running cost in LKR/km -->
+    <string name="running_cost_preview">ධාවන වියදම: %1$s LKR/km</string>
+    <string name="error_km_per_litre">1 සිට 200 දක්වා අංකයක් ඇතුළත් කරන්න</string>
+    <string name="error_maintenance">0 සිට 1,000 දක්වා අංකයක් ඇතුළත් කරන්න</string>
+
+    <!-- Fuel prices -->
+    <string name="fuel_prices_title">ඉන්ධන මිල</string>
+    <!-- %1$s = date the prices took effect, yyyy-MM-dd -->
+    <string name="fuel_prices_source">%1$s සිට මිල. Ceypetco මිල වෙනස් කළ විට (සාමාන්‍යයෙන් මාසය මුලදී) මෙය යාවත්කාලීන කරන්න.</string>
+    <string name="fuel_prices_edit_title">ඉන්ධන මිල (ලීටරයකට LKR)</string>
+    <string name="fuel_prices_edit_hint">නවතම Ceypetco (CPC) මිල ඇතුළත් කරන්න. සියලු වාහනවල ධාවන වියදම එවෙලේම යාවත්කාලීන වේ.</string>
+    <string name="fuel_petrol_92">පෙට්‍රල් 92</string>
+    <string name="fuel_petrol_95">පෙට්‍රල් 95</string>
+    <string name="fuel_auto_diesel">ඔටෝ ඩීසල්</string>
+    <string name="fuel_super_diesel">සුපර් ඩීසල්</string>
+    <!-- %1$s = price -->
+    <string name="fuel_price_per_litre">රු. %1$s /L</string>
+    <string name="error_fuel_price">50 සිට 5,000 දක්වා මිලක් ඇතුළත් කරන්න</string>
+    <string name="action_edit">වෙනස් කරන්න</string>
+    <string name="fuel_auto_update_title">ස්වයංක්‍රීයව යාවත්කාලීන කරන්න</string>
+    <string name="fuel_auto_update_desc">Ceypetco මිල වෙනස් වූ වහාම නවතම මිල ලබාගනී. සියලු ගණනය කිරීම් තනියම යාවත්කාලීන වේ.</string>
+    <!-- %1$s = date and time of the last check -->
+    <string name="fuel_source_auto">✓ Ceypetco වෙතින් ස්වයංක්‍රීයව · අවසන් වරට බැලුවේ %1$s</string>
+    <string name="fuel_source_manual">ඔබ ඇතුළත් කළ මිල · ස්වයංක්‍රීය යාවත්කාලීන අක්‍රියයි</string>
+    <string name="fuel_source_default">App එකේ ඇති මිල · තවම online පරීක්ෂා කර නැත</string>
+    <string name="action_check_now">දැන් පරීක්ෂා කරන්න</string>
+    <string name="fuel_checking">පරීක්ෂා කරමින්…</string>
+    <string name="message_fuel_updated">ඉන්ධන මිල යාවත්කාලීන විය. ලාභය නැවත ගණනය කළා.</string>
+    <string name="message_fuel_unchanged">ඉන්ධන මිල නවතම මිලයි</string>
+    <string name="message_fuel_auto_off">ස්වයංක්‍රීය යාවත්කාලීන අක්‍රියයි</string>
+    <string name="message_fuel_failed">ඉන්ධන මිල ලබාගත නොහැකි විය. අන්තර්ජාල සම්බන්ධතාවය පරීක්ෂා කර නැවත උත්සාහ කරන්න.</string>
+    <string name="message_fuel_manual_auto_off">සුරැකිණි. ස්වයංක්‍රීය යාවත්කාලීන දැන් අක්‍රියයි; නැවත Ceypetco අනුගමනය කිරීමට එය සක්‍රිය කරන්න.</string>
     <string name="field_min_rate">කොළ සීමාව (LKR/km)</string>
     <string name="field_min_rate_hint">km එකකට ලාභය මෙම අගය හෝ ඊට වැඩි නම් කොළ පෙන්වයි</string>
     <string name="error_percent">0 සිට 100 දක්වා අංකයක් ඇතුළත් කරන්න</string>

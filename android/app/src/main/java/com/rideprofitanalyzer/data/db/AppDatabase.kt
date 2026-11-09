@@ -7,6 +7,7 @@ import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.AutoMigrationSpec
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.rideprofitanalyzer.data.model.TripLog
 import com.rideprofitanalyzer.data.model.VehicleProfile
@@ -21,12 +22,13 @@ import com.rideprofitanalyzer.utils.Constants
  */
 @Database(
     entities = [VehicleProfile::class, TripLog::class],
-    version = 2,
+    version = 3,
     exportSchema = true,
     autoMigrations = [
-        // v2 adds the trip_logs table. Room generates the migration from the
-        // exported schemas (app/schemas/.../1.json and 2.json).
+        // v2 adds the trip_logs table.
         AutoMigration(from = 1, to = 2),
+        // v3 adds fuel_type / km_per_litre / maintenance_per_km to vehicle_profiles.
+        AutoMigration(from = 2, to = 3, spec = AppDatabase.FuelPricingMigration::class),
     ],
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -34,6 +36,55 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun vehicleProfileDao(): VehicleProfileDao
 
     abstract fun tripLogDao(): TripLogDao
+
+    /**
+     * After Room adds the v3 columns: switch profiles the driver never edited
+     * to fuel-based running cost, and move untouched commission defaults to
+     * the 2026 rates. A value the driver changed is never overwritten: each
+     * UPDATE only matches the old v1/v2 default.
+     */
+    class FuelPricingMigration : AutoMigrationSpec {
+        override fun onPostMigrate(db: SupportSQLiteDatabase) {
+            for ((type, oldDefaultCost) in V2_DEFAULT_RUNNING_COST) {
+                db.execSQL(
+                    "UPDATE vehicle_profiles SET fuel_type = ?, km_per_litre = ?, maintenance_per_km = ? " +
+                        "WHERE vehicle_type = ? AND running_cost_per_km = ?",
+                    arrayOf<Any>(
+                        type.defaultFuelType.name,
+                        type.defaultKmPerLitre,
+                        type.defaultMaintenancePerKm,
+                        type.name,
+                        oldDefaultCost,
+                    ),
+                )
+                db.execSQL(
+                    "UPDATE vehicle_profiles SET uber_commission_rate = ? " +
+                        "WHERE vehicle_type = ? AND uber_commission_rate = ?",
+                    arrayOf<Any>(type.defaultUberCommission, type.name, V2_DEFAULT_UBER_COMMISSION),
+                )
+                db.execSQL(
+                    "UPDATE vehicle_profiles SET pickme_commission_rate = ? " +
+                        "WHERE vehicle_type = ? AND pickme_commission_rate = ?",
+                    arrayOf<Any>(type.defaultPickmeCommission, type.name, V2_DEFAULT_PICKME_COMMISSION),
+                )
+            }
+        }
+
+        private companion object {
+            /** Seeded running costs in database v1/v2 (LKR/km). */
+            val V2_DEFAULT_RUNNING_COST = mapOf(
+                VehicleType.BIKE to 10.0,
+                VehicleType.TUK_TUK to 16.0,
+                VehicleType.ZIP to 22.0,
+                VehicleType.CAR to 26.0,
+                VehicleType.SEDAN to 33.0,
+                VehicleType.VAN_XL to 43.0,
+                VehicleType.COURIER to 10.0,
+            )
+            const val V2_DEFAULT_PICKME_COMMISSION = 0.15
+            const val V2_DEFAULT_UBER_COMMISSION = 0.20
+        }
+    }
 
     companion object {
 
@@ -86,6 +137,9 @@ abstract class AppDatabase : RoomDatabase() {
             put(VehicleProfile.COL_RUNNING_COST_PER_KM, runningCostPerKm)
             put(VehicleProfile.COL_MIN_PROFITABLE_RATE_PER_KM, minProfitableRatePerKm)
             put(VehicleProfile.COL_IS_ACTIVE, if (isActive) 1 else 0)
+            put(VehicleProfile.COL_FUEL_TYPE, fuelType.name)
+            put(VehicleProfile.COL_KM_PER_LITRE, kmPerLitre)
+            put(VehicleProfile.COL_MAINTENANCE_PER_KM, maintenancePerKm)
         }
     }
 }
