@@ -16,11 +16,8 @@
     "db:seed": "prisma db seed",
     "apikey:create": "tsx scripts/create-api-key.ts"
   },
-  "prisma": {
-    "seed": "tsx prisma/seed.ts"
-  },
   "engines": {
-    "node": ">=20"
+    "node": "24.x"
   },
   "dependencies": {
     "@prisma/client": "^6.5.0",
