@@ -18,8 +18,10 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        // Backend base URL (Node.js + Express). 10.0.2.2 = host machine from the emulator.
-        buildConfigField("String", "API_BASE_URL", "\"http://10.0.2.2:3000/api/\"")
+        // Backend base URL (Node.js + Express on Vercel), used by debug and release.
+        // To test against a backend on this PC from the emulator instead, use
+        // "http://10.0.2.2:3000/api/" (10.0.2.2 = the host machine).
+        buildConfigField("String", "API_BASE_URL", "\"https://rideprofit-api.vercel.app/api/\"")
     }
 
     buildTypes {
@@ -30,8 +32,6 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            // TODO: replace with the production backend URL before release.
-            buildConfigField("String", "API_BASE_URL", "\"https://api.rideprofitanalyzer.lk/api/\"")
         }
         debug {
             applicationIdSuffix = ".debug"

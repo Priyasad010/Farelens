@@ -12,10 +12,9 @@ import java.util.concurrent.TimeUnit
  * threads are pooled.
  *
  * Base URL comes from BuildConfig.API_BASE_URL (app/build.gradle.kts):
- * - debug:   http://10.0.2.2:3000/api/ (the host machine, from the emulator;
- *            cleartext is allowed for that host only, see
- *            src/debug/res/xml/network_security_config.xml)
- * - release: HTTPS production URL
+ * https://rideprofit-api.vercel.app/api/ for debug and release. For a local
+ * backend from the emulator use http://10.0.2.2:3000/api/ (debug builds allow
+ * cleartext to that host only, see src/debug/res/xml/network_security_config.xml).
  */
 object ApiConfig {
 

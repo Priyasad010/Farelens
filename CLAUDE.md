@@ -55,8 +55,10 @@ docker-compose.yml          Local PostgreSQL
   JDKs are 24 and 25 (Studio's bundled JBR), so command-line builds fail; build in Android Studio.
 - Debug applicationId is `com.rideprofitanalyzer.debug`.
 - Room schemas are exported to android/app/schemas/; commit them.
-- Backend listens on :3000 (Android debug BuildConfig.API_BASE_URL = http://10.0.2.2:3000/api/).
-  Dashboard runs on :3001.
+- Backend is deployed on Vercel (root dir backend/, auto-deploys on push to main):
+  https://rideprofit-api.vercel.app/api/ = Android BuildConfig.API_BASE_URL (debug + release).
+  Database: Neon (DATABASE_URL pooled, DIRECT_URL direct). Locally it listens on :3000
+  (emulator: http://10.0.2.2:3000/api/). Dashboard runs on :3001.
 
 ## Rules
 - One phase at a time
