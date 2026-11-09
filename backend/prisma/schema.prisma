@@ -71,6 +71,24 @@ model VehicleRate {
   @@map("vehicle_rates")
 }
 
+/// One set of Sri Lankan retail fuel prices (LKR per litre). The newest row
+/// by effectiveFrom/createdAt is current. Filled automatically from
+/// Ceypetco's public API (source "ceypetco") or by an admin ("manual").
+model FuelPriceRevision {
+  id            String   @id @default(cuid())
+  effectiveFrom DateTime @map("effective_from")
+  petrol92      Decimal  @map("petrol_92") @db.Decimal(10, 2)
+  petrol95      Decimal  @map("petrol_95") @db.Decimal(10, 2)
+  autoDiesel    Decimal  @map("auto_diesel") @db.Decimal(10, 2)
+  superDiesel   Decimal  @map("super_diesel") @db.Decimal(10, 2)
+  /// "ceypetco" | "manual" | "seed"
+  source        String
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  @@index([effectiveFrom, createdAt])
+  @@map("fuel_price_revisions")
+}
+
 /// One ride request seen by the Android app.
 model Trip {
   id                 String             @id @default(cuid())

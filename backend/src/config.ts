@@ -17,6 +17,17 @@ const EnvSchema = z.object({
     .enum(['true', 'false'])
     .default('false')
     .transform((value) => value === 'true'),
+  /** Poll Ceypetco for fuel price revisions. Turn off in tests. */
+  FUEL_PRICE_SYNC_ENABLED: z
+    .enum(['true', 'false'])
+    .default('true')
+    .transform((value) => value === 'true'),
+  FUEL_PRICE_SYNC_INTERVAL_MINUTES: z.coerce.number().int().min(5).max(24 * 60).default(30),
+  /** Ceypetco's public price feed (the one ceypetco.gov.lk itself loads). */
+  CEYPETCO_PRICES_URL: z
+    .string()
+    .url()
+    .default('https://api.ceypetco.gov.lk/api/admin/fuel-prices/active?limit=100'),
 });
 
 const parsed = EnvSchema.safeParse(process.env);

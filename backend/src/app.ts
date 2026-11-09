@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import { config } from './config';
 import { errorHandler, notFoundHandler } from './middleware/error';
 import { authRouter } from './routes/auth';
+import { fuelPricesRouter } from './routes/fuelPrices';
 import { healthRouter } from './routes/health';
 import { ratesRouter } from './routes/rates';
 import { tripsRouter } from './routes/trips';
@@ -33,6 +34,7 @@ export function createApp() {
   app.use('/api/health', healthRouter);
   app.use('/api/auth', authRouter);
   app.use('/api/rates', ratesRouter);
+  app.use('/api/fuel-prices', fuelPricesRouter);
   app.use('/api/trips', tripsRouter);
 
   app.use(notFoundHandler);

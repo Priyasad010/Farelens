@@ -58,8 +58,31 @@ async function seedAdmin() {
   }
 }
 
+/**
+ * Offline fallback so GET /api/fuel-prices works before the first Ceypetco
+ * sync: the Ceypetco revision of 1 Nov 2026. The scheduler replaces it with
+ * live prices on startup.
+ */
+async function seedFuelPrices() {
+  const existing = await prisma.fuelPriceRevision.count();
+  if (existing > 0) return;
+  await prisma.fuelPriceRevision.create({
+    data: {
+      // Same convention as Ceypetco's feed: the calendar date at 00:00 UTC.
+      effectiveFrom: new Date('2026-11-01T00:00:00.000Z'),
+      petrol92: 424,
+      petrol95: 490,
+      autoDiesel: 397,
+      superDiesel: 543,
+      source: 'seed',
+    },
+  });
+  console.log('Fuel prices: seeded Ceypetco 1 Nov 2026 revision');
+}
+
 seedRates()
   .then(seedAdmin)
+  .then(seedFuelPrices)
   .catch((err: unknown) => {
     console.error(err);
     process.exitCode = 1;

@@ -1,11 +1,13 @@
 import { createApp } from './app';
 import { config } from './config';
 import { prisma } from './db';
+import { startFuelPriceScheduler } from './fuel/scheduler';
 
 const app = createApp();
 
 const server = app.listen(config.PORT, () => {
   console.log(`RideProfitAnalyzer API listening on http://localhost:${config.PORT} (${config.NODE_ENV})`);
+  startFuelPriceScheduler();
 });
 
 /** Finish in-flight requests and close DB connections before exiting. */
