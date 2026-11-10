@@ -59,8 +59,13 @@ adminRouter.get('/summary', async (_req, res) => {
   const [paid, trial, total, monthIncome] = await Promise.all([
     prisma.driver.count({ where: { ...drivers, ...paidActive } }),
     // In trial and not currently paid (paid takes precedence in the count).
+    // Not NOT(...): in SQL NOT(NULL > now) is NULL, which would drop every driver who has never paid.
     prisma.driver.count({
-      where: { ...drivers, trialEndsAt: { gt: now }, NOT: paidActive },
+      where: {
+        ...drivers,
+        trialEndsAt: { gt: now },
+        OR: [{ proExpiresAt: null }, { proExpiresAt: { lte: now } }],
+      },
     }),
     prisma.driver.count({ where: drivers }),
     prisma.payment.aggregate({
