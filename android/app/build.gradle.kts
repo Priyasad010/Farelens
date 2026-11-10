@@ -1,8 +1,33 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
+}
+
+/**
+ * Backend base URL. Live Vercel by default. To test against a backend running
+ * on this PC, set it WITHOUT editing this file, in android/local.properties
+ * (git-ignored) or with -PapiBaseUrl=...:
+ *   apiBaseUrl=http://10.0.2.2:3000/api/     (Android emulator)
+ *   apiBaseUrl=http://localhost:3000/api/    (USB phone after: adb reverse tcp:3000 tcp:3000)
+ * Plain http is only allowed in debug builds (src/debug/res/xml/network_security_config.xml).
+ */
+val liveApiBaseUrl = "https://rideprofit-api.vercel.app/api/"
+val localProperties = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+val apiBaseUrl: String =
+    (project.findProperty("apiBaseUrl") as String?)?.trim()?.takeIf { it.isNotEmpty() }
+        ?: localProperties.getProperty("apiBaseUrl")?.trim()?.takeIf { it.isNotEmpty() }
+        ?: liveApiBaseUrl
+
+// A release APK must never be built against a plain-http (local) backend.
+if (!apiBaseUrl.startsWith("https://") && gradle.startParameter.taskNames.any { it.contains("release", ignoreCase = true) }) {
+    throw GradleException("apiBaseUrl must be https:// for release builds (got $apiBaseUrl). Remove it from local.properties / -PapiBaseUrl.")
 }
 
 android {
@@ -19,9 +44,8 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // Backend base URL (Node.js + Express on Vercel), used by debug and release.
-        // To test against a backend on this PC from the emulator instead, use
-        // "http://10.0.2.2:3000/api/" (10.0.2.2 = the host machine).
-        buildConfigField("String", "API_BASE_URL", "\"https://rideprofit-api.vercel.app/api/\"")
+        // See apiBaseUrl above for testing against a backend on this PC.
+        buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
     }
 
     buildTypes {
