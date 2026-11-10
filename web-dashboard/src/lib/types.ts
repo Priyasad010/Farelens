@@ -74,3 +74,65 @@ export interface TripFilters {
   page?: number;
   pageSize?: number;
 }
+
+// ---- Billing (Pro plan). Mirror backend/src/routes/admin.ts and src/lib/plan.ts. ----
+
+export const BILLING_PLANS = ['MONTHLY', 'YEARLY'] as const;
+export type BillingPlan = (typeof BILLING_PLANS)[number];
+
+export interface PlanStatus {
+  plan: 'PRO' | 'FREE';
+  source: 'PAID' | 'TRIAL' | 'ADMIN' | 'NONE';
+  proUntil: string | null;
+  daysLeft: number | null;
+  trialEndsAt: string;
+  trialExpired: boolean;
+}
+
+export interface AdminDriver {
+  id: string;
+  name: string;
+  role: 'DRIVER' | 'ADMIN';
+  isActive: boolean;
+  /** "RP-XXXXXX": what the driver writes in the bank transfer remarks. */
+  reference: string;
+  createdAt: string;
+  proExpiresAt: string | null;
+  status: PlanStatus;
+}
+
+export interface AdminPayment {
+  id: string;
+  driverId: string;
+  driverName: string;
+  reference: string;
+  plan: BillingPlan;
+  amountLkr: number;
+  daysGranted: number;
+  expiresFrom: string | null;
+  expiresTo: string;
+  note: string | null;
+  createdAt: string;
+  voidedAt: string | null;
+  voidReason: string | null;
+}
+
+export interface BillingSummary {
+  paidDrivers: number;
+  trialDrivers: number;
+  expiredDrivers: number;
+  totalDrivers: number;
+  monthIncomeLkr: number;
+}
+
+export interface PlanOption {
+  plan: BillingPlan;
+  priceLkr: number;
+  days: number;
+}
+
+export interface PaymentsResponse {
+  payments: AdminPayment[];
+  pagination: { page: number; pageSize: number; total: number; totalPages: number };
+  totalAmountLkr: number;
+}

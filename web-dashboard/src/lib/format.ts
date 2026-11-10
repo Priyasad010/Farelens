@@ -47,3 +47,43 @@ export const fractionToPercent = (fraction: number) => String(Math.round(fractio
 /** A <input type="date"> value (YYYY-MM-DD) as the start/end of that day in Sri Lanka. */
 export const startOfDaySL = (date: string) => `${date}T00:00:00${SRI_LANKA_UTC_OFFSET}`;
 export const endOfDaySL = (date: string) => `${date}T23:59:59.999${SRI_LANKA_UTC_OFFSET}`;
+
+/** Date only, in Sri Lanka time: "10 Dec 2026". */
+const dateOnlyByLocale = new Map<string, Intl.DateTimeFormat>();
+export function formatDate(iso: string, locale: string = 'en-GB'): string {
+  let formatter = dateOnlyByLocale.get(locale);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(locale, { timeZone: SRI_LANKA_TIME_ZONE, dateStyle: 'medium' });
+    dateOnlyByLocale.set(locale, formatter);
+  }
+  return formatter.format(new Date(iso));
+}
+
+const dateTimeByLocale = new Map<string, Intl.DateTimeFormat>();
+/** Like formatDateTime, in the given locale (en-GB, si-LK, ta-LK). */
+export function formatDateTimeIn(iso: string, locale: string): string {
+  let formatter = dateTimeByLocale.get(locale);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(locale, {
+      timeZone: SRI_LANKA_TIME_ZONE,
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    });
+    dateTimeByLocale.set(locale, formatter);
+  }
+  return formatter.format(new Date(iso));
+}
+
+/** "YYYY-MM" for the current month in Sri Lanka. */
+export function currentMonthSL(now: Date = new Date()): string {
+  const local = new Date(now.getTime() + 5.5 * 60 * 60 * 1000);
+  return `${local.getUTCFullYear()}-${String(local.getUTCMonth() + 1).padStart(2, '0')}`;
+}
+
+/** First and last instant of a "YYYY-MM" month in Sri Lanka, for API filters. */
+export function monthRangeSL(month: string): { from: string; to: string } | null {
+  const match = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(month);
+  if (!match) return null;
+  const lastDay = new Date(Date.UTC(Number(match[1]), Number(match[2]), 0)).getUTCDate();
+  return { from: startOfDaySL(`${month}-01`), to: endOfDaySL(`${month}-${String(lastDay).padStart(2, '0')}`) };
+}

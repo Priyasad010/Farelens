@@ -5,6 +5,7 @@ import { config } from '../config';
 import { prisma } from '../db';
 import { hashApiKey } from '../lib/apiKey';
 import { HttpError } from '../lib/httpError';
+import { computePlanStatus } from '../lib/plan';
 import { signAccessToken } from '../middleware/auth';
 
 export const authRouter = Router();
@@ -40,5 +41,6 @@ authRouter.post('/token', tokenLimiter, async (req, res) => {
     tokenType: 'Bearer',
     expiresIn: config.JWT_TTL_SECONDS,
     driver: { id: driver.id, name: driver.name, role: driver.role },
+    status: computePlanStatus(driver),
   });
 });

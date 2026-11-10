@@ -70,7 +70,8 @@
   --color-good: var(--good);
   --color-warning: var(--warning);
   --color-critical: var(--critical);
-  --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Nirmala UI / Iskoola Pota cover Sinhala on Windows; Noto covers Android/Linux. */
+  --font-sans: system-ui, -apple-system, "Segoe UI", "Nirmala UI", "Iskoola Pota", "Noto Sans Sinhala", "Noto Sans Tamil", sans-serif;
 }
 
 body {

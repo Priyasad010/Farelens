@@ -28,6 +28,16 @@ const EnvSchema = z.object({
    * Vercel sends it automatically as "Authorization: Bearer <CRON_SECRET>".
    */
   CRON_SECRET: z.string().min(16).optional(),
+  /** Pro list prices in LKR. Config, not code, so prices can change without a release. */
+  PRICE_MONTHLY_LKR: z.coerce.number().int().positive().default(300),
+  PRICE_YEARLY_LKR: z.coerce.number().int().positive().default(2500),
+  /** Shown in the app's Upgrade screen. Leave empty until you decide. */
+  BANK_NAME: z.string().default(''),
+  BANK_BRANCH: z.string().default(''),
+  BANK_ACCOUNT_NAME: z.string().default(''),
+  BANK_ACCOUNT_NUMBER: z.string().default(''),
+  /** Where drivers send the receipt, international format without "+", e.g. 94771234567. */
+  WHATSAPP_NUMBER: z.string().default(''),
   /** Ceypetco's public price feed (the one ceypetco.gov.lk itself loads). */
   CEYPETCO_PRICES_URL: z
     .string()

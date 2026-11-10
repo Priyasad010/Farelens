@@ -1,5 +1,17 @@
 import 'server-only';
-import type { TripFilters, TripsResponse, VehicleRate, VehicleRatePatch, VehicleType } from './types';
+import type {
+  AdminDriver,
+  AdminPayment,
+  BillingPlan,
+  BillingSummary,
+  PaymentsResponse,
+  PlanOption,
+  TripFilters,
+  TripsResponse,
+  VehicleRate,
+  VehicleRatePatch,
+  VehicleType,
+} from './types';
 
 /**
  * Server-side backend client. `server-only` makes importing this from a
@@ -98,6 +110,73 @@ export async function getTrips(filters: TripFilters = {}): Promise<TripsResponse
   }
   const query = params.toString();
   return apiFetch<TripsResponse>(`/api/trips${query ? `?${query}` : ''}`);
+}
+
+// ---- Billing ----
+
+export async function getBillingSummary(): Promise<BillingSummary> {
+  return apiFetch<BillingSummary>('/api/admin/summary');
+}
+
+/** List prices come from the backend config, so they are never hardcoded here. */
+export async function getPlanOptions(): Promise<PlanOption[]> {
+  const body = await apiFetch<{ plans: PlanOption[] }>('/api/billing');
+  return body.plans;
+}
+
+export async function searchDrivers(q?: string): Promise<AdminDriver[]> {
+  const query = q ? `?q=${encodeURIComponent(q)}` : '';
+  const body = await apiFetch<{ drivers: AdminDriver[] }>(`/api/admin/drivers${query}`);
+  return body.drivers;
+}
+
+/** Creates a driver. The returned apiKey exists only in this response; show it once. */
+export async function createDriver(name: string): Promise<{ driver: AdminDriver; apiKey: string }> {
+  return apiFetch('/api/admin/drivers', { method: 'POST', body: JSON.stringify({ name }) });
+}
+
+export async function setDriverActive(driverId: string, isActive: boolean): Promise<AdminDriver> {
+  const body = await apiFetch<{ driver: AdminDriver }>(`/api/admin/drivers/${encodeURIComponent(driverId)}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ isActive }),
+  });
+  return body.driver;
+}
+
+/** Replaces the driver's API key; the old one stops working at once. */
+export async function rotateDriverKey(driverId: string): Promise<{ driver: AdminDriver; apiKey: string }> {
+  return apiFetch(`/api/admin/drivers/${encodeURIComponent(driverId)}/rotate-key`, { method: 'POST' });
+}
+
+export async function getPayments(filters: { from?: string; to?: string; page?: number } = {}): Promise<PaymentsResponse> {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(filters)) {
+    if (value !== undefined && value !== '') params.set(key, String(value));
+  }
+  const query = params.toString();
+  return apiFetch<PaymentsResponse>(`/api/admin/payments${query ? `?${query}` : ''}`);
+}
+
+export interface GrantProInput {
+  plan: BillingPlan;
+  amountLkr?: number;
+  note?: string;
+  /** Idempotency key: the same value never grants twice. */
+  requestId: string;
+}
+
+export async function grantPro(driverId: string, input: GrantProInput): Promise<{ payment: AdminPayment; driver: AdminDriver }> {
+  return apiFetch(`/api/admin/drivers/${encodeURIComponent(driverId)}/grant-pro`, {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+}
+
+export async function voidPayment(paymentId: string, reason: string): Promise<{ payment: AdminPayment; driver: AdminDriver }> {
+  return apiFetch(`/api/admin/payments/${encodeURIComponent(paymentId)}/void`, {
+    method: 'POST',
+    body: JSON.stringify({ reason }),
+  });
 }
 
 /** Human-readable message for an error thrown by this module or by fetch. */

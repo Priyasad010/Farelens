@@ -55,9 +55,49 @@ model Driver {
   role       Role     @default(DRIVER)
   isActive   Boolean  @default(true) @map("is_active")
   createdAt  DateTime @default(now()) @map("created_at")
+  /// Free Pro trial: every new driver gets 14 days of Pro from creation.
+  trialEndsAt  DateTime  @default(dbgenerated("(now() + interval '14 days')")) @map("trial_ends_at")
+  /// Paid Pro runs until this instant. Null = never paid. Extended by an admin
+  /// after a bank transfer is confirmed (see Payment).
+  proExpiresAt DateTime? @map("pro_expires_at")
   trips      Trip[]
+  payments   Payment[]
 
   @@map("drivers")
+}
+
+enum BillingPlan {
+  MONTHLY
+  YEARLY
+}
+
+/// Ledger of confirmed bank-transfer payments. One row per admin activation;
+/// it is also the income record.
+model Payment {
+  id          String      @id @default(cuid())
+  driverId    String      @map("driver_id")
+  driver      Driver      @relation(fields: [driverId], references: [id], onDelete: Restrict)
+  plan        BillingPlan
+  /// What was actually received, in LKR (may differ from list price: discounts).
+  amountLkr   Int         @map("amount_lkr")
+  daysGranted Int         @map("days_granted")
+  /// proExpiresAt before and after this activation (audit trail).
+  expiresFrom DateTime?   @map("expires_from")
+  expiresTo   DateTime    @map("expires_to")
+  note        String?
+  /// Admin-supplied idempotency key so a double-click cannot grant twice.
+  requestId   String?     @unique @map("request_id")
+  grantedById String      @map("granted_by_id")
+  createdAt   DateTime    @default(now()) @map("created_at")
+  /// Set when an admin reverses a mistaken activation. The row is kept (audit
+  /// trail) but excluded from income totals.
+  voidedAt    DateTime?   @map("voided_at")
+  voidedById  String?     @map("voided_by_id")
+  voidReason  String?     @map("void_reason")
+
+  @@index([driverId, createdAt])
+  @@index([createdAt])
+  @@map("payments")
 }
 
 /// Default rates per vehicle type. Android seeds its local profiles from
