@@ -39,6 +39,11 @@ sealed interface OverlayUiState {
         /** What the driver keeps for the whole ride, LKR. */
         val profitLkr: Double,
         val level: ProfitabilityLevel,
+        /**
+         * Pro: the exact LKR/km and LKR figures. Free: only the colour rating
+         * (the level pill and a coloured symbol), with a hint about Pro.
+         */
+        val showExactProfit: Boolean = true,
     ) : OverlayUiState
 }
 
@@ -205,19 +210,24 @@ class RideOverlayView(context: Context) : FrameLayout(context) {
         levelPill.setTextColor(if (ride.level == ProfitabilityLevel.AMBER) COLOR_INK else Color.WHITE)
         pillBackground.setColor(levelColor)
 
-        netValue.text = formatRate(ride.profitPerKmDriven)
+        // Free drivers see the colour rating only; the exact figures are Pro.
+        netValue.text = if (ride.showExactProfit) formatRate(ride.profitPerKmDriven) else levelIcon(ride.level)
         netValue.setTextColor(levelColor)
         netCaption.text = context.getString(
-            if (ride.pickupKm != null) R.string.overlay_net_caption_with_pickup else R.string.overlay_net_caption,
+            when {
+                !ride.showExactProfit -> R.string.overlay_pro_hint
+                ride.pickupKm != null -> R.string.overlay_net_caption_with_pickup
+                else -> R.string.overlay_net_caption
+            },
         )
         tripValue.text = String.format(Locale.US, "%.1f km", ride.tripKm)
         pickupValue.text = ride.pickupKm?.let { String.format(Locale.US, "%.1f km", it) } ?: "–"
-        profitValue.text = formatRate(ride.profitLkr)
+        profitValue.text = if (ride.showExactProfit) formatRate(ride.profitLkr) else context.getString(R.string.overlay_pro_value)
 
         setVisible(false, statusText, statusHint)
         setVisible(true, netValue, netCaption, divider, metricsRow)
 
-        bubble.text = formatRate(ride.profitPerKmDriven)
+        bubble.text = if (ride.showExactProfit) formatRate(ride.profitPerKmDriven) else levelIcon(ride.level)
         bubbleBackground.setStroke(dpInt(3f), levelColor)
     }
 

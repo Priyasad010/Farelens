@@ -2,10 +2,12 @@ package com.rideprofitanalyzer
 
 import android.app.Application
 import android.content.Context
+import com.rideprofitanalyzer.alerts.RideAlerter
 import com.rideprofitanalyzer.data.db.AppDatabase
 import com.rideprofitanalyzer.data.prefs.AppSettingsDataStore
 import com.rideprofitanalyzer.data.remote.ApiConfig
 import com.rideprofitanalyzer.data.remote.FuelPriceSyncRepository
+import com.rideprofitanalyzer.data.remote.ProRepository
 import com.rideprofitanalyzer.work.FuelPriceRefreshWorker
 import com.rideprofitanalyzer.data.remote.TripSyncRepository
 import com.rideprofitanalyzer.data.repository.TripHistoryRepository
@@ -13,6 +15,8 @@ import com.rideprofitanalyzer.data.repository.VehicleRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.launch
 
 /**
  * Application entry point and manual dependency container.
@@ -41,18 +45,33 @@ class RideProfitApplication : Application() {
         TripHistoryRepository(database.tripLogDao())
     }
 
+    /** Pro / Free access: asks the backend, caches the answer. Everything Pro-only checks this. */
+    val proRepository: ProRepository by lazy { ProRepository(ApiConfig.tripApiService, appSettings) }
+
     val tripSyncRepository: TripSyncRepository by lazy {
-        TripSyncRepository(database.tripLogDao(), ApiConfig.tripApiService, appSettings)
+        TripSyncRepository(database.tripLogDao(), ApiConfig.tripApiService, appSettings) { proRepository.isProNow() }
     }
 
     val fuelPriceSyncRepository: FuelPriceSyncRepository by lazy {
         FuelPriceSyncRepository(ApiConfig.fuelPriceApiService, ApiConfig.ceypetcoApiService, appSettings)
     }
 
+    /** Vibration + voice for each new ride request. Main thread only. */
+    val rideAlerter: RideAlerter by lazy { RideAlerter(this) }
+
     override fun onCreate() {
         super.onCreate()
         // Hourly background check for new Ceypetco fuel prices, plus one now.
         FuelPriceRefreshWorker.schedule(this)
+
+        // Learn the plan (trial / paid) from the backend, at most every few hours.
+        applicationScope.launch { proRepository.refreshStatusIfStale() }
+
+        // Trips of a Free driver wait on the phone. The moment Pro starts (and on
+        // each launch while Pro), upload whatever is waiting. syncPending never throws.
+        applicationScope.launch {
+            proRepository.isPro.filter { it }.collect { tripSyncRepository.syncPending() }
+        }
     }
 }
 

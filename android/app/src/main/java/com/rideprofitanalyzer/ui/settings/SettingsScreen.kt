@@ -21,6 +21,9 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.rounded.Translate
+import androidx.compose.material.icons.rounded.Vibration
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import com.rideprofitanalyzer.domain.RideAlertSettings
 import androidx.compose.material3.RadioButton
 import com.rideprofitanalyzer.utils.AppLanguage
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -85,6 +88,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.rideprofitanalyzer.R
 import com.rideprofitanalyzer.data.model.VehicleProfile
+import com.rideprofitanalyzer.ui.pro.PlanSummaryCard
 
 /** Vehicle list: tap to make active, pencil to edit rates. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -92,13 +96,17 @@ import com.rideprofitanalyzer.data.model.VehicleProfile
 fun SettingsScreen(
     onBack: () -> Unit,
     onOpenReaderTest: () -> Unit,
+    onOpenUpgrade: () -> Unit,
     viewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.Factory),
 ) {
+    val isPro by viewModel.isPro.collectAsStateWithLifecycle()
+    val proStatus by viewModel.proStatus.collectAsStateWithLifecycle()
     val profiles by viewModel.profiles.collectAsStateWithLifecycle()
     val savedApiKey by viewModel.apiKey.collectAsStateWithLifecycle()
     val unsyncedCount by viewModel.unsyncedCount.collectAsStateWithLifecycle()
     val isSyncing by viewModel.isSyncing.collectAsStateWithLifecycle()
     val autoDetectVehicle by viewModel.autoDetectVehicle.collectAsStateWithLifecycle()
+    val rideAlertSettings by viewModel.rideAlertSettings.collectAsStateWithLifecycle()
     val fuelPrices by viewModel.fuelPrices.collectAsStateWithLifecycle()
     val fuelAutoUpdate by viewModel.fuelAutoUpdate.collectAsStateWithLifecycle()
     val fuelCheckedAt by viewModel.fuelCheckedAt.collectAsStateWithLifecycle()
@@ -141,7 +149,16 @@ fun SettingsScreen(
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            item { PlanSummaryCard(status = proStatus, onOpenUpgrade = onOpenUpgrade) }
             item { LanguageCard() }
+            item {
+                RideAlertsCard(
+                    settings = rideAlertSettings,
+                    isPro = isPro,
+                    onChange = viewModel::setRideAlertSettings,
+                    onTest = viewModel::playSampleAlert,
+                )
+            }
             if (ReaderDiagnostics.enabled) {
                 item { ReaderTestEntryCard(onClick = onOpenReaderTest) }
             }
@@ -177,7 +194,8 @@ fun SettingsScreen(
             }
             item {
                 AutoDetectVehicleCard(
-                    checked = autoDetectVehicle,
+                    checked = autoDetectVehicle && isPro,
+                    enabled = isPro,
                     onCheckedChange = viewModel::setAutoDetectVehicle,
                 )
             }
@@ -327,28 +345,126 @@ private fun LanguageCard() {
     }
 }
 
+/**
+ * Eyes-free ride alerts: vibration rhythm and spoken rating for each new
+ * request, plus a Test button so the driver can hear it before driving.
+ */
+@Composable
+private fun RideAlertsCard(
+    settings: RideAlertSettings,
+    isPro: Boolean,
+    onChange: (RideAlertSettings) -> Unit,
+    onTest: () -> Unit,
+) {
+    Card(
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.padding(vertical = 12.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+            ) {
+                Icon(Icons.Rounded.Vibration, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Spacer(Modifier.width(12.dp))
+                Column {
+                    Text(stringResource(R.string.alerts_title), style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        stringResource(R.string.alerts_desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            AlertSwitchRow(
+                title = stringResource(R.string.alerts_vibrate),
+                checked = settings.vibrate,
+                onCheckedChange = { onChange(settings.copy(vibrate = it)) },
+            )
+            // Spoken alerts (and the three vibration rhythms) are Pro; Free gets one short buzz.
+            AlertSwitchRow(
+                title = stringResource(R.string.alerts_voice),
+                subtitle = stringResource(if (isPro) R.string.alerts_voice_hint else R.string.pro_feature_locked),
+                checked = settings.voice && isPro,
+                enabled = isPro,
+                onCheckedChange = { onChange(settings.copy(voice = it)) },
+            )
+            AlertSwitchRow(
+                title = stringResource(R.string.alerts_voice_amount),
+                checked = settings.voiceSaysAmount && isPro,
+                enabled = settings.voice && isPro,
+                onCheckedChange = { onChange(settings.copy(voiceSaysAmount = it)) },
+            )
+            OutlinedButton(
+                onClick = onTest,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+            ) {
+                Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.alerts_test))
+            }
+        }
+    }
+}
+
+@Composable
+private fun AlertSwitchRow(
+    title: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    subtitle: String? = null,
+    enabled: Boolean = true,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
+            .padding(horizontal = 20.dp, vertical = 10.dp),
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                title,
+                style = MaterialTheme.typography.bodyLarge,
+                color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (subtitle != null) {
+                Text(
+                    subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        Spacer(Modifier.width(12.dp))
+        Switch(checked = checked, onCheckedChange = null, enabled = enabled)
+    }
+}
+
 /** Switch: price each ride with the profile matching its vehicle category. */
 @Composable
-private fun AutoDetectVehicleCard(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+private fun AutoDetectVehicleCard(checked: Boolean, enabled: Boolean, onCheckedChange: (Boolean) -> Unit) {
     Card(
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         modifier = Modifier
             .fillMaxWidth()
-            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange),
+            .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(20.dp)) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(stringResource(R.string.settings_auto_detect_title), style = MaterialTheme.typography.titleMedium)
                 Text(
-                    stringResource(R.string.settings_auto_detect_desc),
+                    // Free: one profile prices every ride. Auto-detect is a Pro feature.
+                    stringResource(if (enabled) R.string.settings_auto_detect_desc else R.string.pro_feature_locked),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             Spacer(Modifier.width(12.dp))
             // onCheckedChange = null: the whole card is the toggle (bigger touch target).
-            Switch(checked = checked, onCheckedChange = null)
+            Switch(checked = checked, onCheckedChange = null, enabled = enabled)
         }
     }
 }

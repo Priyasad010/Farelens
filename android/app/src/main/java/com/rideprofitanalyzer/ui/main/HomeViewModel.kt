@@ -9,22 +9,28 @@ import com.rideprofitanalyzer.RideProfitApplication
 import com.rideprofitanalyzer.data.model.TripLog
 import com.rideprofitanalyzer.data.model.TripSummary
 import com.rideprofitanalyzer.data.model.VehicleProfile
+import com.rideprofitanalyzer.data.remote.ProRepository
 import com.rideprofitanalyzer.data.remote.TripSyncRepository
 import com.rideprofitanalyzer.data.repository.TripHistoryRepository
 import com.rideprofitanalyzer.data.repository.VehicleRepository
+import com.rideprofitanalyzer.domain.ProFeature
+import com.rideprofitanalyzer.domain.ProStatus
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 /**
- * Data for the Home screen: active vehicle, today's stats, recent rides and
- * pending uploads. Permission state is read by the screen itself because it
- * must refresh on every resume.
+ * Data for the Home screen: active vehicle, today's stats, recent rides,
+ * pending uploads and the Pro plan banner. Permission state is read by the
+ * screen itself because it must refresh on every resume.
  */
 class HomeViewModel(
     vehicleRepository: VehicleRepository,
     tripHistory: TripHistoryRepository,
     tripSync: TripSyncRepository,
+    private val pro: ProRepository,
 ) : ViewModel() {
 
     val activeProfile: StateFlow<VehicleProfile?> = vehicleRepository.activeProfile
@@ -32,11 +38,29 @@ class HomeViewModel(
     val todaySummary: StateFlow<TripSummary> = tripHistory.observeTodaySummary()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), TripSummary.EMPTY)
 
-    val recentTrips: StateFlow<List<TripLog>> = tripHistory.observeRecent(RECENT_LIMIT)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
+    /** Free drivers see the last [ProFeature.FREE_HISTORY_DAYS] days; Pro sees everything. */
+    val recentTrips: StateFlow<List<TripLog>> = combine(tripHistory.observeRecent(RECENT_LIMIT), pro.isPro) { trips, isPro ->
+        if (isPro) {
+            trips
+        } else {
+            val cutoff = System.currentTimeMillis() - ProFeature.FREE_HISTORY_DAYS * ProStatus.MS_PER_DAY
+            trips.filter { it.capturedAtMillis >= cutoff }
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
 
-    val pendingUploads: StateFlow<Int> = tripSync.unsyncedCount
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), 0)
+    /** Uploads only happen on Pro, so a Free driver is not told about "pending uploads". */
+    val pendingUploads: StateFlow<Int> = combine(tripSync.unsyncedCount, pro.isPro) { count, isPro ->
+        if (isPro) count else 0
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), 0)
+
+    /** The plan for the banner; null until DataStore has answered, so the banner never flashes. */
+    val proStatus: StateFlow<ProStatus?> = pro.status
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+
+    /** Re-checks the plan if the last check is old. Cheap to call on every resume. */
+    fun refreshProIfStale() {
+        viewModelScope.launch { pro.refreshStatusIfStale() }
+    }
 
     companion object {
         private const val STOP_TIMEOUT_MS = 5_000L
@@ -45,7 +69,12 @@ class HomeViewModel(
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as RideProfitApplication
-                HomeViewModel(app.vehicleRepository, app.tripHistoryRepository, app.tripSyncRepository)
+                HomeViewModel(
+                    app.vehicleRepository,
+                    app.tripHistoryRepository,
+                    app.tripSyncRepository,
+                    app.proRepository,
+                )
             }
         }
     }

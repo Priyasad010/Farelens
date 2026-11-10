@@ -27,6 +27,7 @@ import com.rideprofitanalyzer.app
 import com.rideprofitanalyzer.data.RideEventBus
 import com.rideprofitanalyzer.data.model.VehicleProfile
 import com.rideprofitanalyzer.domain.FareCalculator
+import com.rideprofitanalyzer.domain.RideAlertPolicy
 import com.rideprofitanalyzer.domain.model.RideData
 import com.rideprofitanalyzer.ui.main.MainActivity
 import com.rideprofitanalyzer.utils.Constants
@@ -123,6 +124,7 @@ class OverlayService : LifecycleService() {
     override fun onDestroy() {
         _isRunning.value = false
         removeOverlay()
+        app.rideAlerter.release()
         super.onDestroy()
     }
 
@@ -354,14 +356,19 @@ class OverlayService : LifecycleService() {
         }.onStart { emit(null) }
 
         collectJob = lifecycleScope.launch {
-            combine(ridesForDisplay, app.appSettings.autoDetectVehicle) { ride, autoDetect -> ride to autoDetect }
+            combine(
+                ridesForDisplay,
+                app.appSettings.autoDetectVehicle,
+                app.proRepository.isPro,
+            ) { ride, autoDetect, isPro -> Triple(ride, autoDetect && isPro, isPro) }
                 // Price each ride with the profile for its vehicle category
-                // ("BIKE" -> Bike) when auto-detect is on, else the active one.
-                // Live: editing that profile in Settings re-prices the card.
-                .flatMapLatest { (ride, autoDetect) ->
+                // ("BIKE" -> Bike) when auto-detect is on (a Pro feature), else
+                // the active one. Live: editing that profile in Settings
+                // re-prices the card, and Pro starting or ending re-renders it.
+                .flatMapLatest { (ride, autoDetect, isPro) ->
                     val vehicleType = if (autoDetect) ride?.vehicleType else null
                     app.vehicleRepository.observeProfileForRide(vehicleType)
-                        .map { profile -> toUiState(ride, profile) }
+                        .map { profile -> toUiState(ride, profile, showExactProfit = isPro) }
                 }
                 .distinctUntilChanged()
                 .catch { e ->
@@ -386,16 +393,19 @@ class OverlayService : LifecycleService() {
     }
 
     /**
-     * Logs [ride] locally, then tries to upload pending trips. Any failure is
-     * logged and swallowed: the overlay must keep working without the backend.
+     * Buzzes / speaks the rating of a new [ride], logs it locally, then tries
+     * to upload pending trips. Any failure is logged and swallowed: the
+     * overlay must keep working without the backend.
      */
     private suspend fun recordAndSync(ride: RideData) {
         try {
             if (ride.distanceKm <= 0.0) return
             // Same profile choice as the card. Without one there is no profit
             // to log (the card says so too).
-            val autoDetect = app.appSettings.autoDetectVehicle.first()
+            val isPro = app.proRepository.isProNow()
+            val autoDetect = app.appSettings.autoDetectVehicle.first() && isPro
             val profile = app.vehicleRepository.getProfileForRide(if (autoDetect) ride.vehicleType else null) ?: return
+            alert(ride, profile, isPro)
             val isNew = app.tripSyncRepository.record(ride, profile)
             if (isNew) syncPendingTrips()
         } catch (e: CancellationException) {
@@ -405,12 +415,28 @@ class OverlayService : LifecycleService() {
         }
     }
 
+    /** Eyes-free rating of [ride], priced exactly as the card prices it. */
+    private suspend fun alert(ride: RideData, profile: VehicleProfile, isPro: Boolean) {
+        // Free: a single short buzz, no voice. Pro: the full rhythms and the spoken rating.
+        val settings = RideAlertPolicy.effectiveSettings(app.appSettings.rideAlertSettings.first(), isPro)
+        if (!settings.anyEnabled) return
+        val profit = FareCalculator.calculateRideProfit(
+            fareTotal = ride.fare,
+            tripKm = ride.distanceKm,
+            pickupKm = ride.pickupDistanceKm ?: 0.0,
+            profile = profile,
+            platform = ride.platform,
+        )
+        // lifecycleScope runs on the main thread, as RideAlerter requires.
+        app.rideAlerter.alert(ride, profit, settings, simpleVibration = !isPro)
+    }
+
     private suspend fun syncPendingTrips() {
         val result = app.tripSyncRepository.syncPending()
         Log.d(TAG, "Trip sync: $result")
     }
 
-    private fun toUiState(ride: RideData?, profile: VehicleProfile?): OverlayUiState {
+    private fun toUiState(ride: RideData?, profile: VehicleProfile?, showExactProfit: Boolean): OverlayUiState {
         if (profile == null) return OverlayUiState.NoActiveProfile
         // RideReaderService already rejects distances < 0.1 km; this also
         // protects FareCalculator's require() from a bad value.
@@ -431,6 +457,7 @@ class OverlayService : LifecycleService() {
             profitPerKmDriven = result.profitPerKmDriven,
             profitLkr = result.profit,
             level = result.level,
+            showExactProfit = showExactProfit,
         )
     }
 

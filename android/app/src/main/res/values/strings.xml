@@ -187,4 +187,83 @@
     <string name="message_sync_no_key">Add an API key first.</string>
     <string name="message_sync_invalid_key">The server rejected this API key.</string>
     <string name="message_sync_offline">Couldn\'t reach the server. Trips will upload later.</string>
-</resources>
+
+    <!-- Ride alerts (vibration + voice) -->
+    <string name="alerts_title">Ride alerts</string>
+    <string name="alerts_desc">Know if a ride is worth it without looking at the phone.</string>
+    <string name="alerts_vibrate">Vibrate (good: 1 short · average: 2 short · poor: 1 long)</string>
+    <string name="alerts_voice">Speak the rating</string>
+    <string name="alerts_voice_hint">Uses your phone\'s text-to-speech. If it has no voice for the app language, alerts are spoken in English.</string>
+    <string name="alerts_voice_amount">Also say profit per km</string>
+    <string name="alerts_test">Test alert</string>
+    <string name="message_alerts_all_off">Turn on vibration or voice first.</string>
+    <!-- Spoken by text-to-speech: keep short and natural. -->
+    <string name="alert_voice_green">Good ride</string>
+    <string name="alert_voice_amber">Average ride</string>
+    <string name="alert_voice_red">Poor ride</string>
+    <!-- %1$s = one of the ratings above, %2$d = whole rupees per km. -->
+    <string name="alert_voice_with_amount">%1$s. %2$d rupees per kilometre</string>
+
+    <!-- Pro plan: Home banner, Upgrade screen, locked features -->
+    <string name="pro_banner_no_account_title">Start your 14-day Pro trial</string>
+    <string name="pro_banner_no_account_text">Enter your driver key in Settings.</string>
+    <string name="pro_banner_not_checked_title">Couldn\'t check your plan</string>
+    <string name="pro_banner_not_checked_text">Connect to the internet and tap to retry.</string>
+    <!-- %1$d = whole days left -->
+    <string name="pro_banner_trial_title">Pro trial · days left: %1$d</string>
+    <string name="pro_banner_trial_text">All Pro features are unlocked. Upgrade to keep them after the trial.</string>
+    <string name="pro_banner_expired_title">Your Pro access has ended</string>
+    <string name="pro_banner_expired_text">You\'re on the Free plan. Tap to upgrade.</string>
+    <string name="pro_banner_renew_title">Pro ends soon · days left: %1$d</string>
+    <string name="pro_banner_renew_text">Renew now so you don\'t lose Pro features.</string>
+
+    <string name="upgrade_title">Upgrade to Pro</string>
+    <string name="upgrade_status_title">Your plan</string>
+    <string name="upgrade_status_no_account">No driver key yet. Enter your key in Settings to start your 14-day free trial.</string>
+    <string name="upgrade_status_not_checked">We couldn\'t check your plan yet. Connect to the internet and refresh.</string>
+    <string name="upgrade_status_trial">Free Pro trial · days left: %1$d</string>
+    <!-- %1$s = a date -->
+    <string name="upgrade_status_paid">Pro is active until %1$s</string>
+    <string name="upgrade_status_admin">Admin account (Pro)</string>
+    <string name="upgrade_status_expired">Free plan</string>
+    <string name="upgrade_open_settings">Open Settings</string>
+    <string name="upgrade_refresh">Refresh status</string>
+    <string name="upgrade_refreshing">Checking…</string>
+    <string name="upgrade_what_title">What Pro gives you</string>
+    <string name="upgrade_feature_exact">Exact profit per km on the overlay</string>
+    <string name="upgrade_feature_voice">Voice alerts that say the profit, and a different buzz for each rating</string>
+    <string name="upgrade_feature_vehicles">Vehicle type detected automatically for every ride</string>
+    <string name="upgrade_feature_history">Full ride history</string>
+    <string name="upgrade_feature_sync">Cloud backup of your trips</string>
+    <string name="upgrade_plans_title">Choose a plan</string>
+    <string name="upgrade_plan_monthly">Monthly</string>
+    <string name="upgrade_plan_yearly">Yearly</string>
+    <string name="upgrade_plan_days">%1$d days</string>
+    <!-- %1$s = an amount such as "Rs. 1,100" -->
+    <string name="upgrade_plan_yearly_save">Save %1$s a year</string>
+    <string name="upgrade_pay_title">How to pay</string>
+    <string name="upgrade_pay_step1">1. Transfer the amount of your plan to the account below.</string>
+    <string name="upgrade_pay_step2">2. Write your reference code in the transfer remarks.</string>
+    <string name="upgrade_pay_step3">3. Send the receipt on WhatsApp. We activate Pro once the money arrives.</string>
+    <string name="upgrade_bank_name">Bank</string>
+    <string name="upgrade_bank_branch">Branch</string>
+    <string name="upgrade_bank_account_name">Account name</string>
+    <string name="upgrade_bank_account_number">Account number</string>
+    <string name="upgrade_reference">Your reference code</string>
+    <string name="upgrade_copy">Copy</string>
+    <string name="upgrade_copied">Copied</string>
+    <string name="upgrade_send_receipt">Send receipt on WhatsApp</string>
+    <!-- %1$s = amount, %2$s = plan name, %3$s = reference code -->
+    <string name="upgrade_whatsapp_message">Hello, I paid %1$s for RideProfit Pro (%2$s). Reference: %3$s. The receipt is attached.</string>
+    <string name="upgrade_no_whatsapp">The WhatsApp number isn\'t set up yet.</string>
+    <string name="upgrade_whatsapp_missing_app">Couldn\'t open WhatsApp.</string>
+    <string name="upgrade_payment_unavailable">Payment details aren\'t available yet. Connect to the internet and refresh.</string>
+    <string name="settings_plan_manage">Plan and payment</string>
+    <string name="pro_feature_locked">Pro feature</string>
+    <string name="message_sync_pro_only">Cloud backup is a Pro feature.</string>
+    <string name="message_pro_refreshed">Plan updated.</string>
+    <string name="message_pro_offline">Couldn\'t reach the server.</string>
+    <string name="message_pro_invalid_key">The server rejected your driver key.</string>
+    <string name="message_pro_no_key">Enter your driver key in Settings first.</string>
+    <string name="overlay_pro_hint">Exact profit: Pro</string>
+    <string name="overlay_pro_value">Pro</string></resources>

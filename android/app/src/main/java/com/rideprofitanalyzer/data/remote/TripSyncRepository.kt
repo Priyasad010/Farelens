@@ -39,12 +39,17 @@ class TripSyncRepository(
     private val tripLogDao: TripLogDao,
     private val api: TripApiService,
     private val settings: AppSettingsDataStore,
+    /** Cloud backup is a Pro feature: Free drivers keep trips on the phone only. */
+    private val isPro: suspend () -> Boolean,
 ) {
 
     sealed interface SyncResult {
         /** All pending trips were processed. [rejected] were refused by the server. */
         data class Success(val uploaded: Int, val rejected: Int) : SyncResult
         data object NotConfigured : SyncResult
+
+        /** Free plan: trips stay on the phone and upload once the driver is Pro. */
+        data object NotPro : SyncResult
         data object InvalidApiKey : SyncResult
         /** Server unreachable or erroring; [uploaded] trips got through before it failed. */
         data class NetworkError(val uploaded: Int) : SyncResult
@@ -93,6 +98,8 @@ class TripSyncRepository(
     suspend fun syncPending(): SyncResult = syncMutex.withLock {
         val apiKey = settings.driverApiKey.first().trim()
         if (apiKey.isEmpty()) return@withLock SyncResult.NotConfigured
+        // Trips are always saved locally (record); only the upload waits for Pro.
+        if (!isPro()) return@withLock SyncResult.NotPro
 
         var uploaded = 0
         var rejected = 0

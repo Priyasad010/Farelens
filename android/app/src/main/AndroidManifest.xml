@@ -19,12 +19,19 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
+    <!-- Eyes-free ride alerts: buzz on each new ride request -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
     <!-- Android 11+ package visibility: needed to detect whether the ride apps are installed -->
     <queries>
         <package android:name="com.pickme.driver.byod" />
         <package android:name="com.pickme.passenger" />
         <package android:name="com.ubercab.driver" />
         <package android:name="com.ubercab" />
+        <!-- Text-to-speech engines, for spoken ride alerts -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
     </queries>
 
     <application

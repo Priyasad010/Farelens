@@ -1,10 +1,12 @@
 package com.rideprofitanalyzer.data.remote
 
+import com.rideprofitanalyzer.data.remote.dto.BillingResponse
 import com.rideprofitanalyzer.data.remote.dto.TokenRequest
 import com.rideprofitanalyzer.data.remote.dto.TokenResponse
 import com.rideprofitanalyzer.data.remote.dto.TripRequest
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.POST
 
@@ -32,4 +34,8 @@ interface TripApiService {
         @Header("Authorization") authorization: String,
         @Body body: TripRequest,
     ): Response<Unit>
+
+    /** Plan status, prices and how to pay (bank details, the driver's reference code). */
+    @GET("billing")
+    suspend fun getBilling(@Header("Authorization") authorization: String): Response<BillingResponse>
 }

@@ -73,8 +73,10 @@ import com.rideprofitanalyzer.R
 import com.rideprofitanalyzer.data.model.TripLog
 import com.rideprofitanalyzer.data.model.TripSummary
 import com.rideprofitanalyzer.data.model.VehicleProfile
+import com.rideprofitanalyzer.domain.ProStatus
 import com.rideprofitanalyzer.domain.model.RidePlatform
 import com.rideprofitanalyzer.overlay.OverlayService
+import com.rideprofitanalyzer.ui.pro.ProBanner
 import com.rideprofitanalyzer.ui.components.LevelPill
 import com.rideprofitanalyzer.ui.components.StatusDot
 import com.rideprofitanalyzer.ui.components.VehicleBadge
@@ -102,6 +104,7 @@ import kotlin.math.roundToInt
 @Composable
 fun HomeScreen(
     onOpenSettings: () -> Unit,
+    onOpenUpgrade: () -> Unit,
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
 ) {
     val context = LocalContext.current
@@ -111,6 +114,8 @@ fun HomeScreen(
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         canDrawOverlays = PermissionUtils.canDrawOverlays(context)
         readerEnabled = PermissionUtils.isRideReaderEnabled(context)
+        // Pick up a payment the admin has just activated (at most every few hours otherwise).
+        viewModel.refreshProIfStale()
     }
 
     val isLive by OverlayService.isRunning.collectAsStateWithLifecycle()
@@ -118,6 +123,7 @@ fun HomeScreen(
     val today by viewModel.todaySummary.collectAsStateWithLifecycle()
     val recentTrips by viewModel.recentTrips.collectAsStateWithLifecycle()
     val pendingUploads by viewModel.pendingUploads.collectAsStateWithLifecycle()
+    val proStatus by viewModel.proStatus.collectAsStateWithLifecycle()
 
     // Android 13+: ask for notification permission on first start. The overlay
     // works either way; without it the foreground notification is just hidden.
@@ -147,6 +153,8 @@ fun HomeScreen(
         onGrantOverlay = { PermissionUtils.openOverlaySettings(context) },
         onEnableReader = { PermissionUtils.openAccessibilitySettings(context) },
         onOpenSettings = onOpenSettings,
+        proStatus = proStatus,
+        onOpenUpgrade = onOpenUpgrade,
     )
 }
 
@@ -167,6 +175,9 @@ internal fun HomeContent(
     onGrantOverlay: () -> Unit,
     onEnableReader: () -> Unit,
     onOpenSettings: () -> Unit,
+    /** Null until the plan is loaded (no banner then). Defaults keep the previews unchanged. */
+    proStatus: ProStatus? = null,
+    onOpenUpgrade: () -> Unit = {},
 ) {
     val setupComplete = canDrawOverlays && readerEnabled && activeProfile != null
 
@@ -182,6 +193,10 @@ internal fun HomeContent(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             item { HomeHeader(onOpenSettings = onOpenSettings) }
+
+            if (proStatus != null) {
+                item { ProBanner(status = proStatus, onClick = onOpenUpgrade) }
+            }
 
             item {
                 GoLiveCard(

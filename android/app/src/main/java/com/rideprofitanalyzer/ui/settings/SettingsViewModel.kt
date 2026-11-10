@@ -9,12 +9,17 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.rideprofitanalyzer.R
 import com.rideprofitanalyzer.RideProfitApplication
+import com.rideprofitanalyzer.alerts.RideAlerter
+import com.rideprofitanalyzer.domain.ProStatus
+import com.rideprofitanalyzer.domain.RideAlertPolicy
+import com.rideprofitanalyzer.domain.RideAlertSettings
 import com.rideprofitanalyzer.data.model.FuelPrices
 import com.rideprofitanalyzer.data.model.FuelType
 import com.rideprofitanalyzer.data.model.VehicleProfile
 import java.time.LocalDate
 import com.rideprofitanalyzer.data.prefs.AppSettingsDataStore
 import com.rideprofitanalyzer.data.remote.FuelPriceSyncRepository
+import com.rideprofitanalyzer.data.remote.ProRepository
 import com.rideprofitanalyzer.data.remote.TripSyncRepository
 import com.rideprofitanalyzer.data.repository.VehicleRepository
 import kotlinx.coroutines.channels.Channel
@@ -69,7 +74,41 @@ class SettingsViewModel(
     private val settings: AppSettingsDataStore,
     private val tripSync: TripSyncRepository,
     private val fuelPriceSync: FuelPriceSyncRepository,
+    private val rideAlerter: RideAlerter,
+    private val pro: ProRepository,
 ) : ViewModel() {
+
+    /** True while Pro features are unlocked (trial or paid). Free drivers see locked rows. */
+    val isPro: StateFlow<Boolean> = pro.isPro
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), false)
+
+    /** The plan for the "Your plan" card; null until DataStore has answered. */
+    val proStatus: StateFlow<ProStatus?> = pro.status
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+
+    /** Vibration / voice on each new ride request. */
+    val rideAlertSettings: StateFlow<RideAlertSettings> = settings.rideAlertSettings
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), RideAlertSettings())
+
+    fun setRideAlertSettings(value: RideAlertSettings) {
+        viewModelScope.launch { settings.setRideAlertSettings(value) }
+    }
+
+    /**
+     * "Test" button: plays a sample good-ride alert exactly as a real ride
+     * would sound for this plan (Free: one short buzz, no voice).
+     */
+    fun playSampleAlert() {
+        viewModelScope.launch {
+            val isPro = pro.isProNow()
+            val current = RideAlertPolicy.effectiveSettings(rideAlertSettings.value, isPro)
+            if (!current.anyEnabled) {
+                _messages.send(UiMessage(R.string.message_alerts_all_off))
+                return@launch
+            }
+            rideAlerter.playSample(current, simpleVibration = !isPro)
+        }
+    }
 
     val profiles: StateFlow<List<VehicleProfile>> = repository.profiles
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), emptyList())
@@ -180,6 +219,8 @@ class SettingsViewModel(
                 _messages.send(UiMessage(R.string.message_key_cleared))
             } else {
                 _messages.send(UiMessage(R.string.message_key_saved))
+                // A new key means a new account: learn its plan first, because uploads are Pro-only.
+                pro.refreshStatus()
                 runSync()
             }
         }
@@ -201,6 +242,7 @@ class SettingsViewModel(
                         UiMessage(R.string.message_sync_done_with_rejections, listOf(result.uploaded, result.rejected))
                     }
                 TripSyncRepository.SyncResult.NotConfigured -> UiMessage(R.string.message_sync_no_key)
+                TripSyncRepository.SyncResult.NotPro -> UiMessage(R.string.message_sync_pro_only)
                 TripSyncRepository.SyncResult.InvalidApiKey -> UiMessage(R.string.message_sync_invalid_key)
                 is TripSyncRepository.SyncResult.NetworkError -> UiMessage(R.string.message_sync_offline)
             }
@@ -286,6 +328,8 @@ class SettingsViewModel(
                     app.appSettings,
                     app.tripSyncRepository,
                     app.fuelPriceSyncRepository,
+                    app.rideAlerter,
+                    app.proRepository,
                 )
             }
         }

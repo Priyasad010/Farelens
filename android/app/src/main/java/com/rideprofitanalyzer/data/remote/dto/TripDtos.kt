@@ -21,6 +21,8 @@ data class TokenResponse(
     @SerializedName("tokenType") val tokenType: String?,
     /** Token lifetime in seconds. */
     @SerializedName("expiresIn") val expiresIn: Long?,
+    /** Pro/Free verdict. Null when talking to a backend older than the Pro plan. */
+    @SerializedName("status") val status: PlanStatusDto? = null,
 )
 
 /**
