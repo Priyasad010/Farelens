@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import com.rideprofitanalyzer.data.model.AcceptSource
 import com.rideprofitanalyzer.data.model.TripLog
 import com.rideprofitanalyzer.data.model.TripSummary
 import kotlinx.coroutines.flow.Flow
@@ -49,12 +50,21 @@ interface TripLogDao {
         SELECT COUNT(*) AS trip_count,
                AVG(net_profit_per_km) AS avg_net,
                MAX(net_profit_per_km) AS best_net,
-               COALESCE(SUM(CASE WHEN profitability_level = 'GREEN' THEN 1 ELSE 0 END), 0) AS green_count
+               COALESCE(SUM(CASE WHEN profitability_level = 'GREEN' THEN 1 ELSE 0 END), 0) AS green_count,
+               COALESCE(SUM(CASE WHEN accepted = 1 THEN 1 ELSE 0 END), 0) AS accepted_count,
+               COALESCE(SUM(CASE WHEN accepted = 1 THEN profit_lkr ELSE 0 END), 0) AS accepted_profit_lkr
         FROM trip_logs
         WHERE captured_at_millis >= :sinceMillis
         """,
     )
     fun observeSummarySince(sinceMillis: Long): Flow<TripSummary>
+
+    /**
+     * Marks a request as taken (or not). [source] says who decided: the driver
+     * ([AcceptSource.MANUAL]) or the app ([AcceptSource.AUTO]); null when un-marking.
+     */
+    @Query("UPDATE trip_logs SET accepted = :accepted, accepted_source = :source WHERE id = :id")
+    suspend fun setAccepted(id: Long, accepted: Boolean, source: AcceptSource?)
 
     /** Most recent trips, newest first. */
     @Query("SELECT * FROM trip_logs ORDER BY captured_at_millis DESC LIMIT :limit")

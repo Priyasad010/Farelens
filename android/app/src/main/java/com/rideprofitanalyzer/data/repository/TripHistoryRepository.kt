@@ -1,6 +1,7 @@
 package com.rideprofitanalyzer.data.repository
 
 import com.rideprofitanalyzer.data.db.TripLogDao
+import com.rideprofitanalyzer.data.model.AcceptSource
 import com.rideprofitanalyzer.data.model.TripLog
 import com.rideprofitanalyzer.data.model.TripSummary
 import kotlinx.coroutines.flow.Flow
@@ -14,6 +15,11 @@ class TripHistoryRepository(private val dao: TripLogDao) {
     fun observeTodaySummary(): Flow<TripSummary> = dao.observeSummarySince(startOfTodayMillis())
 
     fun observeRecent(limit: Int): Flow<List<TripLog>> = dao.observeRecent(limit)
+
+    /** The driver marks a request as a ride they took (or undoes it). */
+    suspend fun setTaken(tripId: Long, taken: Boolean) {
+        dao.setAccepted(tripId, taken, if (taken) AcceptSource.MANUAL else null)
+    }
 
     private fun startOfTodayMillis(): Long =
         LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()

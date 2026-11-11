@@ -75,10 +75,10 @@
     <string name="home_vehicle_details">Cost %1$d LKR/km · Green from %2$d LKR/km</string>
 
     <string name="home_today">Today</string>
-    <string name="stat_rides">Rides</string>
+    <string name="stat_rides">Requests</string>
     <string name="stat_avg_net">Avg net</string>
     <string name="stat_green">Green</string>
-    <string name="home_recent_rides">Recent rides</string>
+    <string name="home_recent_rides">Recent requests</string>
     <!-- %1$d = number of trips waiting to upload -->
     <string name="home_pending_uploads">%1$d to sync</string>
     <!-- %1$s platform, %2$s distance in km -->
@@ -270,4 +270,9 @@
     <!-- Profit per hour (Pro) -->
     <!-- %1$s = whole rupees, e.g. "2,400" -->
     <string name="overlay_per_hour">≈ %1$s LKR per hour</string>
-    <string name="upgrade_feature_per_hour">Profit per hour on the overlay, not just per km</string></resources>
+    <string name="upgrade_feature_per_hour">Profit per hour on the overlay, not just per km</string>
+    <!-- Taken rides: the driver marks the requests they actually took -->
+    <string name="stat_taken">Taken</string>
+    <string name="home_recent_hint">Tap ✓ on the rides you actually took.</string>
+    <string name="ride_mark_taken">Mark as taken</string>
+    <string name="ride_unmark_taken">Taken. Tap to undo</string></resources>

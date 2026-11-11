@@ -46,7 +46,14 @@ private val sampleTrips = listOf(
     ),
 )
 
-private val sampleToday = TripSummary(tripCount = 12, avgNetProfitPerKm = 58.4, bestNetProfitPerKm = 82.0, greenCount = 8)
+private val sampleToday = TripSummary(
+    tripCount = 12,
+    avgNetProfitPerKm = 58.4,
+    bestNetProfitPerKm = 82.0,
+    greenCount = 8,
+    acceptedCount = 7,
+    acceptedProfitLkr = 6_400.0,
+)
 
 @Composable
 private fun SampleHome(

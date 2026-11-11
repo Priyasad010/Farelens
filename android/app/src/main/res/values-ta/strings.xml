@@ -70,10 +70,10 @@
     <string name="home_vehicle_details">செலவு %1$d LKR/km · பச்சை %2$d LKR/km முதல்</string>
 
     <string name="home_today">இன்று</string>
-    <string name="stat_rides">பயணங்கள்</string>
+    <string name="stat_rides">வந்த கோரிக்கைகள்</string>
     <string name="stat_avg_net">சராசரி லாபம்</string>
     <string name="stat_green">பச்சை</string>
-    <string name="home_recent_rides">சமீபத்திய பயணங்கள்</string>
+    <string name="home_recent_rides">சமீபத்திய கோரிக்கைகள்</string>
     <!-- %1$d = number of trips waiting to upload -->
     <string name="home_pending_uploads">%1$d ஒத்திசைக்க</string>
     <string name="empty_rides_title">இன்னும் பயணங்கள் இல்லை</string>
@@ -238,4 +238,9 @@
     <string name="overlay_pro_value">Pro</string>
     <!-- Profit per hour (Pro) -->
     <string name="overlay_per_hour">மணிக்கு ≈ ரூ. %1$s</string>
-    <string name="upgrade_feature_per_hour">Overlay-இல் கி.மீ.க்கு மட்டுமல்ல, மணிக்கான இலாபமும்</string></resources>
+    <string name="upgrade_feature_per_hour">Overlay-இல் கி.மீ.க்கு மட்டுமல்ல, மணிக்கான இலாபமும்</string>
+    <!-- Taken rides: the driver marks the requests they actually took -->
+    <string name="stat_taken">எடுத்தவை</string>
+    <string name="home_recent_hint">நீங்கள் உண்மையில் எடுத்த பயணங்களில் ✓ தட்டவும்.</string>
+    <string name="ride_mark_taken">எடுத்ததாகக் குறி</string>
+    <string name="ride_unmark_taken">எடுத்தது. தட்டினால் நீக்கும்</string></resources>

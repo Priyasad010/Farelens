@@ -28,10 +28,15 @@ import kotlinx.coroutines.launch
  */
 class HomeViewModel(
     vehicleRepository: VehicleRepository,
-    tripHistory: TripHistoryRepository,
+    private val tripHistory: TripHistoryRepository,
     tripSync: TripSyncRepository,
     private val pro: ProRepository,
 ) : ViewModel() {
+
+    /** The driver taps ✓ on a request they actually took (or taps again to undo). */
+    fun setTaken(trip: TripLog, taken: Boolean) {
+        viewModelScope.launch { tripHistory.setTaken(trip.id, taken) }
+    }
 
     val activeProfile: StateFlow<VehicleProfile?> = vehicleRepository.activeProfile
 

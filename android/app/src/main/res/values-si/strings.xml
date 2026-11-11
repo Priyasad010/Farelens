@@ -70,10 +70,10 @@
     <string name="home_vehicle_details">වියදම %1$d LKR/km · කොළ %2$d LKR/km සිට</string>
 
     <string name="home_today">අද</string>
-    <string name="stat_rides">ගමන්</string>
+    <string name="stat_rides">ආපු requests</string>
     <string name="stat_avg_net">සාමාන්‍ය ලාභය</string>
     <string name="stat_green">කොළ</string>
-    <string name="home_recent_rides">මෑත ගමන්</string>
+    <string name="home_recent_rides">මෑත requests</string>
     <!-- %1$d = number of trips waiting to upload -->
     <string name="home_pending_uploads">යැවීමට %1$d</string>
     <string name="empty_rides_title">තවම ගමන් නැත</string>
@@ -238,4 +238,9 @@
     <string name="overlay_pro_value">Pro</string>
     <!-- Profit per hour (Pro) -->
     <string name="overlay_per_hour">පැයකට ආසන්න වශයෙන් රු. %1$s</string>
-    <string name="upgrade_feature_per_hour">Overlay එකේ කිලෝමීටරයකට පමණක් නොව, පැයකට ලාභයත්</string></resources>
+    <string name="upgrade_feature_per_hour">Overlay එකේ කිලෝමීටරයකට පමණක් නොව, පැයකට ලාභයත්</string>
+    <!-- Taken rides: the driver marks the requests they actually took -->
+    <string name="stat_taken">ගත්ත</string>
+    <string name="home_recent_hint">ඔබ ඇත්තටම ගත්ත rides වල ✓ ඔබන්න.</string>
+    <string name="ride_mark_taken">ගත්තා ලෙස ලකුණු කරන්න</string>
+    <string name="ride_unmark_taken">ගත්තා. අහෝසි කරන්න ඔබන්න</string></resources>

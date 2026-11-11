@@ -32,9 +32,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.CloudUpload
 import androidx.compose.material.icons.rounded.Map
 import androidx.compose.material.icons.rounded.PowerSettingsNew
+import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -42,6 +44,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -155,6 +158,7 @@ fun HomeScreen(
         onOpenSettings = onOpenSettings,
         proStatus = proStatus,
         onOpenUpgrade = onOpenUpgrade,
+        onToggleTaken = { trip -> viewModel.setTaken(trip, taken = !trip.accepted) },
     )
 }
 
@@ -178,6 +182,7 @@ internal fun HomeContent(
     /** Null until the plan is loaded (no banner then). Defaults keep the previews unchanged. */
     proStatus: ProStatus? = null,
     onOpenUpgrade: () -> Unit = {},
+    onToggleTaken: (TripLog) -> Unit = {},
 ) {
     val setupComplete = canDrawOverlays && readerEnabled && activeProfile != null
 
@@ -238,7 +243,16 @@ internal fun HomeContent(
             if (recentTrips.isEmpty()) {
                 item { EmptyRides() }
             } else {
-                items(recentTrips, key = { it.id }) { trip -> RideRow(trip) }
+                item {
+                    Text(
+                        text = stringResource(R.string.home_recent_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                items(recentTrips, key = { it.id }) { trip ->
+                    RideRow(trip, onToggleTaken = { onToggleTaken(trip) })
+                }
             }
         }
     }
@@ -594,26 +608,41 @@ private fun VehicleCard(profile: VehicleProfile?, onClick: () -> Unit) {
 // Today
 // -------------------------------------------------------------------------
 
+/**
+ * Today's numbers. "Requests" counts every ride request the overlay rated;
+ * "Taken" counts only the ones the driver marked with ✓. They are different on
+ * purpose: the app cannot know on its own which requests were accepted.
+ */
 @Composable
 private fun TodayStats(summary: TripSummary) {
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        StatTile(
-            label = stringResource(R.string.stat_rides),
-            value = summary.tripCount.toString(),
-            modifier = Modifier.weight(1f),
-        )
-        StatTile(
-            label = stringResource(R.string.stat_avg_net),
-            value = summary.avgNetProfitPerKm?.roundToInt()?.toString() ?: "–",
-            unit = stringResource(R.string.unit_lkr_km),
-            modifier = Modifier.weight(1f),
-        )
-        StatTile(
-            label = stringResource(R.string.stat_green),
-            value = summary.greenPercent?.let { "$it%" } ?: "–",
-            accent = ProfitColors.Green.takeIf { summary.greenPercent != null },
-            modifier = Modifier.weight(1f),
-        )
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            StatTile(
+                label = stringResource(R.string.stat_rides),
+                value = summary.tripCount.toString(),
+                modifier = Modifier.weight(1f),
+            )
+            StatTile(
+                label = stringResource(R.string.stat_taken),
+                value = summary.acceptedCount.toString(),
+                accent = MaterialTheme.colorScheme.primary.takeIf { summary.acceptedCount > 0 },
+                modifier = Modifier.weight(1f),
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            StatTile(
+                label = stringResource(R.string.stat_avg_net),
+                value = summary.avgNetProfitPerKm?.roundToInt()?.toString() ?: "–",
+                unit = stringResource(R.string.unit_lkr_km),
+                modifier = Modifier.weight(1f),
+            )
+            StatTile(
+                label = stringResource(R.string.stat_green),
+                value = summary.greenPercent?.let { "$it%" } ?: "–",
+                accent = ProfitColors.Green.takeIf { summary.greenPercent != null },
+                modifier = Modifier.weight(1f),
+            )
+        }
     }
 }
 
@@ -672,7 +701,7 @@ private fun PendingUploadsChip(count: Int) {
 private val timeFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("h:mm a", Locale.getDefault())
 
 @Composable
-private fun RideRow(trip: TripLog) {
+private fun RideRow(trip: TripLog, onToggleTaken: () -> Unit) {
     val level = trip.profitabilityLevel
     HomeCard {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(14.dp)) {
@@ -702,6 +731,16 @@ private fun RideRow(trip: TripLog) {
                     ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            // ✓ = "I took this ride". Tap again to undo.
+            IconButton(onClick = onToggleTaken) {
+                Icon(
+                    imageVector = if (trip.accepted) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
+                    contentDescription = stringResource(
+                        if (trip.accepted) R.string.ride_unmark_taken else R.string.ride_mark_taken,
+                    ),
+                    tint = if (trip.accepted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
                 )
             }
             Column(horizontalAlignment = Alignment.End) {
