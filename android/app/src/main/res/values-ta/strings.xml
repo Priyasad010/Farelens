@@ -361,4 +361,18 @@
     <string name="perm_other_text">அதிர்வு சவாரி எச்சரிக்கைகளுக்கானது. தொடக்கத்தில் இயங்குதல், தொலைபேசி மறுதொடக்கத்திற்குப் பின் அட்டையை மீண்டும் கொண்டுவருகிறது.</string>
     <string name="perm_privacy_policy">முழு தனியுரிமைக் கொள்கையைப் படிக்க</string>
     <string name="perm_why_link">இந்த அனுமதிகள் ஏன்?</string>
+    <string name="bigride_title">பெரிய சவாரி எச்சரிக்கை</string>
+    <string name="bigride_desc">கீழுள்ள வரம்புகளில் ஏதேனும் ஒன்றை ஒரு கோரிக்கை எட்டினால், சிறப்பு மூன்று அதிர்வு, \"பெரிய சவாரி\" என்ற குரல் மற்றும் தங்க நிற பேனர் கிடைக்கும். ஒரு நொடியில் கவனித்து நீங்களே ஏற்கலாம்.</string>
+    <string name="bigride_locked">பெரிய சவாரி எச்சரிக்கை Pro வசதியாகும்.</string>
+    <string name="bigride_enable">பெரிய சவாரி எச்சரிக்கையை இயக்கு</string>
+    <string name="bigride_km_label">பயண தூரம் குறைந்தது (கி.மீ.)</string>
+    <string name="bigride_fare_label">கட்டணம் குறைந்தது (ரூ.)</string>
+    <string name="bigride_profit_label">ஒரு கி.மீ.க்கு லாபம் குறைந்தது (ரூ.)</string>
+    <string name="bigride_hint">ஒரு வரம்பைப் பயன்படுத்தாவிட்டால் அந்தப் பெட்டியை காலியாக விடவும். ஏதேனும் ஒரு வரம்பை எட்டும் சவாரி பெரியதாகக் கருதப்படும்.</string>
+    <string name="bigride_save">சேமி</string>
+    <string name="overlay_big_ride">★ பெரிய சவாரி</string>
+    <string name="alert_voice_big_ride">பெரிய சவாரி! %1$s</string>
+    <string name="message_bigride_saved">பெரிய சவாரி எச்சரிக்கை சேமிக்கப்பட்டது</string>
+    <string name="message_bigride_invalid">எண்களை மட்டும் உள்ளிடவும், எ.கா. 25 அல்லது 5000</string>
+    <string name="message_bigride_need_limit">குறைந்தது ஒரு வரம்பை உள்ளிடவும், அல்லது எச்சரிக்கையை அணைக்கவும்</string>
 </resources>

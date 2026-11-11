@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import com.rideprofitanalyzer.domain.BigRideRule
 import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
@@ -219,6 +220,25 @@ class AppSettingsDataStore(context: Context) {
         }
     }
 
+    /** The "big ride" alert limits (Pro). Limits of 0 are not used. */
+    val bigRideRule: Flow<BigRideRule> = safeData.map { prefs ->
+        BigRideRule(
+            enabled = prefs[KEY_BIG_RIDE_ENABLED] ?: false,
+            minTripKm = prefs[KEY_BIG_RIDE_KM] ?: 0.0,
+            minFareLkr = prefs[KEY_BIG_RIDE_FARE] ?: 0.0,
+            minProfitPerKm = prefs[KEY_BIG_RIDE_PROFIT] ?: 0.0,
+        )
+    }
+
+    suspend fun setBigRideRule(rule: BigRideRule) {
+        dataStore.edit { prefs ->
+            prefs[KEY_BIG_RIDE_ENABLED] = rule.enabled
+            prefs[KEY_BIG_RIDE_KM] = rule.minTripKm
+            prefs[KEY_BIG_RIDE_FARE] = rule.minFareLkr
+            prefs[KEY_BIG_RIDE_PROFIT] = rule.minProfitPerKm
+        }
+    }
+
     private companion object {
         val KEY_ALERT_VIBRATE = booleanPreferencesKey("ride_alert_vibrate")
         val KEY_ALERT_VOICE = booleanPreferencesKey("ride_alert_voice")
@@ -234,6 +254,10 @@ class AppSettingsDataStore(context: Context) {
         val KEY_COMMISSION_CONFIRMED = booleanPreferencesKey("commission_confirmed")
         val KEY_PROFIT_GOAL_LKR = longPreferencesKey("profit_goal_lkr")
         val KEY_DAY_START_HOUR = intPreferencesKey("day_start_hour")
+        val KEY_BIG_RIDE_ENABLED = booleanPreferencesKey("big_ride_enabled")
+        val KEY_BIG_RIDE_KM = doublePreferencesKey("big_ride_min_km")
+        val KEY_BIG_RIDE_FARE = doublePreferencesKey("big_ride_min_fare")
+        val KEY_BIG_RIDE_PROFIT = doublePreferencesKey("big_ride_min_profit_per_km")
         val KEY_PLAN_SOURCE = stringPreferencesKey("plan_source")
         val KEY_PLAN_PRO_UNTIL = longPreferencesKey("plan_pro_until_millis")
         val KEY_PLAN_CHECKED_AT = longPreferencesKey("plan_checked_at_millis")

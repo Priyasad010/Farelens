@@ -81,12 +81,20 @@ class RideAlerter(context: Context) {
     /**
      * Alerts for a new ride request, unless it is a repeat of the last one.
      * [simpleVibration] (Free plan): one short buzz whatever the rating.
+     * [bigRide]: the ride reached the driver's big-ride limits. It always gets the three-buzz
+     * pattern (even when the normal vibration is off) and, if voice is on, "big ride" is said first.
      */
-    fun alert(ride: RideData, profit: RideProfit, settings: RideAlertSettings, simpleVibration: Boolean = false) {
-        if (!settings.anyEnabled) return
+    fun alert(
+        ride: RideData,
+        profit: RideProfit,
+        settings: RideAlertSettings,
+        simpleVibration: Boolean = false,
+        bigRide: Boolean = false,
+    ) {
+        if (!settings.anyEnabled && !bigRide) return
         if (RideAlertPolicy.isRepeat(lastAlerted, ride)) return
         lastAlerted = ride
-        play(profit.level, profit.profitPerKmDriven, settings, simpleVibration)
+        play(profit.level, profit.profitPerKmDriven, settings, simpleVibration, bigRide)
     }
 
     /** Settings "Test" button: a sample good ride at 70 LKR/km. */
@@ -105,18 +113,27 @@ class RideAlerter(context: Context) {
         audioManager?.abandonAudioFocusRequest(focusRequest)
     }
 
-    private fun play(level: ProfitabilityLevel, profitPerKm: Double, settings: RideAlertSettings, simpleVibration: Boolean) {
-        if (settings.vibrate) vibrate(level, simpleVibration)
-        if (settings.voice) speak(level, RideAlertPolicy.spokenAmount(profitPerKm, settings))
+    private fun play(
+        level: ProfitabilityLevel,
+        profitPerKm: Double,
+        settings: RideAlertSettings,
+        simpleVibration: Boolean,
+        bigRide: Boolean = false,
+    ) {
+        if (bigRide) vibrate(RideAlertPolicy.BIG_RIDE_VIBRATION) else if (settings.vibrate) vibrate(level, simpleVibration)
+        if (settings.voice) speak(level, RideAlertPolicy.spokenAmount(profitPerKm, settings), bigRide)
     }
 
     // ---------------------------------------------------------------------
     // Vibration
     // ---------------------------------------------------------------------
 
-    private fun vibrate(level: ProfitabilityLevel, simple: Boolean) {
+    private fun vibrate(level: ProfitabilityLevel, simple: Boolean) =
+        vibrate(RideAlertPolicy.vibrationPattern(level, simple))
+
+    private fun vibrate(pattern: LongArray) {
         val vibrator = vibrator?.takeIf { it.hasVibrator() } ?: return
-        val effect = VibrationEffect.createWaveform(RideAlertPolicy.vibrationPattern(level, simple), NO_REPEAT)
+        val effect = VibrationEffect.createWaveform(pattern, NO_REPEAT)
         try {
             // Notification usage: still buzzes in vibrate/silent-with-vibrate
             // mode and is allowed from our foreground service.
@@ -138,9 +155,9 @@ class RideAlerter(context: Context) {
     // Speech
     // ---------------------------------------------------------------------
 
-    private fun speak(level: ProfitabilityLevel, amount: Int?) {
+    private fun speak(level: ProfitabilityLevel, amount: Int?, bigRide: Boolean) {
         if (ttsFailed) return
-        val speakNow = { say(level, amount) }
+        val speakNow = { say(level, amount, bigRide) }
         if (ttsReady) {
             speakNow()
             return
@@ -181,13 +198,16 @@ class RideAlerter(context: Context) {
         pendingSpeech = null
     }
 
-    private fun say(level: ProfitabilityLevel, amount: Int?) {
+    private fun say(level: ProfitabilityLevel, amount: Int?, bigRide: Boolean) {
         val engine = tts ?: return
         // App language if the phone has a voice for it, else English.
         val wanted = appLocale()
         val locale = if (engine.isLanguageAvailable(wanted) >= TextToSpeech.LANG_AVAILABLE) wanted else Locale.ENGLISH
         engine.setLanguage(locale)
-        val text = sentence(resourcesFor(locale), level, amount)
+        val resources = resourcesFor(locale)
+        val text = sentence(resources, level, amount).let {
+            if (bigRide) resources.getString(R.string.alert_voice_big_ride, it) else it
+        }
 
         audioManager?.requestAudioFocus(focusRequest)
         val result = engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, UTTERANCE_ID)

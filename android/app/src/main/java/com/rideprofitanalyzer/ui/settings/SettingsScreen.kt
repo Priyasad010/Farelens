@@ -104,6 +104,7 @@ fun SettingsScreen(
     val proStatus by viewModel.proStatus.collectAsStateWithLifecycle()
     val commission by viewModel.commission.collectAsStateWithLifecycle()
     val profitGoalLkr by viewModel.profitGoalLkr.collectAsStateWithLifecycle()
+    val bigRideRule by viewModel.bigRideRule.collectAsStateWithLifecycle()
     val dayStartHour by viewModel.dayStartHour.collectAsStateWithLifecycle()
     val profiles by viewModel.profiles.collectAsStateWithLifecycle()
     val savedApiKey by viewModel.apiKey.collectAsStateWithLifecycle()
@@ -164,6 +165,14 @@ fun SettingsScreen(
                     isPro = isPro,
                     onChange = viewModel::setRideAlertSettings,
                     onTest = viewModel::playSampleAlert,
+                )
+            }
+            item {
+                BigRideSettingsCard(
+                    isPro = isPro,
+                    rule = bigRideRule,
+                    onSave = viewModel::saveBigRide,
+                    onOpenUpgrade = onOpenUpgrade,
                 )
             }
             item {

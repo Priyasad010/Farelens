@@ -10,6 +10,8 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.rideprofitanalyzer.R
 import com.rideprofitanalyzer.RideProfitApplication
 import com.rideprofitanalyzer.alerts.RideAlerter
+import com.rideprofitanalyzer.domain.BigRide
+import com.rideprofitanalyzer.domain.BigRideRule
 import com.rideprofitanalyzer.domain.CommissionPercents
 import com.rideprofitanalyzer.domain.CommissionRates
 import com.rideprofitanalyzer.domain.ProStatus
@@ -123,6 +125,30 @@ class SettingsViewModel(
             settings.setProfitGoalLkr(goal)
             settings.setDayStartHour(startHour)
             _messages.send(UiMessage(if (goal == 0L) R.string.message_goal_removed else R.string.message_goal_saved))
+        }
+    }
+
+    /** The "big ride" alert limits (Pro). */
+    val bigRideRule: StateFlow<BigRideRule> = settings.bigRideRule
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), BigRideRule())
+
+    /** Saves the three limits typed by the driver; a blank limit is not used. */
+    fun saveBigRide(enabled: Boolean, kmText: String, fareText: String, profitText: String) {
+        val km = BigRide.parseLimit(kmText)
+        val fare = BigRide.parseLimit(fareText)
+        val profit = BigRide.parseLimit(profitText)
+        viewModelScope.launch {
+            if (km == null || fare == null || profit == null) {
+                _messages.send(UiMessage(R.string.message_bigride_invalid))
+                return@launch
+            }
+            val rule = BigRideRule(enabled, km, fare, profit)
+            if (enabled && !rule.hasLimits) {
+                _messages.send(UiMessage(R.string.message_bigride_need_limit))
+                return@launch
+            }
+            settings.setBigRideRule(rule)
+            _messages.send(UiMessage(R.string.message_bigride_saved))
         }
     }
 

@@ -26,6 +26,8 @@ import com.rideprofitanalyzer.R
 import com.rideprofitanalyzer.app
 import com.rideprofitanalyzer.data.RideEventBus
 import com.rideprofitanalyzer.data.model.VehicleProfile
+import com.rideprofitanalyzer.domain.BigRide
+import com.rideprofitanalyzer.domain.BigRideRule
 import com.rideprofitanalyzer.domain.FareCalculator
 import com.rideprofitanalyzer.domain.RideAlertPolicy
 import com.rideprofitanalyzer.domain.model.RideData
@@ -360,15 +362,18 @@ class OverlayService : LifecycleService() {
                 ridesForDisplay,
                 app.appSettings.autoDetectVehicle,
                 app.proRepository.isPro,
-            ) { ride, autoDetect, isPro -> Triple(ride, autoDetect && isPro, isPro) }
+                app.appSettings.bigRideRule,
+            ) { ride, autoDetect, isPro, bigRule ->
+                CardInputs(ride, autoDetect && isPro, isPro, if (isPro) bigRule else BigRideRule())
+            }
                 // Price each ride with the profile for its vehicle category
                 // ("BIKE" -> Bike) when auto-detect is on (a Pro feature), else
                 // the active one. Live: editing that profile in Settings
                 // re-prices the card, and Pro starting or ending re-renders it.
-                .flatMapLatest { (ride, autoDetect, isPro) ->
+                .flatMapLatest { (ride, autoDetect, isPro, bigRule) ->
                     val vehicleType = if (autoDetect) ride?.vehicleType else null
                     app.vehicleRepository.observeProfileForRide(vehicleType)
-                        .map { profile -> toUiState(ride, profile, showExactProfit = isPro) }
+                        .map { profile -> toUiState(ride, profile, showExactProfit = isPro, bigRule = bigRule) }
                 }
                 .distinctUntilChanged()
                 .catch { e ->
@@ -419,7 +424,7 @@ class OverlayService : LifecycleService() {
     private suspend fun alert(ride: RideData, profile: VehicleProfile, isPro: Boolean) {
         // Free: a single short buzz, no voice. Pro: the full rhythms and the spoken rating.
         val settings = RideAlertPolicy.effectiveSettings(app.appSettings.rideAlertSettings.first(), isPro)
-        if (!settings.anyEnabled) return
+        val bigRule = if (isPro) app.appSettings.bigRideRule.first() else BigRideRule()
         val profit = FareCalculator.calculateRideProfit(
             fareTotal = ride.fare,
             tripKm = ride.distanceKm,
@@ -427,8 +432,10 @@ class OverlayService : LifecycleService() {
             profile = profile,
             platform = ride.platform,
         )
+        val big = BigRide.matches(bigRule, profit.tripKm, ride.fare, profit.profitPerKmDriven)
+        if (!settings.anyEnabled && !big) return
         // lifecycleScope runs on the main thread, as RideAlerter requires.
-        app.rideAlerter.alert(ride, profit, settings, simpleVibration = !isPro)
+        app.rideAlerter.alert(ride, profit, settings, simpleVibration = !isPro, bigRide = big)
     }
 
     private suspend fun syncPendingTrips() {
@@ -436,7 +443,20 @@ class OverlayService : LifecycleService() {
         Log.d(TAG, "Trip sync: $result")
     }
 
-    private fun toUiState(ride: RideData?, profile: VehicleProfile?, showExactProfit: Boolean): OverlayUiState {
+    /** Everything the card depends on, so a change in any of them re-renders it. */
+    private data class CardInputs(
+        val ride: RideData?,
+        val autoDetect: Boolean,
+        val isPro: Boolean,
+        val bigRule: BigRideRule,
+    )
+
+    private fun toUiState(
+        ride: RideData?,
+        profile: VehicleProfile?,
+        showExactProfit: Boolean,
+        bigRule: BigRideRule,
+    ): OverlayUiState {
         if (profile == null) return OverlayUiState.NoActiveProfile
         // RideReaderService already rejects distances < 0.1 km; this also
         // protects FareCalculator's require() from a bad value.
@@ -459,6 +479,7 @@ class OverlayService : LifecycleService() {
             level = result.level,
             showExactProfit = showExactProfit,
             profitPerHour = FareCalculator.calculateProfitPerHour(result.profit, ride.tripMinutes, ride.pickupMinutes),
+            bigRide = BigRide.matches(bigRule, result.tripKm, ride.fare, result.profitPerKmDriven),
         )
     }
 

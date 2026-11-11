@@ -133,6 +133,9 @@ enum class ProFeature {
 
     /** A daily profit goal with progress on Home. */
     PROFIT_GOAL,
+
+    /** "Big ride" alert: a special buzz, voice and banner for rides over the driver's limits. */
+    BIG_RIDE_ALERT,
     ;
 
     companion object {

@@ -361,4 +361,18 @@
     <string name="perm_other_text">කම්පනය ride අනතුරු ඇඟවීම් සඳහාය. ආරම්භයේදී ක්‍රියාත්මක වීමෙන් දුරකථනය නැවත ආරම්භ කළ පසු කාඩ්පත ආපසු එයි.</string>
     <string name="perm_privacy_policy">සම්පූර්ණ පෞද්ගලිකත්ව ප්‍රතිපත්තිය කියවන්න</string>
     <string name="perm_why_link">මෙම අවසර ඇයි?</string>
+    <string name="bigride_title">විශාල ride අනතුරු ඇඟවීම</string>
+    <string name="bigride_desc">පහත සීමාවන්ගෙන් ඕනෑම එකකට request එකක් ළඟා වූ විට විශේෂ තෙවරක් කම්පනයක්, \"විශාල ride\" යැයි කියවීමක් සහ රන්වන් බැනරයක් ලැබේ. එවිට ඔබට එය තත්පරයකින් දැක ඔබම භාර ගත හැක.</string>
+    <string name="bigride_locked">විශාල ride අනතුරු ඇඟවීම Pro පහසුකමකි.</string>
+    <string name="bigride_enable">විශාල ride අනතුරු ඇඟවීම සක්‍රිය කරන්න</string>
+    <string name="bigride_km_label">ගමන් දුර අවම වශයෙන් (km)</string>
+    <string name="bigride_fare_label">ගාස්තුව අවම වශයෙන් (රු.)</string>
+    <string name="bigride_profit_label">කිලෝමීටරයකට ලාභය අවම වශයෙන් (රු.)</string>
+    <string name="bigride_hint">සීමාවක් භාවිත නොකරන්නේ නම් එම කොටුව හිස්ව තබන්න. ඕනෑම සීමාවකට ළඟා වූ ride එකක් විශාල ලෙස සැලකේ.</string>
+    <string name="bigride_save">සුරකින්න</string>
+    <string name="overlay_big_ride">★ විශාල RIDE</string>
+    <string name="alert_voice_big_ride">විශාල ride! %1$s</string>
+    <string name="message_bigride_saved">විශාල ride අනතුරු ඇඟවීම සුරැකුවා</string>
+    <string name="message_bigride_invalid">ඉලක්කම් පමණක් ඇතුළත් කරන්න, උදා: 25 හෝ 5000</string>
+    <string name="message_bigride_need_limit">අවම වශයෙන් එක් සීමාවක් ඇතුළත් කරන්න, නැතහොත් අනතුරු ඇඟවීම අක්‍රිය කරන්න</string>
 </resources>

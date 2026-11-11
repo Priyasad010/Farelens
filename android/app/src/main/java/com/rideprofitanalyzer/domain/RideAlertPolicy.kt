@@ -26,6 +26,9 @@ object RideAlertPolicy {
      */
     const val REPEAT_WINDOW_MS = 60_000L
 
+    /** Three long buzzes: unmistakable next to the one- and two-buzz rating rhythms. */
+    val BIG_RIDE_VIBRATION: LongArray = longArrayOf(0, 500, 150, 500, 150, 500)
+
     /**
      * Vibration waveform (off/on millis, starting with a delay) for [level].
      * Distinct by rhythm, not strength, so it can be told apart in a pocket

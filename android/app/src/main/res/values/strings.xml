@@ -402,4 +402,18 @@
     <string name="perm_other_text">Vibration is for ride alerts. Start at boot brings the card back after your phone restarts.</string>
     <string name="perm_privacy_policy">Read the full privacy policy</string>
     <string name="perm_why_link">Why these permissions?</string>
+    <string name="bigride_title">Big ride alert</string>
+    <string name="bigride_desc">Get a special triple buzz, a spoken \"big ride\" and a gold banner when a request reaches any limit below, so you can spot it in a second and take it yourself.</string>
+    <string name="bigride_locked">The big ride alert is part of Pro.</string>
+    <string name="bigride_enable">Turn on the big ride alert</string>
+    <string name="bigride_km_label">Trip distance at least (km)</string>
+    <string name="bigride_fare_label">Fare at least (LKR)</string>
+    <string name="bigride_profit_label">Profit per km at least (LKR)</string>
+    <string name="bigride_hint">Leave a box empty to not use that limit. A ride that reaches ANY limit counts as big.</string>
+    <string name="bigride_save">Save</string>
+    <string name="overlay_big_ride">★ BIG RIDE</string>
+    <string name="alert_voice_big_ride">Big ride! %1$s</string>
+    <string name="message_bigride_saved">Big ride alert saved</string>
+    <string name="message_bigride_invalid">Enter numbers only, for example 25 or 5000</string>
+    <string name="message_bigride_need_limit">Enter at least one limit, or turn the alert off</string>
 </resources>

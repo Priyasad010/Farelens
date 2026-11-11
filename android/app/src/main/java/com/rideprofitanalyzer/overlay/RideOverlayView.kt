@@ -49,6 +49,8 @@ sealed interface OverlayUiState {
          * null when the screen showed no trip time. Shown only with [showExactProfit] (Pro).
          */
         val profitPerHour: Double? = null,
+        /** Pro: the ride reached the driver's "big ride" limits, so the card shows a gold banner. */
+        val bigRide: Boolean = false,
     ) : OverlayUiState
 }
 
@@ -130,6 +132,17 @@ class RideOverlayView(context: Context) : FrameLayout(context) {
         visibility = View.GONE
     }
 
+    /** Gold "BIG RIDE" banner above the header (Pro, when the ride reaches the driver's limits). */
+    private val bigBanner = text(sizeSp = 13f, bold = true, color = COLOR_INK).apply {
+        background = GradientDrawable().apply {
+            setColor(COLOR_BIG_RIDE)
+            cornerRadius = dp(8f)
+        }
+        gravity = Gravity.CENTER
+        setPadding(dpInt(8f), dpInt(4f), dpInt(8f), dpInt(4f))
+        visibility = View.GONE
+    }
+
     private val headerRow = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
@@ -144,6 +157,11 @@ class RideOverlayView(context: Context) : FrameLayout(context) {
         val pad = dpInt(16f)
         setPadding(pad, dpInt(14f), pad, pad)
         minimumWidth = dpInt(236f)
+        addView(
+            bigBanner,
+            LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                .apply { bottomMargin = dpInt(8f) },
+        )
         addView(headerRow)
         addView(statusText, topMargin(12f))
         addView(statusHint, topMargin(2f))
@@ -202,6 +220,7 @@ class RideOverlayView(context: Context) : FrameLayout(context) {
 
     private fun renderMessage(title: String, hint: String, bubbleText: String) {
         platformChip.text = context.getString(R.string.brand_name)
+        bigBanner.visibility = View.GONE
         levelPill.visibility = View.GONE
         statusText.text = title
         statusHint.text = hint
@@ -213,6 +232,9 @@ class RideOverlayView(context: Context) : FrameLayout(context) {
 
     private fun renderRide(ride: OverlayUiState.Ride) {
         val levelColor = colorFor(ride.level)
+
+        bigBanner.text = context.getString(R.string.overlay_big_ride)
+        bigBanner.visibility = if (ride.bigRide) View.VISIBLE else View.GONE
 
         // Shows which vehicle profile priced the ride, so a wrong auto-detect is obvious.
         platformChip.text = "${platformLabel(ride.platform)} · ${ride.vehicleName}"
@@ -245,8 +267,9 @@ class RideOverlayView(context: Context) : FrameLayout(context) {
         }
         setVisible(perHour != null, hourValue)
 
-        bubble.text = if (ride.showExactProfit) formatRate(ride.profitPerKmDriven) else levelIcon(ride.level)
-        bubbleBackground.setStroke(dpInt(3f), levelColor)
+        val bubbleValue = if (ride.showExactProfit) formatRate(ride.profitPerKmDriven) else levelIcon(ride.level)
+        bubble.text = if (ride.bigRide) "\u2605 $bubbleValue" else bubbleValue
+        bubbleBackground.setStroke(dpInt(3f), if (ride.bigRide) COLOR_BIG_RIDE else levelColor)
     }
 
     // ---- View helpers ----------------------------------------------------
@@ -298,6 +321,7 @@ class RideOverlayView(context: Context) : FrameLayout(context) {
         @ColorInt private val COLOR_TEXT_MUTED: Int = Color.parseColor("#9AA3AF")
         @ColorInt private val COLOR_NEUTRAL_RING: Int = Color.parseColor("#5B6472")
         @ColorInt private val COLOR_INK: Int = Color.parseColor("#0B0D10")
+        @ColorInt private val COLOR_BIG_RIDE: Int = Color.parseColor("#FFC107")
 
         @ColorInt
         fun colorFor(level: ProfitabilityLevel): Int = when (level) {
