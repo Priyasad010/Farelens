@@ -9,6 +9,7 @@ import { authRouter } from './routes/auth';
 import { billingRouter } from './routes/billing';
 import { fuelPricesRouter } from './routes/fuelPrices';
 import { healthRouter } from './routes/health';
+import { privacyRouter } from './routes/privacy';
 import { ratesRouter } from './routes/rates';
 import { tripsRouter } from './routes/trips';
 
@@ -34,6 +35,7 @@ export function createApp() {
   );
   app.use(express.json({ limit: '100kb' }));
 
+  app.use('/privacy', privacyRouter);
   app.use('/api/health', healthRouter);
   app.use('/api/app-version', appVersionRouter);
   app.use('/api/auth', authRouter);

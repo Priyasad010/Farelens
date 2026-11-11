@@ -384,4 +384,22 @@
     <string name="update_available_text">A new version (%1$s) of RideProfit is available.</string>
     <string name="update_download">Download</string>
     <string name="update_later">Later</string>
+    <string name="perm_title">Why RideProfit needs these permissions</string>
+    <string name="perm_intro">RideProfit only works if Android lets it read ride requests and show a card on top of them. Here is exactly what each permission is for.</string>
+    <string name="perm_accessibility_title">Accessibility service</string>
+    <string name="perm_accessibility_reads">What it reads: only the PickMe and Uber driver apps, and only the numbers on a ride request: fare, trip distance, pickup distance and trip time.</string>
+    <string name="perm_accessibility_not_reads">What it does not read: any other app, passwords, messages, passenger names or phone numbers. Screen contents are never uploaded.</string>
+    <string name="perm_accessibility_no_actions">It never taps, swipes or accepts a ride for you. It only reads.</string>
+    <string name="perm_open_accessibility">Open Accessibility settings</string>
+    <string name="perm_overlay_title">Display over other apps</string>
+    <string name="perm_overlay_text">Shows the profit card on top of PickMe and Uber while a request is on screen.</string>
+    <string name="perm_open_overlay">Open overlay settings</string>
+    <string name="perm_notifications_title">Notifications</string>
+    <string name="perm_notifications_text">Android requires a small notification while the card is running in the background. It is not used for advertising.</string>
+    <string name="perm_internet_title">Internet</string>
+    <string name="perm_internet_text">Used to check your plan, download fuel prices and the latest app version, and (Pro) back up your rated rides. Your location, contacts and photos are never sent.</string>
+    <string name="perm_other_title">Vibration and start at boot</string>
+    <string name="perm_other_text">Vibration is for ride alerts. Start at boot brings the card back after your phone restarts.</string>
+    <string name="perm_privacy_policy">Read the full privacy policy</string>
+    <string name="perm_why_link">Why these permissions?</string>
 </resources>

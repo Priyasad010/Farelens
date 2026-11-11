@@ -97,6 +97,7 @@ fun SettingsScreen(
     onBack: () -> Unit,
     onOpenReaderTest: () -> Unit,
     onOpenUpgrade: () -> Unit,
+    onOpenPermissions: () -> Unit,
     viewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.Factory),
 ) {
     val isPro by viewModel.isPro.collectAsStateWithLifecycle()
@@ -174,6 +175,7 @@ fun SettingsScreen(
                     onOpenUpgrade = onOpenUpgrade,
                 )
             }
+            item { PermissionsEntryCard(onClick = onOpenPermissions) }
             if (ReaderDiagnostics.enabled) {
                 item { ReaderTestEntryCard(onClick = onOpenReaderTest) }
             }
@@ -480,6 +482,31 @@ private fun AutoDetectVehicleCard(checked: Boolean, enabled: Boolean, onCheckedC
             Spacer(Modifier.width(12.dp))
             // onCheckedChange = null: the whole card is the toggle (bigger touch target).
             Switch(checked = checked, onCheckedChange = null, enabled = enabled)
+        }
+    }
+}
+
+/** Opens the screen that explains every permission (and links to the privacy policy). */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PermissionsEntryCard(onClick: () -> Unit) {
+    Card(
+        onClick = onClick,
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(20.dp)) {
+            Text(
+                stringResource(R.string.perm_title),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.weight(1f),
+            )
+            Icon(
+                Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

@@ -112,6 +112,7 @@ fun HomeScreen(
     onOpenSettings: () -> Unit,
     onOpenUpgrade: () -> Unit,
     onOpenHistory: () -> Unit,
+    onOpenPermissions: () -> Unit,
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
 ) {
     val context = LocalContext.current
@@ -161,7 +162,7 @@ fun HomeScreen(
         pendingUploads = pendingUploads,
         onToggleLive = toggleLive,
         onGrantOverlay = { PermissionUtils.openOverlaySettings(context) },
-        onEnableReader = { PermissionUtils.openAccessibilitySettings(context) },
+        onEnableReader = onOpenPermissions,
         onOpenSettings = onOpenSettings,
         proStatus = proStatus,
         onOpenUpgrade = onOpenUpgrade,
@@ -544,6 +545,7 @@ private fun SetupCard(
                 actionLabel = stringResource(R.string.action_choose),
                 onAction = onChooseVehicle,
             )
+            TextButton(onClick = onEnableReader) { Text(stringResource(R.string.perm_why_link)) }
         }
     }
 }

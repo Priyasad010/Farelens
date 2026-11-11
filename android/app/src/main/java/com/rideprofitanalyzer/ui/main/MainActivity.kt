@@ -22,6 +22,8 @@ import androidx.compose.runtime.setValue
 import com.rideprofitanalyzer.ui.besttimes.BestTimesScreen
 import com.rideprofitanalyzer.ui.diagnostics.ReaderTestScreen
 import com.rideprofitanalyzer.ui.history.HistoryScreen
+import com.rideprofitanalyzer.ui.permissions.PermissionsScreen
+import com.rideprofitanalyzer.ui.permissions.PermissionsScreen
 import com.rideprofitanalyzer.ui.pro.UpgradeScreen
 import com.rideprofitanalyzer.ui.settings.SettingsScreen
 import com.rideprofitanalyzer.ui.theme.RideProfitTheme
@@ -50,7 +52,7 @@ class MainActivity : AppCompatActivity() {
     }
 }
 
-private enum class Screen { HOME, SETTINGS, READER_TEST, UPGRADE, HISTORY, BEST_TIMES }
+private enum class Screen { HOME, SETTINGS, READER_TEST, UPGRADE, HISTORY, BEST_TIMES, PERMISSIONS }
 
 @Composable
 private fun AppRoot() {
@@ -78,6 +80,7 @@ private fun AppRoot() {
             onOpenSettings = { screen = Screen.SETTINGS },
             onOpenUpgrade = { screen = Screen.UPGRADE },
             onOpenHistory = { screen = Screen.HISTORY },
+            onOpenPermissions = { screen = Screen.PERMISSIONS },
         )
         Screen.HISTORY -> HistoryScreen(
             onBack = { screen = Screen.HOME },
@@ -92,7 +95,9 @@ private fun AppRoot() {
             onBack = { screen = Screen.HOME },
             onOpenReaderTest = { screen = Screen.READER_TEST },
             onOpenUpgrade = { screen = Screen.UPGRADE },
+            onOpenPermissions = { screen = Screen.PERMISSIONS },
         )
+        Screen.PERMISSIONS -> PermissionsScreen(onBack = { screen = Screen.HOME })
         Screen.READER_TEST -> ReaderTestScreen(onBack = { screen = Screen.SETTINGS })
         Screen.UPGRADE -> UpgradeScreen(
             onBack = { screen = Screen.HOME },

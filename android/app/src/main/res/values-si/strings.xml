@@ -343,4 +343,22 @@
     <string name="update_available_text">RideProfit හි නව අනුවාදයක් (%1$s) ඇත.</string>
     <string name="update_download">බාගන්න</string>
     <string name="update_later">පසුව</string>
+    <string name="perm_title">RideProfit ට මෙම අවසර අවශ්‍ය ඇයි</string>
+    <string name="perm_intro">ride request කියවීමටත්, ඒවා මත කාඩ්පතක් පෙන්වීමටත් Android අවසර දුන්නොත් පමණක් RideProfit ක්‍රියා කරයි. එක් එක් අවසරය කුමකටදැයි මෙහි හරියටම දැක්වේ.</string>
+    <string name="perm_accessibility_title">Accessibility සේවාව</string>
+    <string name="perm_accessibility_reads">කියවන දේ: PickMe සහ Uber රියදුරු යෙදුම් පමණි, ඒවායේ ride request එකක ඇති ඉලක්කම් පමණි: ගාස්තුව, ගමන් දුර, pickup දුර සහ ගමන් කාලය.</string>
+    <string name="perm_accessibility_not_reads">නොකියවන දේ: වෙනත් යෙදුම්, මුරපද, පණිවිඩ, මගියාගේ නම් හෝ දුරකථන අංක. තිරයේ අන්තර්ගතය කිසිවිටක උඩුගත නොකෙරේ.</string>
+    <string name="perm_accessibility_no_actions">එය ඔබ වෙනුවෙන් ස්පර්ශ කිරීමක්, swipe කිරීමක් හෝ ride එකක් භාර ගැනීමක් කිසිදා නොකරයි. එය කියවන්නේ පමණි.</string>
+    <string name="perm_open_accessibility">Accessibility සැකසුම් විවෘත කරන්න</string>
+    <string name="perm_overlay_title">වෙනත් යෙදුම් මත පෙන්වීම</string>
+    <string name="perm_overlay_text">request එකක් තිරයේ ඇති විට PickMe සහ Uber මත ලාභ කාඩ්පත පෙන්වයි.</string>
+    <string name="perm_open_overlay">Overlay සැකසුම් විවෘත කරන්න</string>
+    <string name="perm_notifications_title">දැනුම්දීම්</string>
+    <string name="perm_notifications_text">කාඩ්පත පසුබිමේ ක්‍රියාත්මක වන විට Android විසින් කුඩා දැනුම්දීමක් අවශ්‍ය කරයි. එය ප්‍රචාරණ සඳහා භාවිත නොකෙරේ.</string>
+    <string name="perm_internet_title">අන්තර්ජාලය</string>
+    <string name="perm_internet_text">ඔබේ plan පරීක්ෂාවට, ඉන්ධන මිල සහ නවතම යෙදුම් අනුවාදය බාගැනීමට, සහ (Pro) ඇගයූ ride backup කිරීමට භාවිත වේ. ඔබේ ස්ථානය, සම්බන්ධතා සහ ඡායාරූප කිසිවිටක නොයැවේ.</string>
+    <string name="perm_other_title">කම්පනය සහ ආරම්භයේදී ක්‍රියාත්මක වීම</string>
+    <string name="perm_other_text">කම්පනය ride අනතුරු ඇඟවීම් සඳහාය. ආරම්භයේදී ක්‍රියාත්මක වීමෙන් දුරකථනය නැවත ආරම්භ කළ පසු කාඩ්පත ආපසු එයි.</string>
+    <string name="perm_privacy_policy">සම්පූර්ණ පෞද්ගලිකත්ව ප්‍රතිපත්තිය කියවන්න</string>
+    <string name="perm_why_link">මෙම අවසර ඇයි?</string>
 </resources>
