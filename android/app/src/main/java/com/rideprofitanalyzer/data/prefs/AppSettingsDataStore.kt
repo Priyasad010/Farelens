@@ -170,6 +170,17 @@ class AppSettingsDataStore(context: Context) {
         dataStore.edit { it[KEY_FUEL_CHECKED_AT] = epochMillis }
     }
 
+    /**
+     * True once the driver has looked at the PickMe/Uber commission rates (kept
+     * them or changed them). Until then Home asks, because a wrong commission
+     * makes every profit figure wrong.
+     */
+    val commissionConfirmed: Flow<Boolean> = safeData.map { it[KEY_COMMISSION_CONFIRMED] ?: false }
+
+    suspend fun setCommissionConfirmed(confirmed: Boolean) {
+        dataStore.edit { it[KEY_COMMISSION_CONFIRMED] = confirmed }
+    }
+
     /** Daily profit goal in rupees (Pro). 0 = no goal. */
     val profitGoalLkr: Flow<Long> = safeData.map { it[KEY_PROFIT_GOAL_LKR] ?: 0L }
 
@@ -220,6 +231,7 @@ class AppSettingsDataStore(context: Context) {
         val KEY_AUTO_DETECT_VEHICLE = booleanPreferencesKey("auto_detect_vehicle")
         val KEY_OVERLAY_ENABLED = booleanPreferencesKey("overlay_enabled")
         val KEY_DRIVER_API_KEY = stringPreferencesKey("driver_api_key")
+        val KEY_COMMISSION_CONFIRMED = booleanPreferencesKey("commission_confirmed")
         val KEY_PROFIT_GOAL_LKR = longPreferencesKey("profit_goal_lkr")
         val KEY_DAY_START_HOUR = intPreferencesKey("day_start_hour")
         val KEY_PLAN_SOURCE = stringPreferencesKey("plan_source")

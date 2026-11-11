@@ -10,6 +10,8 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.rideprofitanalyzer.R
 import com.rideprofitanalyzer.RideProfitApplication
 import com.rideprofitanalyzer.alerts.RideAlerter
+import com.rideprofitanalyzer.domain.CommissionPercents
+import com.rideprofitanalyzer.domain.CommissionRates
 import com.rideprofitanalyzer.domain.ProStatus
 import com.rideprofitanalyzer.domain.ProfitGoal
 import com.rideprofitanalyzer.domain.RideAlertPolicy
@@ -30,6 +32,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -87,6 +90,20 @@ class SettingsViewModel(
     /** The plan for the "Your plan" card; null until DataStore has answered. */
     val proStatus: StateFlow<ProStatus?> = pro.status
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+
+    /** The PickMe/Uber commission of the active vehicle (the same for every vehicle); null if none is active. */
+    val commission: StateFlow<CommissionPercents?> = repository.activeProfile
+        .map { profile -> profile?.let { CommissionRates.toPercents(it.pickmeCommissionRate, it.uberCommissionRate) } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+
+    /** Applies new commission rates (fractions) to every vehicle. */
+    fun saveCommission(pickme: Double, uber: Double) {
+        viewModelScope.launch {
+            repository.setCommissionForAll(pickme, uber)
+            settings.setCommissionConfirmed(true)
+            _messages.send(UiMessage(R.string.message_commission_saved))
+        }
+    }
 
     /** Daily profit goal in rupees (0 = off) and the hour a work day starts. */
     val profitGoalLkr: StateFlow<Long> = settings.profitGoalLkr

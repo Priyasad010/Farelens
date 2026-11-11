@@ -323,4 +323,18 @@
     <string name="message_goal_saved">இலக்கு சேமிக்கப்பட்டது</string>
     <string name="message_goal_removed">இலக்கு நீக்கப்பட்டது</string>
     <string name="message_goal_invalid">1 முதல் 1,000,000 வரை இலக்கை உள்ளிடவும், அல்லது அணைக்க காலியாக விடவும்.</string>
-    <string name="upgrade_feature_goal">முகப்பில் உங்கள் முன்னேற்றத்துடன் தினசரி இலாப இலக்கு</string></resources>
+    <string name="upgrade_feature_goal">முகப்பில் உங்கள் முன்னேற்றத்துடன் தினசரி இலாப இலக்கு</string>
+    <!-- Commission check (Free): a wrong commission makes every profit figure wrong -->
+    <string name="commission_prompt_title">உங்கள் கமிஷனைச் சரிபார்க்கவும்</string>
+    <string name="commission_prompt_text">PickMe %1$s%% · Uber %2$s%%. இவை செயலிகள் ஒவ்வொரு கட்டணத்திலும் உண்மையில் எடுப்பதிலிருந்து வேறுபட்டால், எல்லா இலாப மதிப்புகளும் தவறாகும்.</string>
+    <string name="commission_prompt_change">மாற்று</string>
+    <string name="commission_prompt_ok">இவை சரியானவை</string>
+    <string name="commission_dialog_title">உங்கள் கமிஷன்</string>
+    <string name="commission_dialog_hint">ஒவ்வொரு கட்டணத்திலும் செயலி எடுக்கும் பங்கு. உங்கள் எல்லா வாகனங்களுக்கும் பொருந்தும்.</string>
+    <string name="commission_pickme_label">PickMe கமிஷன் (%)</string>
+    <string name="commission_uber_label">Uber கமிஷன் (%)</string>
+    <string name="commission_save">சேமி</string>
+    <string name="commission_settings_title">கமிஷன்</string>
+    <string name="commission_settings_text">PickMe %1$s%% · Uber %2$s%%</string>
+    <string name="message_commission_saved">எல்லா வாகனங்களுக்கும் கமிஷன் சேமிக்கப்பட்டது</string>
+    <string name="message_commission_invalid">0 முதல் 50 வரை ஒரு எண்ணை உள்ளிடவும்.</string></resources>

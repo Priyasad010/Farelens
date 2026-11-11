@@ -362,4 +362,19 @@
     <string name="message_goal_saved">Goal saved</string>
     <string name="message_goal_removed">Goal removed</string>
     <string name="message_goal_invalid">Enter a goal from 1 to 1,000,000, or leave it empty to turn it off.</string>
-    <string name="upgrade_feature_goal">A daily profit goal with your progress on Home</string></resources>
+    <string name="upgrade_feature_goal">A daily profit goal with your progress on Home</string>
+    <!-- Commission check (Free): a wrong commission makes every profit figure wrong -->
+    <string name="commission_prompt_title">Check your commission</string>
+    <!-- %1$s / %2$s = percent without the % sign, e.g. 15 -->
+    <string name="commission_prompt_text">PickMe %1$s%% · Uber %2$s%%. If these are not what the apps really keep from each fare, every profit figure will be off.</string>
+    <string name="commission_prompt_change">Change</string>
+    <string name="commission_prompt_ok">These are correct</string>
+    <string name="commission_dialog_title">Your commission</string>
+    <string name="commission_dialog_hint">The share of each fare the app keeps. Applies to all your vehicles.</string>
+    <string name="commission_pickme_label">PickMe commission (%)</string>
+    <string name="commission_uber_label">Uber commission (%)</string>
+    <string name="commission_save">Save</string>
+    <string name="commission_settings_title">Commission</string>
+    <string name="commission_settings_text">PickMe %1$s%% · Uber %2$s%%</string>
+    <string name="message_commission_saved">Commission saved for all vehicles</string>
+    <string name="message_commission_invalid">Enter a number from 0 to 50.</string></resources>

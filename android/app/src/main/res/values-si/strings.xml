@@ -323,4 +323,18 @@
     <string name="message_goal_saved">ඉලක්කය සුරැකුණා</string>
     <string name="message_goal_removed">ඉලක්කය ඉවත් කළා</string>
     <string name="message_goal_invalid">1 සිට 1,000,000 දක්වා ඉලක්කයක් ඇතුල් කරන්න, නැත්නම් නවත්තන්න හිස්ව තබන්න.</string>
-    <string name="upgrade_feature_goal">Home එකේ ඔබේ ප්‍රගතිය සමඟ දෛනික ලාභ ඉලක්කයක්</string></resources>
+    <string name="upgrade_feature_goal">Home එකේ ඔබේ ප්‍රගතිය සමඟ දෛනික ලාභ ඉලක්කයක්</string>
+    <!-- Commission check (Free): a wrong commission makes every profit figure wrong -->
+    <string name="commission_prompt_title">ඔබේ commission එක පරීක්ෂා කරන්න</string>
+    <string name="commission_prompt_text">PickMe %1$s%% · Uber %2$s%%. මේවා app වලින් ඇත්තටම fare එකෙන් ගන්න ප්‍රමාණයට වඩා වෙනස් නම්, හැම ලාභ අගයක්ම වැරදියි.</string>
+    <string name="commission_prompt_change">වෙනස් කරන්න</string>
+    <string name="commission_prompt_ok">මේවා නිවැරදියි</string>
+    <string name="commission_dialog_title">ඔබේ commission එක</string>
+    <string name="commission_dialog_hint">හැම fare එකකින්ම app එක ගන්න කොටස. ඔබේ සියලු වාහන වලට අදාළයි.</string>
+    <string name="commission_pickme_label">PickMe commission (%)</string>
+    <string name="commission_uber_label">Uber commission (%)</string>
+    <string name="commission_save">සුරකින්න</string>
+    <string name="commission_settings_title">Commission</string>
+    <string name="commission_settings_text">PickMe %1$s%% · Uber %2$s%%</string>
+    <string name="message_commission_saved">සියලු වාහන වලට commission එක සුරැකුණා</string>
+    <string name="message_commission_invalid">0 සිට 50 දක්වා සංඛ්‍යාවක් ඇතුල් කරන්න.</string></resources>

@@ -77,6 +77,7 @@ import com.rideprofitanalyzer.R
 import com.rideprofitanalyzer.data.model.TripLog
 import com.rideprofitanalyzer.data.model.TripSummary
 import com.rideprofitanalyzer.data.model.VehicleProfile
+import com.rideprofitanalyzer.domain.CommissionPercents
 import com.rideprofitanalyzer.domain.GoalProgress
 import com.rideprofitanalyzer.domain.ProStatus
 import com.rideprofitanalyzer.domain.model.RidePlatform
@@ -132,6 +133,7 @@ fun HomeScreen(
     val proStatus by viewModel.proStatus.collectAsStateWithLifecycle()
     val isPro by viewModel.isPro.collectAsStateWithLifecycle()
     val goalProgress by viewModel.goalProgress.collectAsStateWithLifecycle()
+    val commissionToConfirm by viewModel.commissionToConfirm.collectAsStateWithLifecycle()
 
     // Android 13+: ask for notification permission on first start. The overlay
     // works either way; without it the foreground notification is just hidden.
@@ -169,6 +171,9 @@ fun HomeScreen(
         goalProgress = goalProgress,
         onAddProfit = viewModel::addProfit,
         onUndoLastProfit = viewModel::undoLastProfit,
+        commissionToConfirm = commissionToConfirm,
+        onConfirmCommission = viewModel::confirmCommission,
+        onSaveCommission = viewModel::saveCommission,
     )
 }
 
@@ -199,6 +204,10 @@ internal fun HomeContent(
     goalProgress: GoalProgress? = null,
     onAddProfit: (Double) -> Unit = {},
     onUndoLastProfit: () -> Unit = {},
+    /** Shown until the driver has checked the commission rates (Free and Pro). */
+    commissionToConfirm: CommissionPercents? = null,
+    onConfirmCommission: () -> Unit = {},
+    onSaveCommission: (pickme: Double, uber: Double) -> Unit = { _, _ -> },
 ) {
     val setupComplete = canDrawOverlays && readerEnabled && activeProfile != null
 
@@ -226,6 +235,16 @@ internal fun HomeContent(
                     readerEnabled = readerEnabled,
                     onToggle = onToggleLive,
                 )
+            }
+
+            if (commissionToConfirm != null) {
+                item {
+                    CommissionCard(
+                        percents = commissionToConfirm,
+                        onConfirm = onConfirmCommission,
+                        onSave = onSaveCommission,
+                    )
+                }
             }
 
             if (!setupComplete) {

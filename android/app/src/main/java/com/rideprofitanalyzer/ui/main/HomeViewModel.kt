@@ -9,11 +9,14 @@ import com.rideprofitanalyzer.RideProfitApplication
 import com.rideprofitanalyzer.data.model.TripLog
 import com.rideprofitanalyzer.data.model.TripSummary
 import com.rideprofitanalyzer.data.model.VehicleProfile
+import com.rideprofitanalyzer.data.prefs.AppSettingsDataStore
 import com.rideprofitanalyzer.data.remote.ProRepository
 import com.rideprofitanalyzer.data.remote.TripSyncRepository
 import com.rideprofitanalyzer.data.repository.GoalRepository
 import com.rideprofitanalyzer.data.repository.TripHistoryRepository
 import com.rideprofitanalyzer.data.repository.VehicleRepository
+import com.rideprofitanalyzer.domain.CommissionPercents
+import com.rideprofitanalyzer.domain.CommissionRates
 import com.rideprofitanalyzer.domain.GoalProgress
 import com.rideprofitanalyzer.domain.ProFeature
 import com.rideprofitanalyzer.domain.ProStatus
@@ -29,12 +32,38 @@ import kotlinx.coroutines.launch
  * screen itself because it must refresh on every resume.
  */
 class HomeViewModel(
-    vehicleRepository: VehicleRepository,
+    private val vehicleRepository: VehicleRepository,
     private val tripHistory: TripHistoryRepository,
     tripSync: TripSyncRepository,
     private val pro: ProRepository,
     private val goal: GoalRepository,
+    private val settings: AppSettingsDataStore,
 ) : ViewModel() {
+
+    /**
+     * The current PickMe/Uber commission, until the driver has confirmed it
+     * (null afterwards, and while no vehicle is active). Home shows a card for
+     * it: a wrong commission makes every profit figure wrong.
+     */
+    val commissionToConfirm: StateFlow<CommissionPercents?> = combine(
+        vehicleRepository.activeProfile,
+        settings.commissionConfirmed,
+    ) { profile, confirmed ->
+        if (profile == null || confirmed) null else CommissionRates.toPercents(profile.pickmeCommissionRate, profile.uberCommissionRate)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+
+    /** The driver set new commission rates: applies to every vehicle and ends the prompt. */
+    fun saveCommission(pickme: Double, uber: Double) {
+        viewModelScope.launch {
+            vehicleRepository.setCommissionForAll(pickme, uber)
+            settings.setCommissionConfirmed(true)
+        }
+    }
+
+    /** The driver says the current rates are right. */
+    fun confirmCommission() {
+        viewModelScope.launch { settings.setCommissionConfirmed(true) }
+    }
 
     /** The driver taps ✓ on a request they actually took (or taps again to undo). */
     fun setTaken(trip: TripLog, taken: Boolean) {
@@ -100,6 +129,7 @@ class HomeViewModel(
                     app.tripSyncRepository,
                     app.proRepository,
                     app.goalRepository,
+                    app.appSettings,
                 )
             }
         }

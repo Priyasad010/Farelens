@@ -101,6 +101,7 @@ fun SettingsScreen(
 ) {
     val isPro by viewModel.isPro.collectAsStateWithLifecycle()
     val proStatus by viewModel.proStatus.collectAsStateWithLifecycle()
+    val commission by viewModel.commission.collectAsStateWithLifecycle()
     val profitGoalLkr by viewModel.profitGoalLkr.collectAsStateWithLifecycle()
     val dayStartHour by viewModel.dayStartHour.collectAsStateWithLifecycle()
     val profiles by viewModel.profiles.collectAsStateWithLifecycle()
@@ -152,6 +153,9 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item { PlanSummaryCard(status = proStatus, onOpenUpgrade = onOpenUpgrade) }
+            if (commission != null) {
+                item { CommissionSettingsCard(percents = commission, onSave = viewModel::saveCommission) }
+            }
             item { LanguageCard() }
             item {
                 RideAlertsCard(

@@ -81,6 +81,11 @@ class VehicleRepository(
         dao.upsert(profile)
     }
 
+    /** Applies the PickMe and Uber commission (fractions) to every vehicle profile. */
+    suspend fun setCommissionForAll(pickme: Double, uber: Double) {
+        dao.setCommissionForAll(pickme, uber)
+    }
+
     /**
      * Makes profile [id] the only active one.
      * @throws IllegalArgumentException if no profile has that id.

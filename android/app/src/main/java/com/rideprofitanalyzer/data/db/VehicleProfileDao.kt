@@ -71,6 +71,13 @@ abstract class VehicleProfileDao {
         require(activate(id) == 1) { "No vehicle profile with id=$id" }
     }
 
+    /**
+     * Sets both commission rates (fractions: 0.15 = 15%) on every profile. A
+     * commission belongs to the ride app, not to a vehicle, so it is one setting.
+     */
+    @Query("UPDATE vehicle_profiles SET pickme_commission_rate = :pickme, uber_commission_rate = :uber")
+    abstract suspend fun setCommissionForAll(pickme: Double, uber: Double)
+
     @Upsert
     protected abstract suspend fun upsertRow(profile: VehicleProfile): Long
 
