@@ -2,6 +2,8 @@ import { Router } from 'express';
 import { Platform, Prisma, ProfitabilityLevel, Role, VehicleType } from '@prisma/client';
 import { z } from 'zod';
 import { prisma } from '../db';
+import { HttpError } from '../lib/httpError';
+import { computePlanStatus } from '../lib/plan';
 import { round2, serializeTrip, toNumber } from '../lib/serialize';
 import { getAuth, requireAuth } from '../middleware/auth';
 
@@ -38,6 +40,16 @@ const TripCreate = z
 tripsRouter.post('/', requireAuth, async (req, res) => {
   const { driverId } = getAuth(req);
   const input = TripCreate.parse(req.body);
+
+  // Cloud backup is a Pro feature. The app already skips the upload for Free
+  // drivers; this stops an old or modified app from bypassing that.
+  const driver = await prisma.driver.findUnique({
+    where: { id: driverId },
+    select: { role: true, trialEndsAt: true, proExpiresAt: true },
+  });
+  if (!driver || computePlanStatus(driver).plan !== 'PRO') {
+    throw new HttpError(402, 'Cloud backup needs the Pro plan', 'pro_required');
+  }
 
   try {
     const trip = await prisma.trip.create({

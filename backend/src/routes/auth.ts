@@ -10,10 +10,15 @@ import { signAccessToken } from '../middleware/auth';
 
 export const authRouter = Router();
 
-/** Slows down API-key guessing: 20 attempts per IP per 15 minutes. */
+/**
+ * Slows down API-key guessing: 20 FAILED attempts per IP per 15 minutes.
+ * Successful logins are not counted, so many drivers sharing one mobile-network
+ * IP cannot lock each other out.
+ */
 const tokenLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 20,
+  skipSuccessfulRequests: true,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
   message: { error: { code: 'rate_limited', message: 'Too many attempts, try again later' } },
