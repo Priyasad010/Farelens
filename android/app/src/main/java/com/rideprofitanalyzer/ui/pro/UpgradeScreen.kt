@@ -173,6 +173,7 @@ private fun WhatProGivesCard() {
         Text(stringResource(R.string.upgrade_what_title), style = MaterialTheme.typography.titleMedium)
         listOf(
             R.string.upgrade_feature_exact,
+            R.string.upgrade_feature_per_hour,
             R.string.upgrade_feature_voice,
             R.string.upgrade_feature_vehicles,
             R.string.upgrade_feature_history,

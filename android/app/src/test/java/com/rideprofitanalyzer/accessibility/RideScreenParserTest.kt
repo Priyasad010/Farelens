@@ -107,4 +107,76 @@ class RideScreenParserTest {
         assertEquals(1_250.0, RideScreenParser.findFare(screen)!!, 0.001)
         assertEquals(12.4, RideScreenParser.findTripDistanceKm(screen)!!, 0.001)
     }
+
+    // ---- Durations (trip time and time to the pickup) ----
+
+    @Test
+    fun `PickMe request - trip time in hours and minutes`() {
+        // "7 hr 53 min  (394.19 km)" on the real screen.
+        assertEquals(7 * 60 + 53, RideScreenParser.findTripMinutes(pickMeRequest))
+    }
+
+    @Test
+    fun `PickMe request - pickup minutes, not the trip time`() {
+        assertEquals(2, RideScreenParser.findPickupMinutes(pickMeRequest))
+    }
+
+    @Test
+    fun `pickup minutes when the away label and distance are separate views`() {
+        val screen = listOf("850.00 LKR", "TUK", "3 min away", "(1.2 km)", "Badulla", "15 min (6.4 km)", "Hali Ela")
+        assertEquals(3, RideScreenParser.findPickupMinutes(screen))
+        assertEquals(15, RideScreenParser.findTripMinutes(screen))
+    }
+
+    @Test
+    fun `trip time with hours only and with hours plus minutes`() {
+        assertEquals(60, RideScreenParser.findTripMinutes(listOf("1 hr (30 km)")))
+        assertEquals(65, RideScreenParser.findTripMinutes(listOf("1 hr 5 min (30 km)")))
+        assertEquals(125, RideScreenParser.findTripMinutes(listOf("2 hrs 5 mins (60.5 km)")))
+    }
+
+    @Test
+    fun `trip time when the duration and its distance are separate views`() {
+        val screen = listOf("2 min away", "(0.4 km)", "Badulla", "12 min", "(3.2 km)", "Passara")
+        assertEquals(12, RideScreenParser.findTripMinutes(screen))
+        assertEquals(2, RideScreenParser.findPickupMinutes(screen))
+    }
+
+    @Test
+    fun `durations from a whole card merged into one view`() {
+        val screen = listOf(pickMeRequest.joinToString("\n"))
+        assertEquals(473, RideScreenParser.findTripMinutes(screen))
+        assertEquals(2, RideScreenParser.findPickupMinutes(screen))
+    }
+
+    @Test
+    fun `no duration on the screen gives null, never a guess`() {
+        val screen = listOf("LKR 1,250", "12.4 km trip", "1.1 km")
+        assertNull(RideScreenParser.findTripMinutes(screen))
+        assertNull(RideScreenParser.findPickupMinutes(screen))
+    }
+
+    @Test
+    fun `PickMe map screen has no trip or pickup time`() {
+        assertNull(RideScreenParser.findTripMinutes(pickMeSearching))
+        assertNull(RideScreenParser.findPickupMinutes(pickMeSearching))
+    }
+
+    @Test
+    fun `a duration not next to a distance is not the trip time`() {
+        // "5 min" here is some other label, with no distance beside it.
+        assertNull(RideScreenParser.findTripMinutes(listOf("Arriving in 5 min", "Badulla", "(3.2 km)", "Passara")))
+    }
+
+    @Test
+    fun `zero and absurd durations are rejected`() {
+        assertNull(RideScreenParser.findTripMinutes(listOf("0 min (3.2 km)")))
+        assertNull(RideScreenParser.findTripMinutes(listOf("30 hr (3.2 km)")))
+        assertNull(RideScreenParser.findPickupMinutes(listOf("9 hr away (3.2 km)")))
+    }
+
+    @Test
+    fun `the word minimum is not a duration`() {
+        assertNull(RideScreenParser.findTripMinutes(listOf("Minimum 50 fare (3.2 km)")))
+    }
 }

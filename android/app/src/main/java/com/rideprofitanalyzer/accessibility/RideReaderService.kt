@@ -329,6 +329,8 @@ class RideReaderService : AccessibilityService() {
             vehicleType = service?.vehicleType,
             serviceLabel = service?.label,
             capturedAtMillis = System.currentTimeMillis(),
+            tripMinutes = RideScreenParser.findTripMinutes(snapshot.texts),
+            pickupMinutes = RideScreenParser.findPickupMinutes(snapshot.texts),
         )
     }
 
@@ -363,6 +365,8 @@ class RideReaderService : AccessibilityService() {
                 distanceKm = RideScreenParser.findTripDistanceKm(snapshot.texts),
                 pickupKm = RideScreenParser.findPickupDistanceKm(snapshot.texts),
                 vehicleLabel = RideScreenParser.findVehicleType(snapshot.texts)?.label,
+                tripMinutes = RideScreenParser.findTripMinutes(snapshot.texts),
+                pickupMinutes = RideScreenParser.findPickupMinutes(snapshot.texts),
             ),
         )
     }

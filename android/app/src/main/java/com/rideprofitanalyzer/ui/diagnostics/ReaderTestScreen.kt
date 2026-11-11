@@ -200,7 +200,9 @@ private fun SnapshotCard(entry: ReaderSnapshotLog) {
                 text = "Fare: ${entry.fare?.let { "LKR %,.2f".format(Locale.US, it) } ?: "–"}   " +
                     "Trip: ${entry.distanceKm?.let { "$it km" } ?: "–"}   " +
                     "Pickup: ${entry.pickupKm?.let { "$it km" } ?: "–"}   " +
-                    "Vehicle: ${entry.vehicleLabel ?: "–"}",
+                    "Vehicle: ${entry.vehicleLabel ?: "–"}   " +
+                    "Trip time: ${entry.tripMinutes?.let { "$it min" } ?: "–"}   " +
+                    "Pickup time: ${entry.pickupMinutes?.let { "$it min" } ?: "–"}",
                 style = MaterialTheme.typography.titleSmall,
             )
             SelectionContainer {
@@ -233,7 +235,8 @@ private fun buildReport(
         entries.forEach { e ->
             appendLine(
                 "[${formatTime(e.capturedAtMillis)}] ${e.packageName}  fare=${e.fare ?: "-"}  km=${e.distanceKm ?: "-"}" +
-                    "  pickup=${e.pickupKm ?: "-"}  vehicle=${e.vehicleLabel ?: "-"}",
+                    "  pickup=${e.pickupKm ?: "-"}  vehicle=${e.vehicleLabel ?: "-"}" +
+                    "  tripMin=${e.tripMinutes ?: "-"}  pickupMin=${e.pickupMinutes ?: "-"}",
             )
             appendLine(e.texts.joinToString(" | "))
         }

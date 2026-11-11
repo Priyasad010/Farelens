@@ -130,6 +130,22 @@ object FareCalculator {
     }
 
     /**
+     * What the driver keeps per hour of this ride: [profitLkr] over the trip
+     * time plus the drive to the pickup.
+     *
+     * Null when the trip time is unknown (not every screen shows it): never a
+     * made-up figure. A missing pickup time counts as 0, so for a far pickup
+     * the result is somewhat optimistic. Can be negative.
+     */
+    fun calculateProfitPerHour(profitLkr: Double, tripMinutes: Int?, pickupMinutes: Int?): Double? {
+        if (tripMinutes == null || tripMinutes <= 0 || !profitLkr.isFinite()) return null
+        val totalMinutes = tripMinutes + (pickupMinutes ?: 0).coerceAtLeast(0)
+        return profitLkr / (totalMinutes / MINUTES_PER_HOUR)
+    }
+
+    private const val MINUTES_PER_HOUR = 60.0
+
+    /**
      * Rates [netProfitPerKm] against [profile]'s thresholds:
      * - GREEN: >= minProfitableRatePerKm
      * - AMBER: >= minProfitableRatePerKm x (40/60)

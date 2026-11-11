@@ -71,6 +71,41 @@ data class TripLog(
     /** Non-null when the server permanently rejected this trip; it won't be retried. */
     @ColumnInfo(name = "sync_error")
     val syncError: String? = null,
+
+    /**
+     * What the driver keeps for the whole ride in LKR (after commission and
+     * running cost, pickup drive included). Null if unknown.
+     */
+    @ColumnInfo(name = "profit_lkr")
+    val profitLkr: Double? = null,
+
+    /**
+     * True when [profitLkr] was worked out later from [netProfitPerKm] and the
+     * trip distance (rides logged before this column existed), so it ignores
+     * the pickup drive. Show such figures as approximate.
+     */
+    @ColumnInfo(name = "profit_estimated", defaultValue = "0")
+    val profitEstimated: Boolean = false,
+
+    /** Distance to the pickup in km, if the screen showed it. */
+    @ColumnInfo(name = "pickup_km")
+    val pickupKm: Double? = null,
+
+    /** Trip duration in minutes, if the screen showed it. */
+    @ColumnInfo(name = "trip_minutes")
+    val tripMinutes: Int? = null,
+
+    /** Minutes to the pickup, if the screen showed it. */
+    @ColumnInfo(name = "pickup_minutes")
+    val pickupMinutes: Int? = null,
+
+    /** True once the ride is known to have been taken (not just offered). */
+    @ColumnInfo(name = "accepted", defaultValue = "0")
+    val accepted: Boolean = false,
+
+    /** How [accepted] was set; null while not accepted. */
+    @ColumnInfo(name = "accepted_source")
+    val acceptedSource: AcceptSource? = null,
 ) {
     companion object {
         const val TABLE_NAME = "trip_logs"

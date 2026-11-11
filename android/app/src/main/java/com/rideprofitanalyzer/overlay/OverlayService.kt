@@ -458,6 +458,7 @@ class OverlayService : LifecycleService() {
             profitLkr = result.profit,
             level = result.level,
             showExactProfit = showExactProfit,
+            profitPerHour = FareCalculator.calculateProfitPerHour(result.profit, ride.tripMinutes, ride.pickupMinutes),
         )
     }
 

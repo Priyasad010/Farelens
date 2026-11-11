@@ -110,6 +110,9 @@ enum class ProFeature {
     /** Overlay shows the exact LKR/km figure; Free sees only the colour rating. */
     EXACT_PROFIT,
 
+    /** Overlay also shows profit per hour (needs the trip time from the ride screen). */
+    PROFIT_PER_HOUR,
+
     /** Spoken rating + a different vibration rhythm per rating. Free gets one short buzz. */
     RICH_ALERTS,
 

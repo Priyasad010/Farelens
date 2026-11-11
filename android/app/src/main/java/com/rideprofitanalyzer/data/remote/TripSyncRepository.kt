@@ -90,6 +90,10 @@ class TripSyncRepository(
             netProfitPerKm = result.profitPerKmDriven,
             profitabilityLevel = result.level,
             capturedAtMillis = ride.capturedAtMillis,
+            profitLkr = result.profit,
+            pickupKm = ride.pickupDistanceKm,
+            tripMinutes = ride.tripMinutes,
+            pickupMinutes = ride.pickupMinutes,
         )
         return tripLogDao.insert(trip) != DUPLICATE_ROW_ID
     }

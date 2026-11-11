@@ -266,4 +266,8 @@
     <string name="message_pro_invalid_key">The server rejected your driver key.</string>
     <string name="message_pro_no_key">Enter your driver key in Settings first.</string>
     <string name="overlay_pro_hint">Exact profit: Pro</string>
-    <string name="overlay_pro_value">Pro</string></resources>
+    <string name="overlay_pro_value">Pro</string>
+    <!-- Profit per hour (Pro) -->
+    <!-- %1$s = whole rupees, e.g. "2,400" -->
+    <string name="overlay_per_hour">≈ %1$s LKR per hour</string>
+    <string name="upgrade_feature_per_hour">Profit per hour on the overlay, not just per km</string></resources>

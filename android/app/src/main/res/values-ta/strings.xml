@@ -235,4 +235,7 @@
     <string name="message_pro_invalid_key">உங்கள் driver key-ஐ சேவையகம் ஏற்கவில்லை.</string>
     <string name="message_pro_no_key">முதலில் Settings-இல் driver key-ஐ உள்ளிடவும்.</string>
     <string name="overlay_pro_hint">துல்லிய இலாபம்: Pro</string>
-    <string name="overlay_pro_value">Pro</string></resources>
+    <string name="overlay_pro_value">Pro</string>
+    <!-- Profit per hour (Pro) -->
+    <string name="overlay_per_hour">மணிக்கு ≈ ரூ. %1$s</string>
+    <string name="upgrade_feature_per_hour">Overlay-இல் கி.மீ.க்கு மட்டுமல்ல, மணிக்கான இலாபமும்</string></resources>

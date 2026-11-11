@@ -235,4 +235,7 @@
     <string name="message_pro_invalid_key">ඔබේ driver key එක server එක පිළිගත්තේ නැහැ.</string>
     <string name="message_pro_no_key">මුලින් Settings වල driver key එක ඇතුල් කරන්න.</string>
     <string name="overlay_pro_hint">හරියටම ලාභය: Pro</string>
-    <string name="overlay_pro_value">Pro</string></resources>
+    <string name="overlay_pro_value">Pro</string>
+    <!-- Profit per hour (Pro) -->
+    <string name="overlay_per_hour">පැයකට ආසන්න වශයෙන් රු. %1$s</string>
+    <string name="upgrade_feature_per_hour">Overlay එකේ කිලෝමීටරයකට පමණක් නොව, පැයකට ලාභයත්</string></resources>

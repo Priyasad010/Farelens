@@ -28,6 +28,8 @@ enum class RidePlatform {
  * @property vehicleType Vehicle category the request is for, read from the
  *   card (e.g. "BIKE"), or null if not shown or not recognised.
  * @property serviceLabel The raw label that [vehicleType] came from.
+ * @property tripMinutes Trip duration in minutes ("7 hr 53 min"), or null if the screen doesn't show one.
+ * @property pickupMinutes Time to the pickup in minutes ("2 min away"), or null.
  * @property capturedAtMillis Wall-clock time the screen was read.
  */
 data class RideData(
@@ -39,4 +41,6 @@ data class RideData(
     val vehicleType: VehicleType? = null,
     val serviceLabel: String? = null,
     val capturedAtMillis: Long,
+    val tripMinutes: Int? = null,
+    val pickupMinutes: Int? = null,
 )

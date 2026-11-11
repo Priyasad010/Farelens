@@ -144,6 +144,59 @@ object RideScreenParser {
             .firstOrNull { it in 0.0..MAX_DISTANCE_KM }
     }
 
+    /** "7 hr 53 min" / "1 hr" / "15 min": the hours and minutes parts of a duration. */
+    private val HOURS = Regex("""(\d+)\s*(?:hrs?|hours?)\b""", RegexOption.IGNORE_CASE)
+    private val MINUTES = Regex("""(\d+)\s*(?:mins?|minutes?)\b""", RegexOption.IGNORE_CASE)
+
+    /** A line that is only a distance, e.g. "(6.4 km)", the second half of a split trip line. */
+    private val DISTANCE_ONLY_LINE = Regex("""^\(?\s*\d+(?:\.\d+)?\s*km\s*\)?$""", RegexOption.IGNORE_CASE)
+
+    private const val MAX_TRIP_MINUTES = 24 * 60
+    private const val MAX_PICKUP_MINUTES = 3 * 60
+
+    /**
+     * The trip duration in minutes ("7 hr 53 min  (394.19 km)" -> 473), or
+     * null if the screen doesn't show one.
+     *
+     * The trip line is the last duration that is not the pickup ("... away") and
+     * sits next to a distance: on the same line ("15 min (6.4 km)") or, when the
+     * app splits it into two views, on the line just before the distance
+     * ("15 min" / "(6.4 km)").
+     */
+    fun findTripMinutes(texts: List<String>): Int? {
+        val lines = texts.flatMap { it.lines() }.map { it.trim() }
+        var found: Int? = null
+        for ((index, line) in lines.withIndex()) {
+            if (PICKUP_MARKER.containsMatchIn(line)) continue
+            val minutes = durationMinutes(line) ?: continue
+            val distanceOnSameLine = DISTANCE.containsMatchIn(line)
+            val distanceOnNextLine = lines.getOrNull(index + 1)?.let { DISTANCE_ONLY_LINE.matches(it) } == true
+            if ((distanceOnSameLine || distanceOnNextLine) && minutes in 1..MAX_TRIP_MINUTES) found = minutes
+        }
+        return found
+    }
+
+    /**
+     * Minutes until the driver reaches the pickup ("2 min away (0.3 km)" -> 2),
+     * or null if the screen doesn't show one. Works when "3 min away" and its
+     * distance are separate views.
+     */
+    fun findPickupMinutes(texts: List<String>): Int? =
+        texts.asSequence()
+            .flatMap { it.lineSequence() }
+            .map { it.trim() }
+            .filter { PICKUP_MARKER.containsMatchIn(it) }
+            .mapNotNull { durationMinutes(it) }
+            .firstOrNull { it in 0..MAX_PICKUP_MINUTES }
+
+    /** Hours and minutes found in [line] as total minutes, or null if it has no duration. */
+    private fun durationMinutes(line: String): Int? {
+        val hours = HOURS.find(line)?.groupValues?.get(1)?.toIntOrNull()
+        val minutes = MINUTES.find(line)?.groupValues?.get(1)?.toIntOrNull()
+        if (hours == null && minutes == null) return null
+        return (hours ?: 0) * 60 + (minutes ?: 0)
+    }
+
     /**
      * The vehicle category the request is for, from a line that is exactly
      * a known label (e.g. "BIKE"), or null if none is found.

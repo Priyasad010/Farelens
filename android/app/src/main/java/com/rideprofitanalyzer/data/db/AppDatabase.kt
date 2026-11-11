@@ -22,13 +22,15 @@ import com.rideprofitanalyzer.utils.Constants
  */
 @Database(
     entities = [VehicleProfile::class, TripLog::class],
-    version = 3,
+    version = 4,
     exportSchema = true,
     autoMigrations = [
         // v2 adds the trip_logs table.
         AutoMigration(from = 1, to = 2),
         // v3 adds fuel_type / km_per_litre / maintenance_per_km to vehicle_profiles.
         AutoMigration(from = 2, to = 3, spec = AppDatabase.FuelPricingMigration::class),
+        // v4 adds profit_lkr, pickup/trip minutes and the accepted flag to trip_logs.
+        AutoMigration(from = 3, to = 4, spec = AppDatabase.TripProfitMigration::class),
     ],
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -36,6 +38,21 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun vehicleProfileDao(): VehicleProfileDao
 
     abstract fun tripLogDao(): TripLogDao
+
+    /**
+     * After Room adds the v4 columns: give every existing ride a rupee profit
+     * so history and summaries have a number. It is only an estimate (profit
+     * per km x trip km, which leaves out the pickup drive), so the row is
+     * flagged `profit_estimated`. Minutes and the accepted flag stay unknown/false.
+     */
+    class TripProfitMigration : AutoMigrationSpec {
+        override fun onPostMigrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "UPDATE trip_logs SET profit_lkr = net_profit_per_km * distance_km, profit_estimated = 1 " +
+                    "WHERE profit_lkr IS NULL",
+            )
+        }
+    }
 
     /**
      * After Room adds the v3 columns: switch profiles the driver never edited

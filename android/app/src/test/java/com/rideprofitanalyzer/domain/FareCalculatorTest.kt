@@ -4,6 +4,7 @@ import com.rideprofitanalyzer.data.model.VehicleProfile
 import com.rideprofitanalyzer.data.model.VehicleType
 import com.rideprofitanalyzer.domain.model.RidePlatform
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class FareCalculatorTest {
@@ -41,6 +42,29 @@ class FareCalculatorTest {
         val withPickupZero = FareCalculator.calculateRideProfit(600.0, 5.0, 0.0, tuk, RidePlatform.PICKME)
         val tripOnly = FareCalculator.calculateNetProfitPerKm(600.0, 5.0, tuk, RidePlatform.PICKME)
         assertEquals(tripOnly, withPickupZero.profitPerKmDriven, 0.0001)
+    }
+
+    @Test
+    fun `profit per hour counts trip time plus pickup time`() {
+        // Profit 422 over 20 + 10 minutes = half an hour -> 844 per hour.
+        assertEquals(844.0, FareCalculator.calculateProfitPerHour(422.0, tripMinutes = 20, pickupMinutes = 10)!!, 0.001)
+    }
+
+    @Test
+    fun `profit per hour with an unknown pickup time counts it as zero`() {
+        assertEquals(1_266.0, FareCalculator.calculateProfitPerHour(422.0, tripMinutes = 20, pickupMinutes = null)!!, 0.001)
+    }
+
+    @Test
+    fun `profit per hour is null when the trip time is unknown or not positive`() {
+        assertNull(FareCalculator.calculateProfitPerHour(422.0, tripMinutes = null, pickupMinutes = 5))
+        assertNull(FareCalculator.calculateProfitPerHour(422.0, tripMinutes = 0, pickupMinutes = 5))
+        assertNull(FareCalculator.calculateProfitPerHour(422.0, tripMinutes = -3, pickupMinutes = 5))
+    }
+
+    @Test
+    fun `a losing ride has a negative profit per hour`() {
+        assertEquals(-120.0, FareCalculator.calculateProfitPerHour(-60.0, tripMinutes = 20, pickupMinutes = 10)!!, 0.001)
     }
 
     @Test

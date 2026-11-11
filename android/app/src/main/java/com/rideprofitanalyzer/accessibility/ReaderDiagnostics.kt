@@ -19,6 +19,10 @@ data class ReaderSnapshotLog(
     val pickupKm: Double? = null,
     /** Vehicle category label found on the card (e.g. "BIKE"), or null. */
     val vehicleLabel: String? = null,
+    /** Trip duration in minutes the parser found ("7 hr 53 min" -> 473), or null. */
+    val tripMinutes: Int? = null,
+    /** Minutes to the pickup the parser found ("2 min away" -> 2), or null. */
+    val pickupMinutes: Int? = null,
 )
 
 /**

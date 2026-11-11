@@ -44,6 +44,11 @@ sealed interface OverlayUiState {
          * (the level pill and a coloured symbol), with a hint about Pro.
          */
         val showExactProfit: Boolean = true,
+        /**
+         * Profit per hour of the ride (trip time + the drive to the pickup), or
+         * null when the screen showed no trip time. Shown only with [showExactProfit] (Pro).
+         */
+        val profitPerHour: Double? = null,
     ) : OverlayUiState
 }
 
@@ -120,6 +125,11 @@ class RideOverlayView(context: Context) : FrameLayout(context) {
         addView(metric(profitValue, R.string.overlay_profit_label), weighted())
     }
 
+    /** "≈ 2,400 LKR per hour" under the metrics (Pro, and only when the screen showed the trip time). */
+    private val hourValue = text(sizeSp = 13f, bold = true, color = COLOR_TEXT_MUTED).apply {
+        visibility = View.GONE
+    }
+
     private val headerRow = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
@@ -144,6 +154,7 @@ class RideOverlayView(context: Context) : FrameLayout(context) {
             bottomMargin = dpInt(10f)
         })
         addView(metricsRow)
+        addView(hourValue, topMargin(8f))
     }
 
     private val bubble = text(sizeSp = 16f, bold = true).apply {
@@ -195,7 +206,7 @@ class RideOverlayView(context: Context) : FrameLayout(context) {
         statusText.text = title
         statusHint.text = hint
         setVisible(true, statusText, statusHint)
-        setVisible(false, netValue, netCaption, divider, metricsRow)
+        setVisible(false, netValue, netCaption, divider, metricsRow, hourValue)
         bubble.text = bubbleText
         bubbleBackground.setStroke(dpInt(3f), COLOR_NEUTRAL_RING)
     }
@@ -226,6 +237,13 @@ class RideOverlayView(context: Context) : FrameLayout(context) {
 
         setVisible(false, statusText, statusHint)
         setVisible(true, netValue, netCaption, divider, metricsRow)
+
+        // Profit per hour needs the trip time from the screen, so it is not always known.
+        val perHour = ride.profitPerHour.takeIf { ride.showExactProfit }
+        if (perHour != null) {
+            hourValue.text = context.getString(R.string.overlay_per_hour, formatRate(perHour))
+        }
+        setVisible(perHour != null, hourValue)
 
         bubble.text = if (ride.showExactProfit) formatRate(ride.profitPerKmDriven) else levelIcon(ride.level)
         bubbleBackground.setStroke(dpInt(3f), levelColor)
