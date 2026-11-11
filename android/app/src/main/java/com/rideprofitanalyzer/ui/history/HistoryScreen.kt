@@ -67,6 +67,7 @@ import kotlin.math.roundToInt
 fun HistoryScreen(
     onBack: () -> Unit,
     onOpenUpgrade: () -> Unit,
+    onOpenBestTimes: () -> Unit,
     viewModel: HistoryViewModel = viewModel(factory = HistoryViewModel.Factory),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -107,6 +108,7 @@ fun HistoryScreen(
             if (!isPro) {
                 item { LockedHint(onOpenUpgrade) }
             }
+            item { BestTimesEntry(isPro = isPro, onClick = if (isPro) onOpenBestTimes else onOpenUpgrade) }
 
             val current = state
             if (current == null) {
@@ -188,6 +190,23 @@ private fun LockedHint(onOpenUpgrade: () -> Unit) {
     SectionCard {
         Text(stringResource(R.string.history_locked_hint), style = MaterialTheme.typography.bodyMedium)
         Button(onClick = onOpenUpgrade) { Text(stringResource(R.string.upgrade_title)) }
+    }
+}
+
+/** Opens the Best times screen (Pro); a Free driver is taken to the Upgrade screen instead. */
+@Composable
+private fun BestTimesEntry(isPro: Boolean, onClick: () -> Unit) {
+    SectionCard {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (!isPro) Icon(Icons.Rounded.Lock, contentDescription = null, modifier = Modifier.height(18.dp))
+            Text(stringResource(R.string.besttimes_card_title), style = MaterialTheme.typography.titleMedium)
+        }
+        Text(
+            stringResource(R.string.besttimes_card_text),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Button(onClick = onClick) { Text(stringResource(if (isPro) R.string.besttimes_open else R.string.upgrade_title)) }
     }
 }
 

@@ -10,6 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import com.rideprofitanalyzer.ui.besttimes.BestTimesScreen
 import com.rideprofitanalyzer.ui.diagnostics.ReaderTestScreen
 import com.rideprofitanalyzer.ui.history.HistoryScreen
 import com.rideprofitanalyzer.ui.pro.UpgradeScreen
@@ -40,7 +41,7 @@ class MainActivity : AppCompatActivity() {
     }
 }
 
-private enum class Screen { HOME, SETTINGS, READER_TEST, UPGRADE, HISTORY }
+private enum class Screen { HOME, SETTINGS, READER_TEST, UPGRADE, HISTORY, BEST_TIMES }
 
 @Composable
 private fun AppRoot() {
@@ -48,7 +49,11 @@ private fun AppRoot() {
     var screen by rememberSaveable { mutableStateOf(Screen.HOME) }
 
     BackHandler(enabled = screen != Screen.HOME) {
-        screen = if (screen == Screen.READER_TEST) Screen.SETTINGS else Screen.HOME
+        screen = when (screen) {
+            Screen.READER_TEST -> Screen.SETTINGS
+            Screen.BEST_TIMES -> Screen.HISTORY
+            else -> Screen.HOME
+        }
     }
 
     when (screen) {
@@ -59,6 +64,11 @@ private fun AppRoot() {
         )
         Screen.HISTORY -> HistoryScreen(
             onBack = { screen = Screen.HOME },
+            onOpenUpgrade = { screen = Screen.UPGRADE },
+            onOpenBestTimes = { screen = Screen.BEST_TIMES },
+        )
+        Screen.BEST_TIMES -> BestTimesScreen(
+            onBack = { screen = Screen.HISTORY },
             onOpenUpgrade = { screen = Screen.UPGRADE },
         )
         Screen.SETTINGS -> SettingsScreen(

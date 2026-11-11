@@ -305,4 +305,30 @@
     <string name="history_worst_taken">Weakest ride you took</string>
     <string name="history_ride_line">%1$s LKR/km · fare LKR %2$s · %3$s km</string>
     <string name="history_list_title">Requests in this period</string>
-    <string name="upgrade_feature_summaries">7-day and 30-day summaries: profit, ratings, PickMe vs Uber</string></resources>
+    <string name="upgrade_feature_summaries">7-day and 30-day summaries: profit, ratings, PickMe vs Uber</string>
+    <!-- Best times (Pro) -->
+    <string name="besttimes_title">Best times</string>
+    <string name="besttimes_card_title">Your best times</string>
+    <string name="besttimes_card_text">When better rides are offered to you, found from your own history.</string>
+    <string name="besttimes_open">Open</string>
+    <string name="besttimes_locked">Best times is a Pro feature.</string>
+    <string name="besttimes_need_more_title">Not enough rides yet</string>
+    <!-- %1$d = requests needed, %2$d = days needed -->
+    <string name="besttimes_need_more_text">Keep the overlay on. To find your pattern we need at least %1$d requests over %2$d different days.</string>
+    <!-- requests so far / needed, days so far / needed -->
+    <string name="besttimes_progress">%1$d of %2$d requests · %3$d of %4$d days</string>
+    <string name="besttimes_top_title">Your best times</string>
+    <string name="besttimes_overall">Your overall average: %1$s LKR/km</string>
+    <!-- %1$s = weekday (Mon), %2$s = hours (08:00–10:00) -->
+    <string name="besttimes_slot_title">%1$s %2$s</string>
+    <string name="besttimes_slot_range">%1$02d:00–%2$02d:00</string>
+    <string name="besttimes_slot_stats">Average %1$s LKR/km · %2$d requests</string>
+    <string name="besttimes_slot_lift">%1$s LKR/km above your average</string>
+    <string name="besttimes_slot_per_hour">≈ Rs. %1$s per hour</string>
+    <string name="besttimes_none_better">No time of the week clearly beats your average yet.</string>
+    <string name="besttimes_hours_title">By hour of the day</string>
+    <string name="besttimes_days_title">By day of the week</string>
+    <string name="besttimes_legend">Violet: better than your average. Grey: not better. Faint: too few requests.</string>
+    <!-- %1$d = weeks -->
+    <string name="besttimes_note">Based on the requests you were offered in the last %1$d weeks, not only the rides you took. Small samples are pulled towards your overall average, so luck does not look like a pattern.</string>
+    <string name="upgrade_feature_best_times">Your best days and hours, found from your own rides</string></resources>

@@ -272,4 +272,26 @@
     <string name="history_worst_taken">ඔබ ගත්ත දුර්වලම ride එක</string>
     <string name="history_ride_line">රු. %1$s/km · fare රු. %2$s · km %3$s</string>
     <string name="history_list_title">මේ කාලයේ requests</string>
-    <string name="upgrade_feature_summaries">දින 7 සහ දින 30 සාරාංශ: ලාභය, ඇගයීම්, PickMe vs Uber</string></resources>
+    <string name="upgrade_feature_summaries">දින 7 සහ දින 30 සාරාංශ: ලාභය, ඇගයීම්, PickMe vs Uber</string>
+    <!-- Best times (Pro) -->
+    <string name="besttimes_title">හොඳම වෙලාවන්</string>
+    <string name="besttimes_card_title">ඔබේ හොඳම වෙලාවන්</string>
+    <string name="besttimes_card_text">ඔබට හොඳ rides ලැබෙන වෙලාවන්, ඔබේම ඉතිහාසයෙන්.</string>
+    <string name="besttimes_open">විවෘත කරන්න</string>
+    <string name="besttimes_locked">හොඳම වෙලාවන් Pro විශේෂාංගයක්.</string>
+    <string name="besttimes_need_more_title">තවම rides ප්‍රමාණවත් නැහැ</string>
+    <string name="besttimes_need_more_text">Overlay එක on කරලා තියන්න. ඔබේ රටාව හොයාගන්න වෙනස් දවස් %2$d ක requests අවම %1$d ක් ඕන.</string>
+    <string name="besttimes_progress">requests %1$d / %2$d · දවස් %3$d / %4$d</string>
+    <string name="besttimes_top_title">ඔබේ හොඳම වෙලාවන්</string>
+    <string name="besttimes_overall">ඔබේ සමස්ත සාමාන්‍යය: රු. %1$s/km</string>
+    <string name="besttimes_slot_title">%1$s %2$s</string>
+    <string name="besttimes_slot_range">%1$02d:00–%2$02d:00</string>
+    <string name="besttimes_slot_stats">සාමාන්‍යය රු. %1$s/km · requests %2$d</string>
+    <string name="besttimes_slot_lift">ඔබේ සාමාන්‍යයට වඩා රු. %1$s/km වැඩියි</string>
+    <string name="besttimes_slot_per_hour">පැයකට ආසන්න වශයෙන් රු. %1$s</string>
+    <string name="besttimes_none_better">ඔබේ සාමාන්‍යයට පැහැදිලිව වඩා හොඳ වෙලාවක් තවම නැහැ.</string>
+    <string name="besttimes_hours_title">දවසේ පැය අනුව</string>
+    <string name="besttimes_days_title">සතියේ දවස අනුව</string>
+    <string name="besttimes_legend">දම්: ඔබේ සාමාන්‍යයට වඩා හොඳයි. අළු: නැහැ. අඳුරු: requests අඩුයි.</string>
+    <string name="besttimes_note">මේ තොරතුරු ගත්තේ ඔබ ගත්ත rides වලින් පමණක් නොව, පසුගිය සති %1$d තුළ ඔබට ආපු requests වලින්. කුඩා sample වල අගයන් ඔබේ සමස්ත සාමාන්‍යය දෙසට අදිනවා, වාසනාව රටාවක් ලෙස නොපෙනෙන්න.</string>
+    <string name="upgrade_feature_best_times">ඔබේම rides වලින් හොයාගත්ත ඔබේ හොඳම දවස් සහ පැය</string></resources>

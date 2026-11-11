@@ -272,4 +272,26 @@
     <string name="history_worst_taken">நீங்கள் எடுத்த பலவீனமான பயணம்</string>
     <string name="history_ride_line">ரூ. %1$s/கி.மீ. · கட்டணம் ரூ. %2$s · %3$s கி.மீ.</string>
     <string name="history_list_title">இந்தக் காலத்தின் கோரிக்கைகள்</string>
-    <string name="upgrade_feature_summaries">7 நாள், 30 நாள் சுருக்கங்கள்: இலாபம், மதிப்பீடுகள், PickMe vs Uber</string></resources>
+    <string name="upgrade_feature_summaries">7 நாள், 30 நாள் சுருக்கங்கள்: இலாபம், மதிப்பீடுகள், PickMe vs Uber</string>
+    <!-- Best times (Pro) -->
+    <string name="besttimes_title">சிறந்த நேரங்கள்</string>
+    <string name="besttimes_card_title">உங்கள் சிறந்த நேரங்கள்</string>
+    <string name="besttimes_card_text">உங்கள் வரலாற்றிலிருந்து, நல்ல பயணங்கள் வரும் நேரங்கள்.</string>
+    <string name="besttimes_open">திற</string>
+    <string name="besttimes_locked">சிறந்த நேரங்கள் ஒரு Pro அம்சம்.</string>
+    <string name="besttimes_need_more_title">இன்னும் போதுமான பயணங்கள் இல்லை</string>
+    <string name="besttimes_need_more_text">Overlay-ஐ இயக்கத்தில் வைத்திருங்கள். உங்கள் முறையைக் கண்டறிய %2$d வெவ்வேறு நாட்களில் குறைந்தது %1$d கோரிக்கைகள் தேவை.</string>
+    <string name="besttimes_progress">கோரிக்கைகள் %1$d / %2$d · நாட்கள் %3$d / %4$d</string>
+    <string name="besttimes_top_title">உங்கள் சிறந்த நேரங்கள்</string>
+    <string name="besttimes_overall">உங்கள் ஒட்டுமொத்த சராசரி: ரூ. %1$s/கி.மீ.</string>
+    <string name="besttimes_slot_title">%1$s %2$s</string>
+    <string name="besttimes_slot_range">%1$02d:00–%2$02d:00</string>
+    <string name="besttimes_slot_stats">சராசரி ரூ. %1$s/கி.மீ. · %2$d கோரிக்கைகள்</string>
+    <string name="besttimes_slot_lift">உங்கள் சராசரியை விட ரூ. %1$s/கி.மீ. அதிகம்</string>
+    <string name="besttimes_slot_per_hour">மணிக்கு ≈ ரூ. %1$s</string>
+    <string name="besttimes_none_better">உங்கள் சராசரியை விடத் தெளிவாக நல்ல நேரம் இன்னும் இல்லை.</string>
+    <string name="besttimes_hours_title">நாளின் மணி நேரப்படி</string>
+    <string name="besttimes_days_title">வாரத்தின் நாள்படி</string>
+    <string name="besttimes_legend">ஊதா: உங்கள் சராசரியை விட நல்லது. சாம்பல்: இல்லை. மங்கல்: கோரிக்கைகள் குறைவு.</string>
+    <string name="besttimes_note">நீங்கள் எடுத்த பயணங்கள் மட்டுமல்ல, கடந்த %1$d வாரங்களில் உங்களுக்கு வந்த கோரிக்கைகளின் அடிப்படையில். சிறிய மாதிரிகள் உங்கள் ஒட்டுமொத்த சராசரியை நோக்கி இழுக்கப்படுகின்றன, அதிர்ஷ்டம் முறைபோலத் தெரியாமல் இருக்க.</string>
+    <string name="upgrade_feature_best_times">உங்கள் சொந்த பயணங்களிலிருந்து கண்டறிந்த சிறந்த நாட்கள், மணிகள்</string></resources>

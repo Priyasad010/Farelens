@@ -127,6 +127,9 @@ enum class ProFeature {
 
     /** History screen: last 7 days and last 30 days (today is free). */
     PERIOD_SUMMARIES,
+
+    /** Best times: the driver's best days and hours, from their own rides. */
+    BEST_TIMES,
     ;
 
     companion object {
