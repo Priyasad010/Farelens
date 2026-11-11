@@ -1,5 +1,6 @@
 package com.rideprofitanalyzer.data.remote
 
+import com.rideprofitanalyzer.data.remote.dto.AppVersionDto
 import com.rideprofitanalyzer.data.remote.dto.BillingResponse
 import com.rideprofitanalyzer.data.remote.dto.TokenRequest
 import com.rideprofitanalyzer.data.remote.dto.TokenResponse
@@ -38,4 +39,8 @@ interface TripApiService {
     /** Plan status, prices and how to pay (bank details, the driver's reference code). */
     @GET("billing")
     suspend fun getBilling(@Header("Authorization") authorization: String): Response<BillingResponse>
+
+    /** Public update policy: minimum and latest version code, and where to download. */
+    @GET("app-version")
+    suspend fun getAppVersion(): Response<AppVersionDto>
 }

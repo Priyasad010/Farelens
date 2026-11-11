@@ -6,6 +6,7 @@ import com.rideprofitanalyzer.alerts.RideAlerter
 import com.rideprofitanalyzer.data.db.AppDatabase
 import com.rideprofitanalyzer.data.prefs.AppSettingsDataStore
 import com.rideprofitanalyzer.data.remote.ApiConfig
+import com.rideprofitanalyzer.data.remote.AppUpdateRepository
 import com.rideprofitanalyzer.data.remote.FuelPriceSyncRepository
 import com.rideprofitanalyzer.data.remote.ProRepository
 import com.rideprofitanalyzer.work.FuelPriceRefreshWorker
@@ -53,6 +54,9 @@ class RideProfitApplication : Application() {
 
     /** Pro / Free access: asks the backend, caches the answer. Everything Pro-only checks this. */
     val proRepository: ProRepository by lazy { ProRepository(ApiConfig.tripApiService, appSettings) }
+
+    /** Asks the backend whether this app version must or may be updated. */
+    val appUpdateRepository: AppUpdateRepository by lazy { AppUpdateRepository(ApiConfig.tripApiService) }
 
     val tripSyncRepository: TripSyncRepository by lazy {
         TripSyncRepository(database.tripLogDao(), ApiConfig.tripApiService, appSettings) { proRepository.isProNow() }

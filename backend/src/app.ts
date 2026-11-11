@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import { config } from './config';
 import { errorHandler, notFoundHandler } from './middleware/error';
 import { adminRouter } from './routes/admin';
+import { appVersionRouter } from './routes/appVersion';
 import { authRouter } from './routes/auth';
 import { billingRouter } from './routes/billing';
 import { fuelPricesRouter } from './routes/fuelPrices';
@@ -34,6 +35,7 @@ export function createApp() {
   app.use(express.json({ limit: '100kb' }));
 
   app.use('/api/health', healthRouter);
+  app.use('/api/app-version', appVersionRouter);
   app.use('/api/auth', authRouter);
   app.use('/api/billing', billingRouter);
   app.use('/api/admin', adminRouter);

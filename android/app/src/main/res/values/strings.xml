@@ -377,4 +377,11 @@
     <string name="commission_settings_title">Commission</string>
     <string name="commission_settings_text">PickMe %1$s%% · Uber %2$s%%</string>
     <string name="message_commission_saved">Commission saved for all vehicles</string>
-    <string name="message_commission_invalid">Enter a number from 0 to 50.</string></resources>
+    <string name="message_commission_invalid">Enter a number from 0 to 50.</string>
+    <string name="update_required_title">Update required</string>
+    <string name="update_available_title">Update available</string>
+    <string name="update_required_text">This version is too old to work any more. Please download version %1$s to continue.</string>
+    <string name="update_available_text">A new version (%1$s) of RideProfit is available.</string>
+    <string name="update_download">Download</string>
+    <string name="update_later">Later</string>
+</resources>

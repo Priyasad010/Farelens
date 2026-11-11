@@ -35,6 +35,7 @@ Dashboard: in web-dashboard/: copy .env.example to .env.local (DASHBOARD_API_KEY
 | 9.3 | Best times (Pro) via `BestTimeAnalyzer` (shrinkage, min samples) | Done, unit tested |
 | 9.4 | Daily profit goal (Pro): `WorkDay`, `ProfitGoal`, hand entries (Room v5 `profit_adjustments`) | Done, unit tested |
 | 9.5 | Commission check on Home + Settings, applies to all vehicles (Free) | Done, unit tested |
+| 11a | Release signing (`android/keystore.properties`, git-ignored; keystore in C:\RideProfitKeys, backed up by the owner) and update check: `GET /api/app-version` (env APP_MIN/LATEST_VERSION_CODE, APP_LATEST_VERSION_NAME, APP_DOWNLOAD_URL) + `UpdateDialog` | Done, 7 unit tests; not yet run on a device |
 
 Phase 9 has only been compiled and unit-tested (JVM). It has NOT been run on a device: the Room migrations v3->v4->v5,
 the overlay per-hour row, and every new screen still need a phone test.

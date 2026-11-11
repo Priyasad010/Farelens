@@ -38,6 +38,15 @@ const EnvSchema = z.object({
   BANK_ACCOUNT_NUMBER: z.string().default(''),
   /** Where drivers send the receipt, international format without "+", e.g. 94771234567. */
   WHATSAPP_NUMBER: z.string().default(''),
+  /**
+   * App update policy, changed in Vercel env without a release. Phones older than
+   * the minimum version code must update; older than latest get an optional prompt.
+   */
+  APP_MIN_VERSION_CODE: z.coerce.number().int().min(1).default(1),
+  APP_LATEST_VERSION_CODE: z.coerce.number().int().min(1).default(1),
+  APP_LATEST_VERSION_NAME: z.string().default(''),
+  /** Where the APK can be downloaded. Empty hides the download button. */
+  APP_DOWNLOAD_URL: z.string().default(''),
   /** Ceypetco's public price feed (the one ceypetco.gov.lk itself loads). */
   CEYPETCO_PRICES_URL: z
     .string()

@@ -336,4 +336,11 @@
     <string name="commission_settings_title">கமிஷன்</string>
     <string name="commission_settings_text">PickMe %1$s%% · Uber %2$s%%</string>
     <string name="message_commission_saved">எல்லா வாகனங்களுக்கும் கமிஷன் சேமிக்கப்பட்டது</string>
-    <string name="message_commission_invalid">0 முதல் 50 வரை ஒரு எண்ணை உள்ளிடவும்.</string></resources>
+    <string name="message_commission_invalid">0 முதல் 50 வரை ஒரு எண்ணை உள்ளிடவும்.</string>
+    <string name="update_required_title">புதுப்பிப்பு அவசியம்</string>
+    <string name="update_available_title">புதுப்பிப்பு உள்ளது</string>
+    <string name="update_required_text">இந்த பதிப்பு இனி செயல்படாது. தொடர %1$s பதிப்பைப் பதிவிறக்கவும்.</string>
+    <string name="update_available_text">RideProfit இன் புதிய பதிப்பு (%1$s) கிடைக்கிறது.</string>
+    <string name="update_download">பதிவிறக்கு</string>
+    <string name="update_later">பின்னர்</string>
+</resources>

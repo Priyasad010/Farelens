@@ -6,8 +6,17 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalContext
+import com.rideprofitanalyzer.BuildConfig
+import com.rideprofitanalyzer.app
+import com.rideprofitanalyzer.domain.AppUpdate
+import com.rideprofitanalyzer.domain.UpdateAction
+import com.rideprofitanalyzer.domain.UpdatePolicy
+import com.rideprofitanalyzer.ui.components.UpdateDialog
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.rideprofitanalyzer.ui.besttimes.BestTimesScreen
@@ -48,6 +57,14 @@ private fun AppRoot() {
     // rememberSaveable keeps the current screen across rotation and process death.
     var screen by rememberSaveable { mutableStateOf(Screen.HOME) }
 
+    // Ask the server once per launch whether this version is still allowed.
+    // A failed or offline check shows nothing; a "Later" is remembered until the next launch.
+    val context = LocalContext.current
+    var policy by remember { mutableStateOf<UpdatePolicy?>(null) }
+    var updateDismissed by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) { policy = context.app.appUpdateRepository.fetchPolicy() }
+    val updateAction = AppUpdate.decide(BuildConfig.VERSION_CODE, policy)
+
     BackHandler(enabled = screen != Screen.HOME) {
         screen = when (screen) {
             Screen.READER_TEST -> Screen.SETTINGS
@@ -81,5 +98,12 @@ private fun AppRoot() {
             onBack = { screen = Screen.HOME },
             onOpenSettings = { screen = Screen.SETTINGS },
         )
+    }
+
+    val currentPolicy = policy
+    if (currentPolicy != null && updateAction != UpdateAction.NONE &&
+        (updateAction == UpdateAction.REQUIRED || !updateDismissed)
+    ) {
+        UpdateDialog(updateAction, currentPolicy, onLater = { updateDismissed = true })
     }
 }
