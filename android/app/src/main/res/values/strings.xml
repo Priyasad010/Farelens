@@ -331,4 +331,35 @@
     <string name="besttimes_legend">Violet: better than your average. Grey: not better. Faint: too few requests.</string>
     <!-- %1$d = weeks -->
     <string name="besttimes_note">Based on the requests you were offered in the last %1$d weeks, not only the rides you took. Small samples are pulled towards your overall average, so luck does not look like a pattern.</string>
-    <string name="upgrade_feature_best_times">Your best days and hours, found from your own rides</string></resources>
+    <string name="upgrade_feature_best_times">Your best days and hours, found from your own rides</string>
+    <!-- Daily profit goal (Pro) -->
+    <string name="goal_title">Daily profit goal</string>
+    <string name="goal_percent">%1$d%%</string>
+    <!-- %1$s = profit so far, %2$s = the goal, both whole rupees -->
+    <string name="goal_progress">Today\'s profit: Rs. %1$s of Rs. %2$s</string>
+    <string name="goal_reached">Goal reached!</string>
+    <string name="goal_remaining">Rs. %1$s to go</string>
+    <!-- %1$s = signed rupees, e.g. +500 -->
+    <string name="goal_by_hand">Includes %1$s added by hand</string>
+    <string name="goal_add">Add profit</string>
+    <string name="goal_undo">Undo last</string>
+    <string name="goal_set_prompt_title">Set a daily profit goal</string>
+    <string name="goal_set_prompt_text">Choose how much profit you want to make each day.</string>
+    <string name="goal_add_title">Add profit by hand</string>
+    <string name="goal_add_hint">For rides the app did not see. Use a minus sign to correct an earlier entry.</string>
+    <string name="goal_add_label">Amount (Rs.)</string>
+    <string name="goal_add_confirm">Add</string>
+    <string name="goal_dialog_cancel">Cancel</string>
+    <string name="goal_settings_title">Daily profit goal</string>
+    <string name="goal_settings_desc">Shown on Home. Counts the rides you ticked as taken, plus anything you add by hand.</string>
+    <string name="goal_locked">The daily profit goal is a Pro feature.</string>
+    <string name="goal_field_label">Goal (Rs. per day, empty = off)</string>
+    <string name="goal_day_start_label">A new day starts at %1$02d:00</string>
+    <string name="goal_day_start_earlier">Start the day one hour earlier</string>
+    <string name="goal_day_start_later">Start the day one hour later</string>
+    <string name="goal_day_start_hint">So rides after midnight still count for the day you started.</string>
+    <string name="goal_save">Save goal</string>
+    <string name="message_goal_saved">Goal saved</string>
+    <string name="message_goal_removed">Goal removed</string>
+    <string name="message_goal_invalid">Enter a goal from 1 to 1,000,000, or leave it empty to turn it off.</string>
+    <string name="upgrade_feature_goal">A daily profit goal with your progress on Home</string></resources>

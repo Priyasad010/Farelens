@@ -11,8 +11,10 @@ import com.rideprofitanalyzer.data.model.TripSummary
 import com.rideprofitanalyzer.data.model.VehicleProfile
 import com.rideprofitanalyzer.data.remote.ProRepository
 import com.rideprofitanalyzer.data.remote.TripSyncRepository
+import com.rideprofitanalyzer.data.repository.GoalRepository
 import com.rideprofitanalyzer.data.repository.TripHistoryRepository
 import com.rideprofitanalyzer.data.repository.VehicleRepository
+import com.rideprofitanalyzer.domain.GoalProgress
 import com.rideprofitanalyzer.domain.ProFeature
 import com.rideprofitanalyzer.domain.ProStatus
 import kotlinx.coroutines.flow.SharingStarted
@@ -31,11 +33,29 @@ class HomeViewModel(
     private val tripHistory: TripHistoryRepository,
     tripSync: TripSyncRepository,
     private val pro: ProRepository,
+    private val goal: GoalRepository,
 ) : ViewModel() {
 
     /** The driver taps ✓ on a request they actually took (or taps again to undo). */
     fun setTaken(trip: TripLog, taken: Boolean) {
         viewModelScope.launch { tripHistory.setTaken(trip.id, taken) }
+    }
+
+    /** True while Pro features are unlocked (the daily goal card is Pro). */
+    val isPro: StateFlow<Boolean> = pro.isPro
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), false)
+
+    /** Progress towards today's profit goal; null while no goal is set. */
+    val goalProgress: StateFlow<GoalProgress?> = goal.observeProgress()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+
+    /** Adds profit by hand to today (negative to correct). */
+    fun addProfit(amountLkr: Double) {
+        viewModelScope.launch { goal.addAdjustment(amountLkr) }
+    }
+
+    fun undoLastProfit() {
+        viewModelScope.launch { goal.undoLastAdjustment() }
     }
 
     val activeProfile: StateFlow<VehicleProfile?> = vehicleRepository.activeProfile
@@ -79,6 +99,7 @@ class HomeViewModel(
                     app.tripHistoryRepository,
                     app.tripSyncRepository,
                     app.proRepository,
+                    app.goalRepository,
                 )
             }
         }

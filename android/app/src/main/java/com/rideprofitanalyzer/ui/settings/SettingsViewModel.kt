@@ -11,8 +11,10 @@ import com.rideprofitanalyzer.R
 import com.rideprofitanalyzer.RideProfitApplication
 import com.rideprofitanalyzer.alerts.RideAlerter
 import com.rideprofitanalyzer.domain.ProStatus
+import com.rideprofitanalyzer.domain.ProfitGoal
 import com.rideprofitanalyzer.domain.RideAlertPolicy
 import com.rideprofitanalyzer.domain.RideAlertSettings
+import com.rideprofitanalyzer.domain.WorkDay
 import com.rideprofitanalyzer.data.model.FuelPrices
 import com.rideprofitanalyzer.data.model.FuelType
 import com.rideprofitanalyzer.data.model.VehicleProfile
@@ -85,6 +87,27 @@ class SettingsViewModel(
     /** The plan for the "Your plan" card; null until DataStore has answered. */
     val proStatus: StateFlow<ProStatus?> = pro.status
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+
+    /** Daily profit goal in rupees (0 = off) and the hour a work day starts. */
+    val profitGoalLkr: StateFlow<Long> = settings.profitGoalLkr
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), 0L)
+
+    val dayStartHour: StateFlow<Int> = settings.dayStartHour
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), WorkDay.DEFAULT_START_HOUR)
+
+    /** Saves the goal typed by the driver (blank turns it off) and the work-day start hour. */
+    fun saveGoal(goalText: String, startHour: Int) {
+        val goal = ProfitGoal.parseGoal(goalText)
+        viewModelScope.launch {
+            if (goal == null) {
+                _messages.send(UiMessage(R.string.message_goal_invalid))
+                return@launch
+            }
+            settings.setProfitGoalLkr(goal)
+            settings.setDayStartHour(startHour)
+            _messages.send(UiMessage(if (goal == 0L) R.string.message_goal_removed else R.string.message_goal_saved))
+        }
+    }
 
     /** Vibration / voice on each new ride request. */
     val rideAlertSettings: StateFlow<RideAlertSettings> = settings.rideAlertSettings

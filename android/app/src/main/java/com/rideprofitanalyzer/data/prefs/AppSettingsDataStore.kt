@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.doublePreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import com.rideprofitanalyzer.data.model.FuelPrices
 import com.rideprofitanalyzer.data.model.FuelType
@@ -15,6 +16,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.rideprofitanalyzer.domain.CachedPlan
 import com.rideprofitanalyzer.domain.PlanSource
 import com.rideprofitanalyzer.domain.RideAlertSettings
+import com.rideprofitanalyzer.domain.WorkDay
 import com.rideprofitanalyzer.utils.Constants
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -168,6 +170,27 @@ class AppSettingsDataStore(context: Context) {
         dataStore.edit { it[KEY_FUEL_CHECKED_AT] = epochMillis }
     }
 
+    /** Daily profit goal in rupees (Pro). 0 = no goal. */
+    val profitGoalLkr: Flow<Long> = safeData.map { it[KEY_PROFIT_GOAL_LKR] ?: 0L }
+
+    suspend fun setProfitGoalLkr(goalLkr: Long) {
+        dataStore.edit { prefs ->
+            if (goalLkr <= 0L) prefs.remove(KEY_PROFIT_GOAL_LKR) else prefs[KEY_PROFIT_GOAL_LKR] = goalLkr
+        }
+    }
+
+    /**
+     * The hour (0-23) a work day starts, so rides after midnight still count for
+     * the day the driver started. Defaults to [WorkDay.DEFAULT_START_HOUR].
+     */
+    val dayStartHour: Flow<Int> = safeData.map { prefs ->
+        (prefs[KEY_DAY_START_HOUR] ?: WorkDay.DEFAULT_START_HOUR).coerceIn(0, 23)
+    }
+
+    suspend fun setDayStartHour(hour: Int) {
+        dataStore.edit { it[KEY_DAY_START_HOUR] = hour.coerceIn(0, 23) }
+    }
+
     /** Eyes-free alerts for each new ride request (all on by default). */
     val rideAlertSettings: Flow<RideAlertSettings> = safeData.map { prefs ->
         RideAlertSettings(
@@ -197,6 +220,8 @@ class AppSettingsDataStore(context: Context) {
         val KEY_AUTO_DETECT_VEHICLE = booleanPreferencesKey("auto_detect_vehicle")
         val KEY_OVERLAY_ENABLED = booleanPreferencesKey("overlay_enabled")
         val KEY_DRIVER_API_KEY = stringPreferencesKey("driver_api_key")
+        val KEY_PROFIT_GOAL_LKR = longPreferencesKey("profit_goal_lkr")
+        val KEY_DAY_START_HOUR = intPreferencesKey("day_start_hour")
         val KEY_PLAN_SOURCE = stringPreferencesKey("plan_source")
         val KEY_PLAN_PRO_UNTIL = longPreferencesKey("plan_pro_until_millis")
         val KEY_PLAN_CHECKED_AT = longPreferencesKey("plan_checked_at_millis")

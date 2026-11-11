@@ -294,4 +294,33 @@
     <string name="besttimes_days_title">வாரத்தின் நாள்படி</string>
     <string name="besttimes_legend">ஊதா: உங்கள் சராசரியை விட நல்லது. சாம்பல்: இல்லை. மங்கல்: கோரிக்கைகள் குறைவு.</string>
     <string name="besttimes_note">நீங்கள் எடுத்த பயணங்கள் மட்டுமல்ல, கடந்த %1$d வாரங்களில் உங்களுக்கு வந்த கோரிக்கைகளின் அடிப்படையில். சிறிய மாதிரிகள் உங்கள் ஒட்டுமொத்த சராசரியை நோக்கி இழுக்கப்படுகின்றன, அதிர்ஷ்டம் முறைபோலத் தெரியாமல் இருக்க.</string>
-    <string name="upgrade_feature_best_times">உங்கள் சொந்த பயணங்களிலிருந்து கண்டறிந்த சிறந்த நாட்கள், மணிகள்</string></resources>
+    <string name="upgrade_feature_best_times">உங்கள் சொந்த பயணங்களிலிருந்து கண்டறிந்த சிறந்த நாட்கள், மணிகள்</string>
+    <!-- Daily profit goal (Pro) -->
+    <string name="goal_title">தினசரி இலாப இலக்கு</string>
+    <string name="goal_percent">%1$d%%</string>
+    <string name="goal_progress">இன்றைய இலாபம்: ரூ. %1$s / ரூ. %2$s</string>
+    <string name="goal_reached">இலக்கை அடைந்துவிட்டீர்கள்!</string>
+    <string name="goal_remaining">இன்னும் ரூ. %1$s தேவை</string>
+    <string name="goal_by_hand">கையால் சேர்த்த %1$s உட்பட</string>
+    <string name="goal_add">இலாபத்தைச் சேர்</string>
+    <string name="goal_undo">கடைசியை நீக்கு</string>
+    <string name="goal_set_prompt_title">தினசரி இலாப இலக்கை அமைக்கவும்</string>
+    <string name="goal_set_prompt_text">ஒவ்வொரு நாளும் நீங்கள் ஈட்ட விரும்பும் இலாபத்தைத் தேர்ந்தெடுக்கவும்.</string>
+    <string name="goal_add_title">இலாபத்தைக் கையால் சேர்</string>
+    <string name="goal_add_hint">செயலி காணாத பயணங்களுக்கு. முந்தைய பதிவைத் திருத்த கழித்தல் குறியைப் பயன்படுத்தவும்.</string>
+    <string name="goal_add_label">தொகை (ரூ.)</string>
+    <string name="goal_add_confirm">சேர்</string>
+    <string name="goal_dialog_cancel">ரத்து செய்</string>
+    <string name="goal_settings_title">தினசரி இலாப இலக்கு</string>
+    <string name="goal_settings_desc">முகப்பில் காட்டப்படும். நீங்கள் ✓ குறித்த பயணங்களின் இலாபமும், கையால் சேர்த்தவையும் கணக்கில் வரும்.</string>
+    <string name="goal_locked">தினசரி இலாப இலக்கு ஒரு Pro அம்சம்.</string>
+    <string name="goal_field_label">இலக்கு (நாளுக்கு ரூ., காலி = இல்லை)</string>
+    <string name="goal_day_start_label">புதிய நாள் %1$02d:00 மணிக்குத் தொடங்கும்</string>
+    <string name="goal_day_start_earlier">நாளின் தொடக்கத்தை ஒரு மணி நேரம் முன்னதாக</string>
+    <string name="goal_day_start_later">நாளின் தொடக்கத்தை ஒரு மணி நேரம் பின்னதாக</string>
+    <string name="goal_day_start_hint">நள்ளிரவுக்குப் பிறகான பயணங்களும் நீங்கள் தொடங்கிய நாளுக்கே கணக்காகும்.</string>
+    <string name="goal_save">இலக்கைச் சேமி</string>
+    <string name="message_goal_saved">இலக்கு சேமிக்கப்பட்டது</string>
+    <string name="message_goal_removed">இலக்கு நீக்கப்பட்டது</string>
+    <string name="message_goal_invalid">1 முதல் 1,000,000 வரை இலக்கை உள்ளிடவும், அல்லது அணைக்க காலியாக விடவும்.</string>
+    <string name="upgrade_feature_goal">முகப்பில் உங்கள் முன்னேற்றத்துடன் தினசரி இலாப இலக்கு</string></resources>

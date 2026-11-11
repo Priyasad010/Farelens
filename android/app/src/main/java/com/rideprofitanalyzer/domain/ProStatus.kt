@@ -130,6 +130,9 @@ enum class ProFeature {
 
     /** Best times: the driver's best days and hours, from their own rides. */
     BEST_TIMES,
+
+    /** A daily profit goal with progress on Home. */
+    PROFIT_GOAL,
     ;
 
     companion object {

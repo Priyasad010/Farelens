@@ -77,6 +77,7 @@ import com.rideprofitanalyzer.R
 import com.rideprofitanalyzer.data.model.TripLog
 import com.rideprofitanalyzer.data.model.TripSummary
 import com.rideprofitanalyzer.data.model.VehicleProfile
+import com.rideprofitanalyzer.domain.GoalProgress
 import com.rideprofitanalyzer.domain.ProStatus
 import com.rideprofitanalyzer.domain.model.RidePlatform
 import com.rideprofitanalyzer.overlay.OverlayService
@@ -129,6 +130,8 @@ fun HomeScreen(
     val recentTrips by viewModel.recentTrips.collectAsStateWithLifecycle()
     val pendingUploads by viewModel.pendingUploads.collectAsStateWithLifecycle()
     val proStatus by viewModel.proStatus.collectAsStateWithLifecycle()
+    val isPro by viewModel.isPro.collectAsStateWithLifecycle()
+    val goalProgress by viewModel.goalProgress.collectAsStateWithLifecycle()
 
     // Android 13+: ask for notification permission on first start. The overlay
     // works either way; without it the foreground notification is just hidden.
@@ -162,6 +165,10 @@ fun HomeScreen(
         onOpenUpgrade = onOpenUpgrade,
         onToggleTaken = { trip -> viewModel.setTaken(trip, taken = !trip.accepted) },
         onOpenHistory = onOpenHistory,
+        showGoal = isPro,
+        goalProgress = goalProgress,
+        onAddProfit = viewModel::addProfit,
+        onUndoLastProfit = viewModel::undoLastProfit,
     )
 }
 
@@ -187,6 +194,11 @@ internal fun HomeContent(
     onOpenUpgrade: () -> Unit = {},
     onToggleTaken: (TripLog) -> Unit = {},
     onOpenHistory: () -> Unit = {},
+    /** Pro only: the daily profit goal card. */
+    showGoal: Boolean = false,
+    goalProgress: GoalProgress? = null,
+    onAddProfit: (Double) -> Unit = {},
+    onUndoLastProfit: () -> Unit = {},
 ) {
     val setupComplete = canDrawOverlays && readerEnabled && activeProfile != null
 
@@ -233,6 +245,17 @@ internal fun HomeContent(
 
             item { SectionHeader(title = stringResource(R.string.home_today)) }
             item { TodayStats(summary = today) }
+
+            if (showGoal) {
+                item {
+                    GoalCard(
+                        progress = goalProgress,
+                        onAddProfit = onAddProfit,
+                        onUndoLast = onUndoLastProfit,
+                        onSetGoal = onOpenSettings,
+                    )
+                }
+            }
 
             item {
                 SectionHeader(

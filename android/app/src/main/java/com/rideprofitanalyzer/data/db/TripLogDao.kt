@@ -66,6 +66,15 @@ interface TripLogDao {
     @Query("UPDATE trip_logs SET accepted = :accepted, accepted_source = :source WHERE id = :id")
     suspend fun setAccepted(id: Long, accepted: Boolean, source: AcceptSource?)
 
+    /**
+     * Rupee profit of the rides marked as taken since [sinceMillis]; 0 if none.
+     * Rides with an unknown profit add nothing. Feeds the daily goal.
+     */
+    @Query(
+        "SELECT COALESCE(SUM(profit_lkr), 0) FROM trip_logs WHERE accepted = 1 AND captured_at_millis >= :sinceMillis",
+    )
+    fun observeTakenProfitSince(sinceMillis: Long): Flow<Double>
+
     /** Every request captured at or after [sinceMillis], newest first. For the History screen. */
     @Query("SELECT * FROM trip_logs WHERE captured_at_millis >= :sinceMillis ORDER BY captured_at_millis DESC")
     fun observeSince(sinceMillis: Long): Flow<List<TripLog>>

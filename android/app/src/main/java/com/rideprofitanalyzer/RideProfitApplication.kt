@@ -10,6 +10,7 @@ import com.rideprofitanalyzer.data.remote.FuelPriceSyncRepository
 import com.rideprofitanalyzer.data.remote.ProRepository
 import com.rideprofitanalyzer.work.FuelPriceRefreshWorker
 import com.rideprofitanalyzer.data.remote.TripSyncRepository
+import com.rideprofitanalyzer.data.repository.GoalRepository
 import com.rideprofitanalyzer.data.repository.TripHistoryRepository
 import com.rideprofitanalyzer.data.repository.VehicleRepository
 import kotlinx.coroutines.CoroutineScope
@@ -43,6 +44,11 @@ class RideProfitApplication : Application() {
 
     val tripHistoryRepository: TripHistoryRepository by lazy {
         TripHistoryRepository(database.tripLogDao())
+    }
+
+    /** The daily profit goal and the hand entries that count towards it. */
+    val goalRepository: GoalRepository by lazy {
+        GoalRepository(database.tripLogDao(), database.profitAdjustmentDao(), appSettings)
     }
 
     /** Pro / Free access: asks the backend, caches the answer. Everything Pro-only checks this. */

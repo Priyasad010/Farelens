@@ -101,6 +101,8 @@ fun SettingsScreen(
 ) {
     val isPro by viewModel.isPro.collectAsStateWithLifecycle()
     val proStatus by viewModel.proStatus.collectAsStateWithLifecycle()
+    val profitGoalLkr by viewModel.profitGoalLkr.collectAsStateWithLifecycle()
+    val dayStartHour by viewModel.dayStartHour.collectAsStateWithLifecycle()
     val profiles by viewModel.profiles.collectAsStateWithLifecycle()
     val savedApiKey by viewModel.apiKey.collectAsStateWithLifecycle()
     val unsyncedCount by viewModel.unsyncedCount.collectAsStateWithLifecycle()
@@ -157,6 +159,15 @@ fun SettingsScreen(
                     isPro = isPro,
                     onChange = viewModel::setRideAlertSettings,
                     onTest = viewModel::playSampleAlert,
+                )
+            }
+            item {
+                GoalSettingsCard(
+                    isPro = isPro,
+                    goalLkr = profitGoalLkr,
+                    dayStartHour = dayStartHour,
+                    onSave = viewModel::saveGoal,
+                    onOpenUpgrade = onOpenUpgrade,
                 )
             }
             if (ReaderDiagnostics.enabled) {
