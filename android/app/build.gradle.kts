@@ -30,6 +30,21 @@ if (!apiBaseUrl.startsWith("https://") && gradle.startParameter.taskNames.any { 
     throw GradleException("apiBaseUrl must be https:// for release builds (got $apiBaseUrl). Remove it from local.properties / -PapiBaseUrl.")
 }
 
+/**
+ * Release signing. Put the secrets in android/keystore.properties (git-ignored), never here:
+ *   storeFile=C:/path/to/rideprofit-release.jks
+ *   storePassword=...
+ *   keyAlias=...
+ *   keyPassword=...
+ * Without that file the release build still works but is unsigned (cannot be installed).
+ */
+val keystoreProperties = Properties().apply {
+    val file = rootProject.file("keystore.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+val hasReleaseKeystore = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+    .all { !keystoreProperties.getProperty(it).isNullOrBlank() }
+
 android {
     namespace = "com.rideprofitanalyzer"
     compileSdk = 35
@@ -48,8 +63,20 @@ android {
         buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
     }
 
+    signingConfigs {
+        if (hasReleaseKeystore) {
+            create("release") {
+                storeFile = file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (hasReleaseKeystore) signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
