@@ -50,6 +50,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -108,6 +109,7 @@ import kotlin.math.roundToInt
 fun HomeScreen(
     onOpenSettings: () -> Unit,
     onOpenUpgrade: () -> Unit,
+    onOpenHistory: () -> Unit,
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
 ) {
     val context = LocalContext.current
@@ -159,6 +161,7 @@ fun HomeScreen(
         proStatus = proStatus,
         onOpenUpgrade = onOpenUpgrade,
         onToggleTaken = { trip -> viewModel.setTaken(trip, taken = !trip.accepted) },
+        onOpenHistory = onOpenHistory,
     )
 }
 
@@ -183,6 +186,7 @@ internal fun HomeContent(
     proStatus: ProStatus? = null,
     onOpenUpgrade: () -> Unit = {},
     onToggleTaken: (TripLog) -> Unit = {},
+    onOpenHistory: () -> Unit = {},
 ) {
     val setupComplete = canDrawOverlays && readerEnabled && activeProfile != null
 
@@ -233,10 +237,11 @@ internal fun HomeContent(
             item {
                 SectionHeader(
                     title = stringResource(R.string.home_recent_rides),
-                    trailing = if (pendingUploads > 0) {
-                        { PendingUploadsChip(pendingUploads) }
-                    } else {
-                        null
+                    trailing = {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            if (pendingUploads > 0) PendingUploadsChip(pendingUploads)
+                            TextButton(onClick = onOpenHistory) { Text(stringResource(R.string.history_see_all)) }
+                        }
                     },
                 )
             }
@@ -700,8 +705,9 @@ private fun PendingUploadsChip(count: Int) {
 
 private val timeFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("h:mm a", Locale.getDefault())
 
+/** One rated request with the ✓ "I took this ride" button. Also used by the History screen. */
 @Composable
-private fun RideRow(trip: TripLog, onToggleTaken: () -> Unit) {
+internal fun RideRow(trip: TripLog, onToggleTaken: () -> Unit) {
     val level = trip.profitabilityLevel
     HomeCard {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(14.dp)) {

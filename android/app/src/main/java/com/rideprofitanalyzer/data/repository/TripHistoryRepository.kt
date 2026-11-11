@@ -16,6 +16,9 @@ class TripHistoryRepository(private val dao: TripLogDao) {
 
     fun observeRecent(limit: Int): Flow<List<TripLog>> = dao.observeRecent(limit)
 
+    /** All requests since [sinceMillis], newest first; re-emits when a ride is added or ticked. */
+    fun observeSince(sinceMillis: Long): Flow<List<TripLog>> = dao.observeSince(sinceMillis)
+
     /** The driver marks a request as a ride they took (or undoes it). */
     suspend fun setTaken(tripId: Long, taken: Boolean) {
         dao.setAccepted(tripId, taken, if (taken) AcceptSource.MANUAL else null)

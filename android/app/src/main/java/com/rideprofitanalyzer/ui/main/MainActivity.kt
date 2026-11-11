@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.rideprofitanalyzer.ui.diagnostics.ReaderTestScreen
+import com.rideprofitanalyzer.ui.history.HistoryScreen
 import com.rideprofitanalyzer.ui.pro.UpgradeScreen
 import com.rideprofitanalyzer.ui.settings.SettingsScreen
 import com.rideprofitanalyzer.ui.theme.RideProfitTheme
@@ -39,7 +40,7 @@ class MainActivity : AppCompatActivity() {
     }
 }
 
-private enum class Screen { HOME, SETTINGS, READER_TEST, UPGRADE }
+private enum class Screen { HOME, SETTINGS, READER_TEST, UPGRADE, HISTORY }
 
 @Composable
 private fun AppRoot() {
@@ -53,6 +54,11 @@ private fun AppRoot() {
     when (screen) {
         Screen.HOME -> HomeScreen(
             onOpenSettings = { screen = Screen.SETTINGS },
+            onOpenUpgrade = { screen = Screen.UPGRADE },
+            onOpenHistory = { screen = Screen.HISTORY },
+        )
+        Screen.HISTORY -> HistoryScreen(
+            onBack = { screen = Screen.HOME },
             onOpenUpgrade = { screen = Screen.UPGRADE },
         )
         Screen.SETTINGS -> SettingsScreen(

@@ -124,6 +124,9 @@ enum class ProFeature {
 
     /** Ride history older than [FREE_HISTORY_DAYS] days. */
     FULL_HISTORY,
+
+    /** History screen: last 7 days and last 30 days (today is free). */
+    PERIOD_SUMMARIES,
     ;
 
     companion object {

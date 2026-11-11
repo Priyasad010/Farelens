@@ -176,6 +176,7 @@ private fun WhatProGivesCard() {
             R.string.upgrade_feature_per_hour,
             R.string.upgrade_feature_voice,
             R.string.upgrade_feature_vehicles,
+            R.string.upgrade_feature_summaries,
             R.string.upgrade_feature_history,
             R.string.upgrade_feature_sync,
         ).forEach { feature ->

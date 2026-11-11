@@ -66,6 +66,10 @@ interface TripLogDao {
     @Query("UPDATE trip_logs SET accepted = :accepted, accepted_source = :source WHERE id = :id")
     suspend fun setAccepted(id: Long, accepted: Boolean, source: AcceptSource?)
 
+    /** Every request captured at or after [sinceMillis], newest first. For the History screen. */
+    @Query("SELECT * FROM trip_logs WHERE captured_at_millis >= :sinceMillis ORDER BY captured_at_millis DESC")
+    fun observeSince(sinceMillis: Long): Flow<List<TripLog>>
+
     /** Most recent trips, newest first. */
     @Query("SELECT * FROM trip_logs ORDER BY captured_at_millis DESC LIMIT :limit")
     fun observeRecent(limit: Int): Flow<List<TripLog>>
