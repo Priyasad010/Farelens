@@ -6,7 +6,6 @@
     <string name="accessibility_service_description">ඔබේ කිලෝමීටරයකට ලාභය තත්‍ය කාලීනව පෙන්වීම සඳහා, PickMe සහ Uber ගමන් ඉල්ලීම්වල පෙන්වන ගාස්තුව සහ ගමන් දුර RideProfitAnalyzer කියවයි. කියවන්නේ PickMe සහ Uber තිර පමණි. පුද්ගලික දත්ත, මුරපද හෝ පණිවිඩ කිසිවක් එකතු නොකෙරේ.</string>
 
     <!-- Overlay foreground service -->
-    <string name="fgs_special_use_reason">ගමන් සේවා රියදුරු යෙදුම් මත කිලෝමීටරයකට ලාභය තත්‍ය කාලීනව පෙන්වන පාවෙන කාඩ්පතක් පෙන්වයි.</string>
 
     <!-- Notification channel -->
     <string name="notification_channel_name">ලාභ කාඩ්පත</string>

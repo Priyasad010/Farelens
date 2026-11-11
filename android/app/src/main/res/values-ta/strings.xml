@@ -6,7 +6,6 @@
     <string name="accessibility_service_description">உங்கள் ஒரு கிலோமீட்டருக்கான லாபத்தை நிகழ்நேரத்தில் காட்ட, PickMe மற்றும் Uber பயணக் கோரிக்கைகளில் காட்டப்படும் கட்டணத்தையும் பயண தூரத்தையும் RideProfitAnalyzer படிக்கிறது. PickMe மற்றும் Uber திரைகள் மட்டுமே படிக்கப்படும். தனிப்பட்ட தரவு, கடவுச்சொற்கள் அல்லது செய்திகள் எதுவும் சேகரிக்கப்படுவதில்லை.</string>
 
     <!-- Overlay foreground service -->
-    <string name="fgs_special_use_reason">சவாரி ஓட்டுநர் செயலிகளின் மேல் கிலோமீட்டருக்கான லாபத்தை நிகழ்நேரத்தில் காட்டும் மிதக்கும் அட்டையைக் காட்டுகிறது.</string>
 
     <!-- Notification channel -->
     <string name="notification_channel_name">லாப அட்டை</string>

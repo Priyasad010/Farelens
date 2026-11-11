@@ -28,15 +28,31 @@ Dashboard: in web-dashboard/: copy .env.example to .env.local (DASHBOARD_API_KEY
 | 6 | Backend API (backend/) + Web Dashboard (web-dashboard/) | Scaffold done (not yet run against a real Postgres) |
 | 7 | TripLog (Room v2, outbox) + TripSyncRepository (Retrofit) + API key in Settings | Done, needs build + device test |
 | 8a | Pro plan backend: 14-day trial + bank-transfer activation (`lib/plan.ts`, `routes/billing.ts`, `routes/admin.ts`) and dashboard `/billing` + `/drivers`, English/Sinhala/Tamil | Done, tested end to end against a Neon dev branch (36 API checks) |
-| 8b | Pro plan Android: `ProRepository`, `ProFeature` gating, Home banner, Upgrade screen, Settings plan card | Done: compiles, 60 unit tests pass. Not yet run on a device |
+| 8b | Pro plan Android: `ProRepository`, `ProFeature` gating, Home banner, Upgrade screen, Settings plan card | Done: compiles, unit tests pass. Not yet run on a device |
+| 9.0 | Parser: trip time + pickup time; profit per hour (`FareCalculator.calculateProfitPerHour`); Room v4 (`profit_lkr`, `pickup_km`, minutes, `accepted`) | Done, unit tested |
+| 9.1 A | Tick a request as "taken" (Home list); Requests vs Taken tiles | Done. 9.1 B (auto-detect taken from PickMe's "Today's earnings") NOT started: needs real post-ride screen texts |
+| 9.2 | History screen: today (Free), 7 and 30 days (Pro) via `HistoryAnalyzer` | Done, unit tested |
+| 9.3 | Best times (Pro) via `BestTimeAnalyzer` (shrinkage, min samples) | Done, unit tested |
+| 9.4 | Daily profit goal (Pro): `WorkDay`, `ProfitGoal`, hand entries (Room v5 `profit_adjustments`) | Done, unit tested |
+| 9.5 | Commission check on Home + Settings, applies to all vehicles (Free) | Done, unit tested |
+
+Phase 9 has only been compiled and unit-tested (JVM). It has NOT been run on a device: the Room migrations v3->v4->v5,
+the overlay per-hour row, and every new screen still need a phone test.
 
 Pro model: server decides (`computePlanStatus`), never the app. Trial = `Driver.trialEndsAt` (DB default 14 days);
 paid = `Driver.proExpiresAt`, extended by an admin after confirming the money in the bank account (`Payment` ledger,
 void supported). Prices/bank details/WhatsApp number are env config (PRICE_*, BANK_*, WHATSAPP_NUMBER; also set them
 in Vercel). The app caches the verdict (`CachedPlan`) and works offline until the server-given `proUntil`.
-Free: colour rating only, one short buzz, no voice, no vehicle auto-detect, 7-day history, trips stay on the phone
-(upload starts when Pro). Deploy the backend BEFORE shipping an APK: an old backend returns no plan, so everyone is Free.
+Deploy the backend BEFORE shipping an APK: an old backend returns no plan, so everyone is Free.
 Hosting: Vercel Hobby + Neon are for testing only; Hobby is non-commercial, so move to Vercel Pro or another host before charging.
+
+Free vs Pro (gated on the phone with `isPro`; the server does NOT enforce it, `POST /api/trips` accepts Free drivers too):
+- Free: colour rating on the overlay, one short buzz, one active vehicle profile, today on the History screen, last 7 days
+  of rides on Home, tick requests as taken, commission check. Trips stay on the phone (upload starts when Pro).
+- Pro: exact LKR/km and LKR/hour on the overlay, spoken alerts + 3 vibration rhythms, vehicle auto-detect, History for
+  7 and 30 days, Best times, daily profit goal, cloud upload of trips.
+Important data fact: the app logs every ride REQUEST it rates, not only accepted rides. "Taken" is what the driver ticked,
+so rupee figures (taken profit, goal) come from ticked rides; per-km averages describe the offers.
 
 ## Folder Structure
 ```
@@ -46,13 +62,15 @@ android/app/src/main/java/com/rideprofitanalyzer/
   overlay/                  OverlayService + RideOverlayView: floating card
   receiver/                 BootReceiver: restores overlay after reboot
   data/RideEventBus.kt      SharedFlow<RideData>: reader -> overlay
-  data/db/                  AppDatabase (v2), VehicleProfileDao, TripLogDao
-  data/model/               VehicleType, VehicleProfile, TripLog (Room entities)
-  data/prefs/               AppSettingsDataStore (overlay on/off, driver API key)
-  data/remote/              ApiConfig (Retrofit), TripApiService, TripSyncRepository, dto/
-  data/repository/          VehicleRepository
-  domain/                   FareCalculator (pure Kotlin), domain/model/RideData
-  ui/main/ ui/settings/     Compose screens + ViewModel
+  data/db/                  AppDatabase (v5), VehicleProfileDao, TripLogDao, ProfitAdjustmentDao
+  data/model/               VehicleType, VehicleProfile, TripLog, ProfitAdjustment (Room entities)
+  data/prefs/               AppSettingsDataStore (overlay, API key, cached plan, goal, commission flag)
+  data/remote/              ApiConfig (Retrofit), TripApiService, TripSyncRepository, ProRepository, dto/
+  data/repository/          VehicleRepository, TripHistoryRepository, GoalRepository
+  domain/                   Pure Kotlin, unit-tested: FareCalculator, ProStatus/ProFeature, HistoryAnalyzer,
+                            BestTimeAnalyzer, WorkDay, ProfitGoal, CommissionRates, RideAlertPolicy
+  ui/main/ ui/settings/     Compose screens + ViewModel (Home, Settings)
+  ui/history/ ui/besttimes/ ui/pro/   History, Best times, Upgrade + plan banner
   utils/                    Constants, PermissionUtils
 backend/                    Express API (src/), Prisma schema + seed (prisma/)
 web-dashboard/              Next.js dashboard (src/app/)
