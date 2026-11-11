@@ -17,7 +17,7 @@ export default async function DriversPage({ searchParams }: { searchParams: Prom
   try {
     drivers = (await searchDrivers(q || undefined)).filter((d) => d.role === 'DRIVER');
   } catch (error) {
-    return <ErrorState message={describeError(error)} />;
+    return <ErrorState title={t('common.loadError')} message={describeError(error)} />;
   }
 
   return (

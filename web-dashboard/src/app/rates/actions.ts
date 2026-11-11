@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { describeError, updateRate } from '@/lib/api';
+import { getI18n } from '@/lib/i18n/server';
 import { VEHICLE_TYPES, type VehicleType } from '@/lib/types';
 
 export interface RateFormState {
@@ -26,8 +27,9 @@ export async function updateRateAction(
   _previous: RateFormState,
   formData: FormData,
 ): Promise<RateFormState> {
+  const { t } = await getI18n();
   if (!VEHICLE_TYPES.includes(vehicleType)) {
-    return { status: 'error', message: 'Unknown vehicle type.' };
+    return { status: 'error', message: t('rates.err.vehicle') };
   }
 
   const displayName = String(formData.get('displayName') ?? '').trim();
@@ -37,11 +39,11 @@ export async function updateRateAction(
   const minRate = parseNumber(formData.get('minProfitableRatePerKm'));
 
   const errors: string[] = [];
-  if (!displayName || displayName.length > 50) errors.push('Name must be 1–50 characters');
-  if (pickmePercent === null || pickmePercent < 0 || pickmePercent > 100) errors.push('PickMe % must be 0–100');
-  if (uberPercent === null || uberPercent < 0 || uberPercent > 100) errors.push('Uber % must be 0–100');
-  if (runningCost === null || runningCost < 0 || runningCost > 10_000) errors.push('Running cost must be 0–10,000');
-  if (minRate === null || minRate < 0 || minRate > 10_000) errors.push('Green threshold must be 0–10,000');
+  if (!displayName || displayName.length > 50) errors.push(t('rates.err.name'));
+  if (pickmePercent === null || pickmePercent < 0 || pickmePercent > 100) errors.push(t('rates.err.pickme'));
+  if (uberPercent === null || uberPercent < 0 || uberPercent > 100) errors.push(t('rates.err.uber'));
+  if (runningCost === null || runningCost < 0 || runningCost > 10_000) errors.push(t('rates.err.cost'));
+  if (minRate === null || minRate < 0 || minRate > 10_000) errors.push(t('rates.err.min'));
   if (errors.length > 0) return { status: 'error', message: `${errors.join('. ')}.` };
 
   try {
@@ -57,5 +59,5 @@ export async function updateRateAction(
   }
 
   revalidatePath('/rates');
-  return { status: 'success', message: 'Saved.' };
+  return { status: 'success', message: t('rates.saved') };
 }

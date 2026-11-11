@@ -1,5 +1,4 @@
 import type { ProfitabilityLevel } from '@/lib/types';
-import { LEVEL_LABELS } from '@/lib/format';
 
 /** Panel on the chart surface. */
 export function Card({
@@ -36,7 +35,7 @@ export function StatTile({ label, value, unit, hint }: { label: string; value: s
   );
 }
 
-export function ErrorState({ title = 'Could not load data', message }: { title?: string; message: string }) {
+export function ErrorState({ title, message }: { title: string; message: string }) {
   return (
     <div role="alert" className="rounded-xl border border-border bg-surface p-6">
       <p className="font-semibold">
@@ -61,7 +60,7 @@ export const LEVEL_STYLE: Record<ProfitabilityLevel, { color: string; icon: stri
   RED: { color: 'var(--critical)', icon: '✕' },
 };
 
-export function LevelBadge({ level }: { level: ProfitabilityLevel }) {
+export function LevelBadge({ level, label }: { level: ProfitabilityLevel; label: string }) {
   const { color, icon } = LEVEL_STYLE[level];
   return (
     <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-sm">
@@ -72,7 +71,7 @@ export function LevelBadge({ level }: { level: ProfitabilityLevel }) {
       >
         {icon}
       </span>
-      {LEVEL_LABELS[level]}
+      {label}
     </span>
   );
 }

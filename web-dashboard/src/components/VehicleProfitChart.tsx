@@ -1,5 +1,7 @@
 import type { VehicleStats, VehicleType } from '@/lib/types';
-import { VEHICLE_LABELS, formatInt, formatRate } from '@/lib/format';
+import { formatInt, formatRate } from '@/lib/format';
+import type { TFn } from '@/lib/i18n/messages';
+import { vehicleLabel } from '@/lib/i18n/labels';
 
 /**
  * Horizontal bar chart: average net profit per km for each vehicle type,
@@ -15,10 +17,12 @@ export function VehicleProfitChart({
   rows,
   best,
   worst,
+  t,
 }: {
   rows: VehicleStats[];
   best: VehicleType | null;
   worst: VehicleType | null;
+  t: TFn;
 }) {
   const ranked = rows
     .filter((row): row is VehicleStats & { avgNetProfitPerKm: number } => row.avgNetProfitPerKm !== null)
@@ -33,18 +37,18 @@ export function VehicleProfitChart({
 
   return (
     <div>
-      <ul className="space-y-2" aria-label="Average net profit per km by vehicle">
+      <ul className="space-y-2" aria-label={t('chart.aria')}>
         {ranked.map((row) => {
           const value = row.avgNetProfitPerKm;
           const widthPct = (Math.abs(value) / span) * 100;
           const leftPct = value >= 0 ? zeroPct : zeroPct - widthPct;
-          const tag = row.vehicleType === best ? 'Best' : row.vehicleType === worst ? 'Worst' : null;
-          const label = VEHICLE_LABELS[row.vehicleType];
+          const tag = row.vehicleType === best ? t('chart.best') : row.vehicleType === worst ? t('chart.worst') : null;
+          const label = vehicleLabel(t, row.vehicleType);
           return (
             <li
               key={row.vehicleType}
               tabIndex={0}
-              aria-label={`${label}: ${formatRate(value)} LKR per km average net profit over ${row.tripCount} trips`}
+              aria-label={t('chart.rowAria', { label, value: formatRate(value), count: row.tripCount })}
               className="group relative grid grid-cols-[6.5rem_1fr_4.5rem] items-center gap-3 rounded outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               <span className="truncate text-sm">
@@ -73,30 +77,30 @@ export function VehicleProfitChart({
               >
                 <span className="block font-medium">{label}</span>
                 <span className="block text-ink-2">
-                  {formatRate(value)} LKR/km net · {formatInt(row.tripCount)} trips
+                  {t('chart.tooltip', { value: formatRate(value), count: formatInt(row.tripCount) })}
                 </span>
               </span>
             </li>
           );
         })}
       </ul>
-      <p className="mt-2 text-xs text-ink-2">LKR per km, after commission and running cost.</p>
+      <p className="mt-2 text-xs text-ink-2">{t('chart.note')}</p>
 
       <details className="mt-4 text-sm">
-        <summary className="cursor-pointer text-ink-2">Show as table</summary>
+        <summary className="cursor-pointer text-ink-2">{t('chart.showTable')}</summary>
         <table className="mt-2 w-full text-left tabular-nums">
           <thead className="text-ink-2">
             <tr>
-              <th className="py-1 font-medium">Vehicle</th>
-              <th className="py-1 text-right font-medium">Trips</th>
-              <th className="py-1 text-right font-medium">Avg gross /km</th>
-              <th className="py-1 text-right font-medium">Avg net /km</th>
+              <th className="py-1 font-medium">{t('chart.col.vehicle')}</th>
+              <th className="py-1 text-right font-medium">{t('dash.col.trips')}</th>
+              <th className="py-1 text-right font-medium">{t('chart.col.gross')}</th>
+              <th className="py-1 text-right font-medium">{t('chart.col.net')}</th>
             </tr>
           </thead>
           <tbody>
             {ranked.map((row) => (
               <tr key={row.vehicleType} className="border-t border-grid">
-                <td className="py-1">{VEHICLE_LABELS[row.vehicleType]}</td>
+                <td className="py-1">{vehicleLabel(t, row.vehicleType)}</td>
                 <td className="py-1 text-right">{formatInt(row.tripCount)}</td>
                 <td className="py-1 text-right">{formatRate(row.avgGrossRatePerKm)}</td>
                 <td className="py-1 text-right">{formatRate(row.avgNetProfitPerKm)}</td>

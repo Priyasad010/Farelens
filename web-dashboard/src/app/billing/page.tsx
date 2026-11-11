@@ -36,7 +36,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
     ]);
     data = { summary, plans, drivers: drivers.filter((d) => d.role === 'DRIVER'), payments };
   } catch (error) {
-    return <ErrorState message={describeError(error)} />;
+    return <ErrorState title={t('common.loadError')} message={describeError(error)} />;
   }
   const { summary, plans, drivers, payments } = data;
 

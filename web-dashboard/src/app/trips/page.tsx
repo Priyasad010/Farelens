@@ -1,10 +1,8 @@
 import Link from 'next/link';
 import { describeError, getTrips } from '@/lib/api';
 import {
-  PLATFORM_LABELS,
-  VEHICLE_LABELS,
   endOfDaySL,
-  formatDateTime,
+  formatDateTimeIn,
   formatInt,
   formatKm,
   formatRate,
@@ -12,6 +10,8 @@ import {
 } from '@/lib/format';
 import { PLATFORMS, VEHICLE_TYPES, type Platform, type TripsResponse, type VehicleType } from '@/lib/types';
 import { EmptyState, ErrorState, LevelBadge } from '@/components/ui';
+import { getI18n } from '@/lib/i18n/server';
+import { levelLabel, platformLabel, vehicleLabel } from '@/lib/i18n/labels';
 
 export const dynamic = 'force-dynamic';
 
@@ -51,6 +51,7 @@ function pageHref(filters: Filters, page: number) {
 }
 
 export default async function TripsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const { t, locale } = await getI18n();
   const filters = parseFilters(await searchParams);
 
   let data: TripsResponse;
@@ -65,7 +66,7 @@ export default async function TripsPage({ searchParams }: { searchParams: Promis
       pageSize: PAGE_SIZE,
     });
   } catch (error) {
-    return <ErrorState message={describeError(error)} />;
+    return <ErrorState title={t('common.loadError')} message={describeError(error)} />;
   }
 
   const { trips, pagination, analytics } = data;
@@ -74,83 +75,86 @@ export default async function TripsPage({ searchParams }: { searchParams: Promis
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Trips</h1>
-        <p className="mt-1 text-sm text-ink-2">Every ride request the overlay rated. Times are Sri Lanka time.</p>
+        <h1 className="text-2xl font-semibold">{t('trips.title')}</h1>
+        <p className="mt-1 text-sm text-ink-2">{t('trips.subtitle')}</p>
       </div>
 
       {/* Plain GET form: filters live in the URL, so views are shareable and work without JS. */}
       <form method="get" className="flex flex-wrap items-end gap-3 rounded-xl border border-border bg-surface p-4">
-        <FilterField label="From" htmlFor="from">
+        <FilterField label={t('trips.from')} htmlFor="from">
           <input id="from" name="from" type="date" defaultValue={filters.from} className={CONTROL} />
         </FilterField>
-        <FilterField label="To" htmlFor="to">
+        <FilterField label={t('trips.to')} htmlFor="to">
           <input id="to" name="to" type="date" defaultValue={filters.to} className={CONTROL} />
         </FilterField>
-        <FilterField label="Vehicle" htmlFor="vehicleType">
+        <FilterField label={t('trips.vehicle')} htmlFor="vehicleType">
           <select id="vehicleType" name="vehicleType" defaultValue={filters.vehicleType ?? ''} className={CONTROL}>
-            <option value="">All vehicles</option>
+            <option value="">{t('trips.allVehicles')}</option>
             {VEHICLE_TYPES.map((type) => (
               <option key={type} value={type}>
-                {VEHICLE_LABELS[type]}
+                {vehicleLabel(t, type)}
               </option>
             ))}
           </select>
         </FilterField>
-        <FilterField label="Platform" htmlFor="platform">
+        <FilterField label={t('trips.platform')} htmlFor="platform">
           <select id="platform" name="platform" defaultValue={filters.platform ?? ''} className={CONTROL}>
-            <option value="">All platforms</option>
+            <option value="">{t('trips.allPlatforms')}</option>
             {PLATFORMS.map((platform) => (
               <option key={platform} value={platform}>
-                {PLATFORM_LABELS[platform]}
+                {platformLabel(platform)}
               </option>
             ))}
           </select>
         </FilterField>
         <button type="submit" className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90">
-          Apply
+          {t('trips.apply')}
         </button>
         {isFiltered && (
           <Link href="/trips" className="px-2 py-2 text-sm text-ink-2 underline-offset-2 hover:underline">
-            Reset
+            {t('trips.reset')}
           </Link>
         )}
       </form>
 
       {trips.length === 0 ? (
-        <EmptyState message={isFiltered ? 'No trips match these filters.' : 'No trips logged yet.'} />
+        <EmptyState message={isFiltered ? t('trips.noMatch') : t('trips.none')} />
       ) : (
         <>
           <p className="text-sm text-ink-2">
-            {formatInt(analytics.tripCount)} trips · avg net {formatRate(analytics.avgNetProfitPerKm)} LKR/km · avg gross{' '}
-            {formatRate(analytics.avgGrossRatePerKm)} LKR/km
+            {t('trips.summary', {
+              count: formatInt(analytics.tripCount),
+              net: formatRate(analytics.avgNetProfitPerKm),
+              gross: formatRate(analytics.avgGrossRatePerKm),
+            })}
           </p>
 
           <div className="overflow-x-auto rounded-xl border border-border bg-surface">
             <table className="w-full min-w-[720px] text-left text-sm">
               <thead className="border-b border-border text-ink-2">
                 <tr>
-                  <th className="px-4 py-2.5 font-medium">Time</th>
-                  <th className="px-4 py-2.5 font-medium">Platform</th>
-                  <th className="px-4 py-2.5 font-medium">Vehicle</th>
-                  <th className="px-4 py-2.5 text-right font-medium">Fare (LKR)</th>
-                  <th className="px-4 py-2.5 text-right font-medium">Distance (km)</th>
-                  <th className="px-4 py-2.5 text-right font-medium">Gross /km</th>
-                  <th className="px-4 py-2.5 text-right font-medium">Net /km</th>
-                  <th className="px-4 py-2.5 font-medium">Rating</th>
+                  <th className="px-4 py-2.5 font-medium">{t('trips.col.time')}</th>
+                  <th className="px-4 py-2.5 font-medium">{t('trips.platform')}</th>
+                  <th className="px-4 py-2.5 font-medium">{t('trips.vehicle')}</th>
+                  <th className="px-4 py-2.5 text-right font-medium">{t('trips.col.fare')}</th>
+                  <th className="px-4 py-2.5 text-right font-medium">{t('trips.col.distance')}</th>
+                  <th className="px-4 py-2.5 text-right font-medium">{t('trips.col.gross')}</th>
+                  <th className="px-4 py-2.5 text-right font-medium">{t('trips.col.net')}</th>
+                  <th className="px-4 py-2.5 font-medium">{t('trips.col.rating')}</th>
                 </tr>
               </thead>
               <tbody className="tabular-nums">
                 {trips.map((trip) => (
                   <tr key={trip.id} className="border-t border-grid">
-                    <td className="whitespace-nowrap px-4 py-2.5">{formatDateTime(trip.capturedAt)}</td>
-                    <td className="px-4 py-2.5">{PLATFORM_LABELS[trip.platform]}</td>
-                    <td className="px-4 py-2.5">{VEHICLE_LABELS[trip.vehicleType]}</td>
+                    <td className="whitespace-nowrap px-4 py-2.5">{formatDateTimeIn(trip.capturedAt, locale)}</td>
+                    <td className="px-4 py-2.5">{platformLabel(trip.platform)}</td>
+                    <td className="px-4 py-2.5">{vehicleLabel(t, trip.vehicleType)}</td>
                     <td className="px-4 py-2.5 text-right">{formatInt(trip.fare)}</td>
                     <td className="px-4 py-2.5 text-right">{formatKm(trip.distanceKm)}</td>
                     <td className="px-4 py-2.5 text-right">{formatRate(trip.grossRatePerKm)}</td>
                     <td className="px-4 py-2.5 text-right font-medium">{formatRate(trip.netProfitPerKm)}</td>
                     <td className="px-4 py-2.5">
-                      <LevelBadge level={trip.profitabilityLevel} />
+                      <LevelBadge level={trip.profitabilityLevel} label={levelLabel(t, trip.profitabilityLevel)} />
                     </td>
                   </tr>
                 ))}
@@ -158,16 +162,16 @@ export default async function TripsPage({ searchParams }: { searchParams: Promis
             </table>
           </div>
 
-          <nav aria-label="Pagination" className="flex items-center justify-between text-sm">
+          <nav aria-label={t('trips.pagination')} className="flex items-center justify-between text-sm">
             <span className="text-ink-2">
-              Page {pagination.page} of {pagination.totalPages}
+              {t('trips.page', { page: pagination.page, total: pagination.totalPages })}
             </span>
             <span className="flex gap-2">
               <PageLink href={pageHref(filters, pagination.page - 1)} disabled={pagination.page <= 1}>
-                Previous
+                {t('trips.prev')}
               </PageLink>
               <PageLink href={pageHref(filters, pagination.page + 1)} disabled={pagination.page >= pagination.totalPages}>
-                Next
+                {t('trips.next')}
               </PageLink>
             </span>
           </nav>
