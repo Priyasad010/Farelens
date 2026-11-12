@@ -30,8 +30,20 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -111,6 +123,13 @@ fun HistoryScreen(
             }
             item { BestTimesEntry(isPro = isPro, onClick = if (isPro) onOpenBestTimes else onOpenUpgrade) }
             item { ExpensesEntry(isPro = isPro, onClick = if (isPro) onOpenExpenses else onOpenUpgrade) }
+            item {
+                ExportEntry(
+                    isPro = isPro,
+                    onUpgrade = onOpenUpgrade,
+                    export = viewModel::buildExport,
+                )
+            }
 
             val current = state
             if (current == null) {
@@ -209,6 +228,69 @@ private fun BestTimesEntry(isPro: Boolean, onClick: () -> Unit) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Button(onClick = onClick) { Text(stringResource(if (isPro) R.string.besttimes_open else R.string.upgrade_title)) }
+    }
+}
+
+/** Shares the CSV report of the period on screen (Pro); a Free driver is taken to the Upgrade screen instead. */
+@Composable
+private fun ExportEntry(isPro: Boolean, onUpgrade: () -> Unit, export: suspend () -> List<Uri>?) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var busy by remember { mutableStateOf(false) }
+    SectionCard {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (!isPro) Icon(Icons.Rounded.Lock, contentDescription = null, modifier = Modifier.height(18.dp))
+            Text(stringResource(R.string.export_title), style = MaterialTheme.typography.titleMedium)
+        }
+        Text(
+            stringResource(R.string.export_text),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Button(
+            enabled = !busy,
+            onClick = {
+                if (!isPro) {
+                    onUpgrade()
+                    return@Button
+                }
+                busy = true
+                scope.launch {
+                    val uris = try {
+                        export()
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        null
+                    }
+                    busy = false
+                    if (uris.isNullOrEmpty()) {
+                        Toast.makeText(context, R.string.export_failed, Toast.LENGTH_LONG).show()
+                    } else {
+                        shareFiles(context, uris)
+                    }
+                }
+            },
+        ) { Text(stringResource(if (isPro) R.string.export_button else R.string.upgrade_title)) }
+    }
+}
+
+/** The share sheet, with read permission for the receiving app on just these files. */
+private fun shareFiles(context: Context, uris: List<Uri>) {
+    val intent = Intent(if (uris.size == 1) Intent.ACTION_SEND else Intent.ACTION_SEND_MULTIPLE).apply {
+        type = "text/csv"
+        if (uris.size == 1) {
+            putExtra(Intent.EXTRA_STREAM, uris.first())
+        } else {
+            putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(uris))
+        }
+        putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.export_subject))
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+    try {
+        context.startActivity(Intent.createChooser(intent, context.getString(R.string.export_title)))
+    } catch (e: ActivityNotFoundException) {
+        Toast.makeText(context, R.string.export_failed, Toast.LENGTH_LONG).show()
     }
 }
 

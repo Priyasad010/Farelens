@@ -139,6 +139,9 @@ enum class ProFeature {
 
     /** Expense tracker: fuel, service, food and fees, with profit after expenses. */
     EXPENSES,
+
+    /** Share the rides and expenses of a period as CSV files. */
+    CSV_EXPORT,
     ;
 
     companion object {

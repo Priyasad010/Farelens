@@ -6,7 +6,10 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.rideprofitanalyzer.RideProfitApplication
+import android.net.Uri
+import com.rideprofitanalyzer.data.export.ReportExporter
 import com.rideprofitanalyzer.data.model.TripLog
+import com.rideprofitanalyzer.data.repository.ExpenseRepository
 import com.rideprofitanalyzer.data.remote.ProRepository
 import com.rideprofitanalyzer.data.repository.TripHistoryRepository
 import com.rideprofitanalyzer.domain.HistoryAnalyzer
@@ -19,6 +22,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -42,6 +46,8 @@ data class HistoryUiState(
 @OptIn(ExperimentalCoroutinesApi::class)
 class HistoryViewModel(
     private val history: TripHistoryRepository,
+    private val expenses: ExpenseRepository,
+    private val exporter: ReportExporter,
     pro: ProRepository,
 ) : ViewModel() {
 
@@ -75,6 +81,20 @@ class HistoryViewModel(
         selected.value = period
     }
 
+    /**
+     * Writes the CSV report of the period on screen (every request, not only the 200 listed) and
+     * returns links to share, or null when Pro is not active. Rides before the period start are cut.
+     */
+    suspend fun buildExport(): List<Uri>? {
+        if (!isPro.value) return null
+        val period = period.value
+        val now = System.currentTimeMillis()
+        val since = HistoryAnalyzer.periodStartMillis(period, now, ZoneId.systemDefault())
+        val trips = history.observeSince(since).first().filter { it.capturedAtMillis <= now }
+        val spent = expenses.observeSince(since).first()
+        return exporter.export(period, trips, spent, now)
+    }
+
     /** The driver ticks a request as taken (or undoes it), for rides that scrolled off Home. */
     fun setTaken(trip: TripLog, taken: Boolean) {
         viewModelScope.launch { history.setTaken(trip.id, taken) }
@@ -87,7 +107,7 @@ class HistoryViewModel(
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as RideProfitApplication
-                HistoryViewModel(app.tripHistoryRepository, app.proRepository)
+                HistoryViewModel(app.tripHistoryRepository, app.expenseRepository, app.reportExporter, app.proRepository)
             }
         }
     }

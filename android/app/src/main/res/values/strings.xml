@@ -436,4 +436,9 @@
     <string name="expense_cat_food">Food</string>
     <string name="expense_cat_fees">Parking / highway fees</string>
     <string name="expense_cat_other">Other</string>
+    <string name="export_title">Share a report (CSV)</string>
+    <string name="export_text">Send the rides and expenses of the period on screen to WhatsApp, email or Drive. The file opens in Excel and Google Sheets.</string>
+    <string name="export_button">Share report</string>
+    <string name="export_failed">Could not create the report. Please try again.</string>
+    <string name="export_subject">RideProfit report</string>
 </resources>

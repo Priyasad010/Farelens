@@ -5,6 +5,7 @@ import android.content.Context
 import com.rideprofitanalyzer.alerts.RideAlerter
 import com.rideprofitanalyzer.data.db.AppDatabase
 import com.rideprofitanalyzer.data.prefs.AppSettingsDataStore
+import com.rideprofitanalyzer.data.export.ReportExporter
 import com.rideprofitanalyzer.data.remote.ApiConfig
 import com.rideprofitanalyzer.data.remote.AppUpdateRepository
 import com.rideprofitanalyzer.data.remote.FuelPriceSyncRepository
@@ -52,6 +53,9 @@ class RideProfitApplication : Application() {
     val goalRepository: GoalRepository by lazy {
         GoalRepository(database.tripLogDao(), database.profitAdjustmentDao(), appSettings)
     }
+
+    /** Writes the CSV report for sharing (Pro). */
+    val reportExporter: ReportExporter by lazy { ReportExporter(this) }
 
     /** The driver's own expenses (Pro). */
     val expenseRepository: ExpenseRepository by lazy { ExpenseRepository(database.expenseDao()) }

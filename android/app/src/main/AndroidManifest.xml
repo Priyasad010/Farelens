@@ -46,6 +46,17 @@
         android:theme="@style/Theme.RideProfit"
         tools:targetApi="35">
 
+        <!-- Lets the share sheet read the CSV report files (res/xml/file_paths.xml), nothing else. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
         <activity
             android:name=".ui.main.MainActivity"
             android:exported="true"

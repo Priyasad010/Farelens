@@ -395,4 +395,9 @@
     <string name="expense_cat_food">කෑම</string>
     <string name="expense_cat_fees">වාහන නැවතුම් / අධිවේගී ගාස්තු</string>
     <string name="expense_cat_other">වෙනත්</string>
+    <string name="export_title">වාර්තාවක් බෙදාගන්න (CSV)</string>
+    <string name="export_text">තිරයේ ඇති කාලයේ ride සහ වියදම් WhatsApp, email හෝ Drive වෙත යවන්න. ගොනුව Excel සහ Google Sheets වල විවෘත වේ.</string>
+    <string name="export_button">වාර්තාව බෙදාගන්න</string>
+    <string name="export_failed">වාර්තාව සෑදිය නොහැකි විය. කරුණාකර නැවත උත්සාහ කරන්න.</string>
+    <string name="export_subject">RideProfit වාර්තාව</string>
 </resources>

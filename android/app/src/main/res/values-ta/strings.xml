@@ -395,4 +395,9 @@
     <string name="expense_cat_food">உணவு</string>
     <string name="expense_cat_fees">நிறுத்துமிடம் / விரைவுச்சாலைக் கட்டணம்</string>
     <string name="expense_cat_other">மற்றவை</string>
+    <string name="export_title">அறிக்கையைப் பகிர் (CSV)</string>
+    <string name="export_text">திரையில் உள்ள காலத்தின் சவாரிகள் மற்றும் செலவுகளை WhatsApp, மின்னஞ்சல் அல்லது Drive க்கு அனுப்புங்கள். கோப்பு Excel மற்றும் Google Sheets இல் திறக்கும்.</string>
+    <string name="export_button">அறிக்கையைப் பகிர்</string>
+    <string name="export_failed">அறிக்கையை உருவாக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.</string>
+    <string name="export_subject">RideProfit அறிக்கை</string>
 </resources>
