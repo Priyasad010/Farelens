@@ -416,4 +416,24 @@
     <string name="message_bigride_saved">Big ride alert saved</string>
     <string name="message_bigride_invalid">Enter numbers only, for example 25 or 5000</string>
     <string name="message_bigride_need_limit">Enter at least one limit, or turn the alert off</string>
+    <string name="expenses_title">Expenses</string>
+    <string name="expenses_card_text">Write down fuel, service, food and fees, and see what is left of your profit.</string>
+    <string name="expenses_open">Open expenses</string>
+    <string name="expenses_locked">Expenses are part of Pro.</string>
+    <string name="expenses_total">Spent</string>
+    <string name="expenses_taken_profit">Profit of taken rides</string>
+    <string name="expenses_after">After food, fees and other</string>
+    <string name="expenses_note">Fuel and service are already inside each ride\'s profit (the running cost per km), so only food, fees and other are subtracted here. Compare your fuel entries with that estimate to check your running-cost setting.</string>
+    <string name="expenses_add_title">Add an expense</string>
+    <string name="expenses_amount_label">Amount (LKR)</string>
+    <string name="expenses_amount_invalid">Enter an amount above 0, for example 3500</string>
+    <string name="expenses_note_label">Note (optional)</string>
+    <string name="expenses_add">Add</string>
+    <string name="expenses_delete">Delete</string>
+    <string name="expenses_empty">No expenses in this period yet.</string>
+    <string name="expense_cat_fuel">Fuel</string>
+    <string name="expense_cat_service">Service</string>
+    <string name="expense_cat_food">Food</string>
+    <string name="expense_cat_fees">Parking / highway fees</string>
+    <string name="expense_cat_other">Other</string>
 </resources>

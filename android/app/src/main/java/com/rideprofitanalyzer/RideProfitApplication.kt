@@ -11,6 +11,7 @@ import com.rideprofitanalyzer.data.remote.FuelPriceSyncRepository
 import com.rideprofitanalyzer.data.remote.ProRepository
 import com.rideprofitanalyzer.work.FuelPriceRefreshWorker
 import com.rideprofitanalyzer.data.remote.TripSyncRepository
+import com.rideprofitanalyzer.data.repository.ExpenseRepository
 import com.rideprofitanalyzer.data.repository.GoalRepository
 import com.rideprofitanalyzer.data.repository.TripHistoryRepository
 import com.rideprofitanalyzer.data.repository.VehicleRepository
@@ -51,6 +52,9 @@ class RideProfitApplication : Application() {
     val goalRepository: GoalRepository by lazy {
         GoalRepository(database.tripLogDao(), database.profitAdjustmentDao(), appSettings)
     }
+
+    /** The driver's own expenses (Pro). */
+    val expenseRepository: ExpenseRepository by lazy { ExpenseRepository(database.expenseDao()) }
 
     /** Pro / Free access: asks the backend, caches the answer. Everything Pro-only checks this. */
     val proRepository: ProRepository by lazy { ProRepository(ApiConfig.tripApiService, appSettings) }

@@ -375,4 +375,24 @@
     <string name="message_bigride_saved">විශාල ride අනතුරු ඇඟවීම සුරැකුවා</string>
     <string name="message_bigride_invalid">ඉලක්කම් පමණක් ඇතුළත් කරන්න, උදා: 25 හෝ 5000</string>
     <string name="message_bigride_need_limit">අවම වශයෙන් එක් සීමාවක් ඇතුළත් කරන්න, නැතහොත් අනතුරු ඇඟවීම අක්‍රිය කරන්න</string>
+    <string name="expenses_title">වියදම්</string>
+    <string name="expenses_card_text">ඉන්ධන, සර්විස්, කෑම සහ ගාස්තු සටහන් කර ඔබේ ලාභයෙන් ඉතිරි වන දේ බලන්න.</string>
+    <string name="expenses_open">වියදම් විවෘත කරන්න</string>
+    <string name="expenses_locked">වියදම් පාලකය Pro පහසුකමකි.</string>
+    <string name="expenses_total">වියදම්</string>
+    <string name="expenses_taken_profit">ගත් ride වල ලාභය</string>
+    <string name="expenses_after">කෑම, ගාස්තු සහ වෙනත් ඒවා අඩු කළ පසු</string>
+    <string name="expenses_note">ඉන්ධන සහ සර්විස් එක් එක් ride එකේ ලාභයට (කිලෝමීටරයක ධාවන වියදම) දැනටමත් ඇතුළත්ය, ඒ නිසා මෙහි අඩු කරන්නේ කෑම, ගාස්තු සහ වෙනත් ඒවා පමණි. ඔබේ ධාවන වියදම් සැකසුම නිවැරදිදැයි බැලීමට ඔබේ ඉන්ධන සටහන් එම ඇස්තමේන්තුව සමඟ සසඳන්න.</string>
+    <string name="expenses_add_title">වියදමක් එකතු කරන්න</string>
+    <string name="expenses_amount_label">මුදල (රු.)</string>
+    <string name="expenses_amount_invalid">0 ට වැඩි මුදලක් ඇතුළත් කරන්න, උදා: 3500</string>
+    <string name="expenses_note_label">සටහන (අවශ්‍ය නම්)</string>
+    <string name="expenses_add">එකතු කරන්න</string>
+    <string name="expenses_delete">මකන්න</string>
+    <string name="expenses_empty">මෙම කාලය තුළ තවම වියදම් නැහැ.</string>
+    <string name="expense_cat_fuel">ඉන්ධන</string>
+    <string name="expense_cat_service">සර්විස්</string>
+    <string name="expense_cat_food">කෑම</string>
+    <string name="expense_cat_fees">වාහන නැවතුම් / අධිවේගී ගාස්තු</string>
+    <string name="expense_cat_other">වෙනත්</string>
 </resources>

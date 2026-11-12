@@ -136,6 +136,9 @@ enum class ProFeature {
 
     /** "Big ride" alert: a special buzz, voice and banner for rides over the driver's limits. */
     BIG_RIDE_ALERT,
+
+    /** Expense tracker: fuel, service, food and fees, with profit after expenses. */
+    EXPENSES,
     ;
 
     companion object {

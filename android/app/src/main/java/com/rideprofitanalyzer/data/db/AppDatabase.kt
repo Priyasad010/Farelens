@@ -9,6 +9,7 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.migration.AutoMigrationSpec
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.rideprofitanalyzer.data.model.Expense
 import com.rideprofitanalyzer.data.model.ProfitAdjustment
 import com.rideprofitanalyzer.data.model.TripLog
 import com.rideprofitanalyzer.data.model.VehicleProfile
@@ -22,10 +23,12 @@ import com.rideprofitanalyzer.utils.Constants
  * Commit those files: they are needed to write and test migrations.
  */
 @Database(
-    entities = [VehicleProfile::class, TripLog::class, ProfitAdjustment::class],
-    version = 5,
+    entities = [VehicleProfile::class, TripLog::class, ProfitAdjustment::class, Expense::class],
+    version = 6,
     exportSchema = true,
     autoMigrations = [
+        // v6 adds the expenses table (the driver's own expenses).
+        AutoMigration(from = 5, to = 6),
         // v5 adds the profit_adjustments table (hand-entered profit for the daily goal).
         AutoMigration(from = 4, to = 5),
         // v2 adds the trip_logs table.
@@ -43,6 +46,8 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun tripLogDao(): TripLogDao
 
     abstract fun profitAdjustmentDao(): ProfitAdjustmentDao
+
+    abstract fun expenseDao(): ExpenseDao
 
     /**
      * After Room adds the v4 columns: give every existing ride a rupee profit

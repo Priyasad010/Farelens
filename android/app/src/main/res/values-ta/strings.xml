@@ -375,4 +375,24 @@
     <string name="message_bigride_saved">பெரிய சவாரி எச்சரிக்கை சேமிக்கப்பட்டது</string>
     <string name="message_bigride_invalid">எண்களை மட்டும் உள்ளிடவும், எ.கா. 25 அல்லது 5000</string>
     <string name="message_bigride_need_limit">குறைந்தது ஒரு வரம்பை உள்ளிடவும், அல்லது எச்சரிக்கையை அணைக்கவும்</string>
+    <string name="expenses_title">செலவுகள்</string>
+    <string name="expenses_card_text">எரிபொருள், சர்வீஸ், உணவு மற்றும் கட்டணங்களைப் பதிவு செய்து உங்கள் லாபத்தில் மீதம் எவ்வளவு என்று பாருங்கள்.</string>
+    <string name="expenses_open">செலவுகளைத் திற</string>
+    <string name="expenses_locked">செலவுக் கண்காணிப்பு Pro வசதியாகும்.</string>
+    <string name="expenses_total">செலவு</string>
+    <string name="expenses_taken_profit">ஏற்ற சவாரிகளின் லாபம்</string>
+    <string name="expenses_after">உணவு, கட்டணம் மற்றும் மற்றவற்றுக்குப் பிறகு</string>
+    <string name="expenses_note">எரிபொருள் மற்றும் சர்வீஸ் ஒவ்வொரு சவாரியின் லாபத்திலும் (ஒரு கி.மீ.க்கான இயக்கச் செலவு) ஏற்கனவே சேர்க்கப்பட்டுள்ளன, எனவே இங்கே உணவு, கட்டணம் மற்றும் மற்றவை மட்டும் கழிக்கப்படும். உங்கள் இயக்கச் செலவு அமைப்பைச் சரிபார்க்க எரிபொருள் பதிவுகளை அந்த மதிப்பீட்டுடன் ஒப்பிடுங்கள்.</string>
+    <string name="expenses_add_title">செலவைச் சேர்</string>
+    <string name="expenses_amount_label">தொகை (ரூ.)</string>
+    <string name="expenses_amount_invalid">0 ஐ விட அதிகமான தொகையை உள்ளிடவும், எ.கா. 3500</string>
+    <string name="expenses_note_label">குறிப்பு (விருப்பம்)</string>
+    <string name="expenses_add">சேர்</string>
+    <string name="expenses_delete">நீக்கு</string>
+    <string name="expenses_empty">இந்தக் காலத்தில் இன்னும் செலவுகள் இல்லை.</string>
+    <string name="expense_cat_fuel">எரிபொருள்</string>
+    <string name="expense_cat_service">சர்வீஸ்</string>
+    <string name="expense_cat_food">உணவு</string>
+    <string name="expense_cat_fees">நிறுத்துமிடம் / விரைவுச்சாலைக் கட்டணம்</string>
+    <string name="expense_cat_other">மற்றவை</string>
 </resources>

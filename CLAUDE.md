@@ -37,6 +37,7 @@ Dashboard: in web-dashboard/: copy .env.example to .env.local (DASHBOARD_API_KEY
 | 9.5 | Commission check on Home + Settings, applies to all vehicles (Free) | Done, unit tested |
 | 11a | Release signing (`android/keystore.properties`, git-ignored; keystore in C:\RideProfitKeys, backed up by the owner) and update check: `GET /api/app-version` (env APP_MIN/LATEST_VERSION_CODE, APP_LATEST_VERSION_NAME, APP_DOWNLOAD_URL) + `UpdateDialog` | Done, 7 unit tests; not yet run on a device |
 | 11b | Big ride alert (Pro, `BigRide`/`BigRideRule`): limits on trip km, fare, profit per km (any one triggers); special 3-buzz, spoken "big ride", gold banner on the overlay. The app never taps or accepts a ride | Done, unit tested; not yet run on a device |
+| 12.1 | Expense tracker (Pro, Room v6 `expenses`): fuel/service/food/fees/other per day, week or month, opened from History. Fuel and service are NOT subtracted from ride profit again (already in the running cost per km); only food, fees and other are | Done, unit tested; not yet run on a device |
 
 Phase 9 has only been compiled and unit-tested (JVM). It has NOT been run on a device: the Room migrations v3->v4->v5,
 the overlay per-hour row, and every new screen still need a phone test.
@@ -64,7 +65,7 @@ android/app/src/main/java/com/rideprofitanalyzer/
   overlay/                  OverlayService + RideOverlayView: floating card
   receiver/                 BootReceiver: restores overlay after reboot
   data/RideEventBus.kt      SharedFlow<RideData>: reader -> overlay
-  data/db/                  AppDatabase (v5), VehicleProfileDao, TripLogDao, ProfitAdjustmentDao
+  data/db/                  AppDatabase (v6), VehicleProfileDao, TripLogDao, ProfitAdjustmentDao, ExpenseDao
   data/model/               VehicleType, VehicleProfile, TripLog, ProfitAdjustment (Room entities)
   data/prefs/               AppSettingsDataStore (overlay, API key, cached plan, goal, commission flag)
   data/remote/              ApiConfig (Retrofit), TripApiService, TripSyncRepository, ProRepository, dto/

@@ -68,6 +68,7 @@ fun HistoryScreen(
     onBack: () -> Unit,
     onOpenUpgrade: () -> Unit,
     onOpenBestTimes: () -> Unit,
+    onOpenExpenses: () -> Unit,
     viewModel: HistoryViewModel = viewModel(factory = HistoryViewModel.Factory),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -109,6 +110,7 @@ fun HistoryScreen(
                 item { LockedHint(onOpenUpgrade) }
             }
             item { BestTimesEntry(isPro = isPro, onClick = if (isPro) onOpenBestTimes else onOpenUpgrade) }
+            item { ExpensesEntry(isPro = isPro, onClick = if (isPro) onOpenExpenses else onOpenUpgrade) }
 
             val current = state
             if (current == null) {
@@ -207,6 +209,23 @@ private fun BestTimesEntry(isPro: Boolean, onClick: () -> Unit) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Button(onClick = onClick) { Text(stringResource(if (isPro) R.string.besttimes_open else R.string.upgrade_title)) }
+    }
+}
+
+/** Opens the Expenses screen (Pro); a Free driver is taken to the Upgrade screen instead. */
+@Composable
+private fun ExpensesEntry(isPro: Boolean, onClick: () -> Unit) {
+    SectionCard {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (!isPro) Icon(Icons.Rounded.Lock, contentDescription = null, modifier = Modifier.height(18.dp))
+            Text(stringResource(R.string.expenses_title), style = MaterialTheme.typography.titleMedium)
+        }
+        Text(
+            stringResource(R.string.expenses_card_text),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Button(onClick = onClick) { Text(stringResource(if (isPro) R.string.expenses_open else R.string.upgrade_title)) }
     }
 }
 
