@@ -98,6 +98,9 @@ docker-compose.yml          Local PostgreSQL
   Database: Neon (DATABASE_URL pooled, DIRECT_URL direct). Locally it listens on :3000
   (emulator: http://10.0.2.2:3000/api/). Dashboard runs on :3001.
 
+- Git: `main` = production (a push deploys the backend on Vercel). Work on `dev`, wait for CI, then merge into `main`.
+  Tag releases (`v0.1.0`). See README.md for local setup, releasing an APK and the admin runbook.
+
 ## Rules
 - One phase at a time
 - Production-grade Kotlin

@@ -1,0 +1,24 @@
+# Line endings: stored as LF in the repository, whatever the OS checks out.
+* text=auto
+
+# Windows scripts must keep CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Shell scripts and Gradle wrapper script must keep LF
+*.sh text eol=lf
+android/gradlew text eol=lf
+
+# Never touch binaries
+*.apk binary
+*.aab binary
+*.jks binary
+*.keystore binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ttf binary
+*.otf binary
+*.jar binary
