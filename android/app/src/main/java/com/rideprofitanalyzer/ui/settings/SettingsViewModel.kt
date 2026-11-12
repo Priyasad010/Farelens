@@ -128,6 +128,14 @@ class SettingsViewModel(
         }
     }
 
+    /** The Monday weekly summary notification (Pro). */
+    val weeklyReportEnabled: StateFlow<Boolean> = settings.weeklyReportEnabled
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), true)
+
+    fun setWeeklyReportEnabled(enabled: Boolean) {
+        viewModelScope.launch { settings.setWeeklyReportEnabled(enabled) }
+    }
+
     /** The "big ride" alert limits (Pro). */
     val bigRideRule: StateFlow<BigRideRule> = settings.bigRideRule
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), BigRideRule())

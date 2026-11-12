@@ -11,6 +11,7 @@ import com.rideprofitanalyzer.data.remote.AppUpdateRepository
 import com.rideprofitanalyzer.data.remote.FuelPriceSyncRepository
 import com.rideprofitanalyzer.data.remote.ProRepository
 import com.rideprofitanalyzer.work.FuelPriceRefreshWorker
+import com.rideprofitanalyzer.work.WeeklyReportWorker
 import com.rideprofitanalyzer.data.remote.TripSyncRepository
 import com.rideprofitanalyzer.data.repository.ExpenseRepository
 import com.rideprofitanalyzer.data.repository.GoalRepository
@@ -81,6 +82,9 @@ class RideProfitApplication : Application() {
         super.onCreate()
         // Hourly background check for new Ceypetco fuel prices, plus one now.
         FuelPriceRefreshWorker.schedule(this)
+
+        // The Monday weekly summary (Pro); an already queued run is kept.
+        WeeklyReportWorker.schedule(this)
 
         // Learn the plan (trial / paid) from the backend, at most every few hours.
         applicationScope.launch { proRepository.refreshStatusIfStale() }

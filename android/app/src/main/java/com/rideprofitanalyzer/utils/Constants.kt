@@ -70,6 +70,7 @@ object Constants {
     object Notifications {
         const val OVERLAY_CHANNEL_ID = "overlay_service_channel"
         const val OVERLAY_NOTIFICATION_ID = 1001
+        const val WEEKLY_NOTIFICATION_ID = 1002
     }
 
     // ---------------------------------------------------------------------

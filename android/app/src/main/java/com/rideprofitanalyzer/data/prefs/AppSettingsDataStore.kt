@@ -220,6 +220,13 @@ class AppSettingsDataStore(context: Context) {
         }
     }
 
+    /** The Monday weekly summary notification (Pro). On unless the driver switches it off. */
+    val weeklyReportEnabled: Flow<Boolean> = safeData.map { it[KEY_WEEKLY_REPORT] ?: true }
+
+    suspend fun setWeeklyReportEnabled(enabled: Boolean) {
+        dataStore.edit { it[KEY_WEEKLY_REPORT] = enabled }
+    }
+
     /** The "big ride" alert limits (Pro). Limits of 0 are not used. */
     val bigRideRule: Flow<BigRideRule> = safeData.map { prefs ->
         BigRideRule(
@@ -254,6 +261,7 @@ class AppSettingsDataStore(context: Context) {
         val KEY_COMMISSION_CONFIRMED = booleanPreferencesKey("commission_confirmed")
         val KEY_PROFIT_GOAL_LKR = longPreferencesKey("profit_goal_lkr")
         val KEY_DAY_START_HOUR = intPreferencesKey("day_start_hour")
+        val KEY_WEEKLY_REPORT = booleanPreferencesKey("weekly_report_enabled")
         val KEY_BIG_RIDE_ENABLED = booleanPreferencesKey("big_ride_enabled")
         val KEY_BIG_RIDE_KM = doublePreferencesKey("big_ride_min_km")
         val KEY_BIG_RIDE_FARE = doublePreferencesKey("big_ride_min_fare")

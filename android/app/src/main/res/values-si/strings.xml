@@ -400,4 +400,13 @@
     <string name="export_button">වාර්තාව බෙදාගන්න</string>
     <string name="export_failed">වාර්තාව සෑදිය නොහැකි විය. කරුණාකර නැවත උත්සාහ කරන්න.</string>
     <string name="export_subject">RideProfit වාර්තාව</string>
+    <string name="weekly_channel_name">සතිපතා සාරාංශය</string>
+    <string name="weekly_channel_description">ඔබේ පසුගිය සතියේ සාරාංශයක් සඳුදා උදේ</string>
+    <string name="weekly_title">RideProfit හි ඔබේ සතිය</string>
+    <string name="weekly_text_taken">ඔබ ride %1$d ක් ගෙන ආසන්න වශයෙන් රු. %2$s ක ලාභයක් ලැබුවා.</string>
+    <string name="weekly_text_best">ඔබ ride %1$d ක් ගෙන ආසන්න වශයෙන් රු. %2$s ක ලාභයක් ලැබුවා. හොඳම දවස: %3$s (රු. %4$s).</string>
+    <string name="weekly_text_untaken">පසුගිය සතියේ ඔබ ride request %1$d ක් ඇගයුවා. ඔබේ ලාභය බැලීමට ඔබ ගත් ride ලකුණු කරන්න.</string>
+    <string name="weekly_setting_title">සතිපතා සාරාංශය</string>
+    <string name="weekly_setting_desc">සෑම සඳුදා උදේම පසුගිය සතියේ ride, ලාභය සහ හොඳම දවස සමඟ දැනුම්දීමක්.</string>
+    <string name="weekly_setting_locked">සතිපතා සාරාංශය Pro පහසුකමකි.</string>
 </resources>

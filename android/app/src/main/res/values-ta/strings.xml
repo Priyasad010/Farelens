@@ -400,4 +400,13 @@
     <string name="export_button">அறிக்கையைப் பகிர்</string>
     <string name="export_failed">அறிக்கையை உருவாக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.</string>
     <string name="export_subject">RideProfit அறிக்கை</string>
+    <string name="weekly_channel_name">வாராந்திர சுருக்கம்</string>
+    <string name="weekly_channel_description">கடந்த வாரத்தின் சுருக்கம், திங்கள் காலையில்</string>
+    <string name="weekly_title">RideProfit இல் உங்கள் வாரம்</string>
+    <string name="weekly_text_taken">நீங்கள் %1$d சவாரிகளை ஏற்று சுமார் ரூ. %2$s லாபம் பெற்றீர்கள்.</string>
+    <string name="weekly_text_best">நீங்கள் %1$d சவாரிகளை ஏற்று சுமார் ரூ. %2$s லாபம் பெற்றீர்கள். சிறந்த நாள்: %3$s (ரூ. %4$s).</string>
+    <string name="weekly_text_untaken">கடந்த வாரம் %1$d சவாரி கோரிக்கைகளை மதிப்பிட்டீர்கள். உங்கள் லாபத்தைப் பார்க்க நீங்கள் ஏற்ற சவாரிகளைக் குறியிடுங்கள்.</string>
+    <string name="weekly_setting_title">வாராந்திர சுருக்கம்</string>
+    <string name="weekly_setting_desc">ஒவ்வொரு திங்கள் காலையிலும் கடந்த வாரத்தின் சவாரிகள், லாபம் மற்றும் சிறந்த நாளுடன் ஓர் அறிவிப்பு.</string>
+    <string name="weekly_setting_locked">வாராந்திர சுருக்கம் Pro வசதியாகும்.</string>
 </resources>

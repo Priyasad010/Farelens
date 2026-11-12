@@ -441,4 +441,13 @@
     <string name="export_button">Share report</string>
     <string name="export_failed">Could not create the report. Please try again.</string>
     <string name="export_subject">RideProfit report</string>
+    <string name="weekly_channel_name">Weekly summary</string>
+    <string name="weekly_channel_description">A Monday-morning summary of your last week</string>
+    <string name="weekly_title">Your week on RideProfit</string>
+    <string name="weekly_text_taken">You took %1$d rides for about Rs. %2$s profit.</string>
+    <string name="weekly_text_best">You took %1$d rides for about Rs. %2$s profit. Best day: %3$s (Rs. %4$s).</string>
+    <string name="weekly_text_untaken">You rated %1$d ride requests last week. Tick the rides you took to see your profit.</string>
+    <string name="weekly_setting_title">Weekly summary</string>
+    <string name="weekly_setting_desc">Every Monday morning, a notification with last week\'s rides, profit and best day.</string>
+    <string name="weekly_setting_locked">The weekly summary is part of Pro.</string>
 </resources>
