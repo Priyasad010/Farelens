@@ -37,8 +37,9 @@ data class RideProfit(
  * - Gross rate = fare / distance
  * - Net profit = fare x (1 - platform commission) / distance - running cost per km
  *
- * Note: distance is the trip distance only. The unpaid drive to the pickup is
- * not included yet, so net profit is somewhat optimistic for far pickups.
+ * [calculateNetProfitPerKm] uses the trip distance only. The overlay and the trip log use
+ * [calculateRideProfit], which also counts the unpaid drive to the pickup. When a screen does
+ * not show the pickup distance it counts as 0, so the figure is somewhat optimistic then.
  */
 object FareCalculator {
 
@@ -151,9 +152,12 @@ object FareCalculator {
      * - AMBER: >= minProfitableRatePerKm x (40/60)
      * - RED:   below that
      */
+    /** Profit per km from which a card is amber, for a profile whose green starts at [greenMin]. */
+    fun amberFloor(greenMin: Double): Double = greenMin * AMBER_FRACTION_OF_GREEN
+
     fun getProfitabilityLevel(netProfitPerKm: Double, profile: VehicleProfile): ProfitabilityLevel {
         val greenMin = profile.minProfitableRatePerKm
-        val amberMin = greenMin * AMBER_FRACTION_OF_GREEN
+        val amberMin = amberFloor(greenMin)
         return when {
             netProfitPerKm >= greenMin -> ProfitabilityLevel.GREEN
             netProfitPerKm >= amberMin -> ProfitabilityLevel.AMBER

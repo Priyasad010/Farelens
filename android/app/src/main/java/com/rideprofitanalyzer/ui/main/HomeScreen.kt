@@ -113,6 +113,7 @@ fun HomeScreen(
     onOpenUpgrade: () -> Unit,
     onOpenHistory: () -> Unit,
     onOpenPermissions: () -> Unit,
+    onOpenHowItWorks: () -> Unit,
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
 ) {
     val context = LocalContext.current
@@ -168,6 +169,7 @@ fun HomeScreen(
         onOpenUpgrade = onOpenUpgrade,
         onToggleTaken = { trip -> viewModel.setTaken(trip, taken = !trip.accepted) },
         onOpenHistory = onOpenHistory,
+        onOpenHowItWorks = onOpenHowItWorks,
         showGoal = isPro,
         goalProgress = goalProgress,
         onAddProfit = viewModel::addProfit,
@@ -200,6 +202,7 @@ internal fun HomeContent(
     onOpenUpgrade: () -> Unit = {},
     onToggleTaken: (TripLog) -> Unit = {},
     onOpenHistory: () -> Unit = {},
+    onOpenHowItWorks: () -> Unit = {},
     /** Pro only: the daily profit goal card. */
     showGoal: Boolean = false,
     goalProgress: GoalProgress? = null,
@@ -262,6 +265,9 @@ internal fun HomeContent(
             }
 
             item { VehicleCard(profile = activeProfile, onClick = onOpenSettings) }
+            item {
+                TextButton(onClick = onOpenHowItWorks) { Text(stringResource(R.string.how_link)) }
+            }
 
             item { SectionHeader(title = stringResource(R.string.home_today)) }
             item { TodayStats(summary = today) }

@@ -409,4 +409,54 @@
     <string name="weekly_setting_title">வாராந்திர சுருக்கம்</string>
     <string name="weekly_setting_desc">ஒவ்வொரு திங்கள் காலையிலும் கடந்த வாரத்தின் சவாரிகள், லாபம் மற்றும் சிறந்த நாளுடன் ஓர் அறிவிப்பு.</string>
     <string name="weekly_setting_locked">வாராந்திர சுருக்கம் Pro வசதியாகும்.</string>
+    <string name="how_title">கணக்கிடும் முறை</string>
+    <string name="how_link">இது எப்படி கணக்கிடப்படுகிறது?</string>
+    <string name="how_intro">சவாரி அட்டையில் உள்ள ஒவ்வொரு எண்ணும் கீழுள்ள படிகளிலிருந்து வருகிறது. எந்த சவாரியையும் சோதிக்க எண்களை மாற்றுங்கள்: முடிவு அட்டையில் தெரிவதே.</string>
+    <string name="how_vehicle">உங்கள் வாகனம்: %1$s. கமிஷனும் இயக்கச் செலவும் அமைப்புகளிலிருந்து எடுக்கப்படுகின்றன.</string>
+    <string name="how_no_vehicle">உங்கள் சொந்த எண்களுடன் படிகளைப் பார்க்க அமைப்புகளில் ஒரு வாகனத்தைத் தேர்ந்தெடுங்கள்.</string>
+    <string name="how_try_title">ஒரு சவாரியை முயற்சிக்கவும்</string>
+    <string name="how_field_fare">கட்டணம் (ரூ.)</string>
+    <string name="how_field_trip">பயண தூரம் (கி.மீ)</string>
+    <string name="how_field_pickup">பிக்அப் தூரம் (கி.மீ)</string>
+    <string name="how_invalid">படிகளைப் பார்க்க கட்டணத்தையும் 0 ஐ விட அதிகமான பயண தூரத்தையும் உள்ளிடுங்கள்.</string>
+    <string name="how_s1_title">1. கட்டணம்</string>
+    <string name="how_s1_formula">சவாரி கோரிக்கையில் காட்டப்படும் விலை</string>
+    <string name="how_s1_numbers">ரூ. %1$s</string>
+    <string name="how_s2_title">2. சவாரி செயலி வைத்துக்கொள்வது</string>
+    <string name="how_s2_formula">கட்டணம் x கமிஷன்</string>
+    <string name="how_s2_numbers">ரூ. %1$s x %2$s%% = ரூ. %3$s</string>
+    <string name="how_s3_title">3. உங்களுக்குக் கிடைப்பது</string>
+    <string name="how_s3_formula">கட்டணம் - கமிஷன்</string>
+    <string name="how_s3_numbers">ரூ. %1$s - ரூ. %2$s = ரூ. %3$s</string>
+    <string name="how_s4_title">4. நீங்கள் ஓட்டும் தூரம்</string>
+    <string name="how_s4_formula">பிக்அப் தூரம் + பயண தூரம்</string>
+    <string name="how_s4_numbers">%1$s கி.மீ + %2$s கி.மீ = %3$s கி.மீ</string>
+    <string name="how_s5_title">5. இயக்கச் செலவு</string>
+    <string name="how_s5_formula">ஒரு கி.மீ இயக்கச் செலவு x நீங்கள் ஓட்டும் தூரம்</string>
+    <string name="how_s5_numbers">ரூ. %1$s x %2$s கி.மீ = ரூ. %3$s</string>
+    <string name="how_s6_title">6. உங்கள் லாபம்</string>
+    <string name="how_s6_formula">உங்களுக்குக் கிடைப்பது - இயக்கச் செலவு</string>
+    <string name="how_s6_numbers">ரூ. %1$s - ரூ. %2$s = ரூ. %3$s</string>
+    <string name="how_s6_loss">லாபம் மைனஸ் என்றால், இந்த சவாரி தரும் பணத்தை விட உங்களுக்கு அதிகம் செலவாகிறது.</string>
+    <string name="how_s7_title">7. ஒரு கி.மீ லாபம் (பெரிய எண்)</string>
+    <string name="how_s7_formula">லாபம் / நீங்கள் ஓட்டும் தூரம்</string>
+    <string name="how_s7_numbers">ரூ. %1$s / %2$s கி.மீ = கி.மீ க்கு ரூ. %3$s</string>
+    <string name="how_run_title">ஒரு கி.மீ இயக்கச் செலவு எங்கிருந்து வருகிறது</string>
+    <string name="how_run_fuel">எரிபொருள்: லிட்டருக்கு ரூ. %1$s / லிட்டருக்கு %2$s கி.மீ = கி.மீ க்கு ரூ. %3$s</string>
+    <string name="how_run_maint">மேலும் சர்வீஸ், டயர், தேய்மானம்: கி.மீ க்கு ரூ. %1$s</string>
+    <string name="how_run_total">இயக்கச் செலவு = கி.மீ க்கு ரூ. %1$s</string>
+    <string name="how_run_manual">அமைப்புகளில் நீங்களே உள்ளிட்டது: கி.மீ க்கு ரூ. %1$s.</string>
+    <string name="how_colour_title">நிறத்தின் பொருள்</string>
+    <string name="how_colour_green">பச்சை: கி.மீ க்கு ரூ. %1$s அல்லது அதற்கு மேல்</string>
+    <string name="how_colour_amber">மஞ்சள்: கி.மீ க்கு ரூ. %1$s முதல் ரூ. %2$s வரை</string>
+    <string name="how_colour_red">சிவப்பு: கி.மீ க்கு ரூ. %1$s க்குக் கீழ்</string>
+    <string name="how_colour_this">இந்த சவாரி: %1$s</string>
+    <string name="how_pickup_title">பிக்அப் தூரம் ஏன் கணக்கில் சேர்கிறது</string>
+    <string name="how_pickup_body">பயணியிடம் செல்ல உங்களுக்குப் பணம் கிடைப்பதில்லை. அந்த தூரத்திற்கும் எரிபொருள் செலவாகிறது, எனவே அது செலவிலும் தூரத்திலும் சேர்க்கப்படுகிறது. தூரமான பிக்அப் உள்ள குறுகிய சவாரி நல்ல சவாரியாக இருக்காது.</string>
+    <string name="how_limits_title">தெரிந்து கொள்ளுங்கள்</string>
+    <string name="how_limit_1">இவை மதிப்பீடுகள். நீங்கள் அமைத்த கமிஷன் மற்றும் இயக்கச் செலவைப் பொறுத்தே இவை சரியாக இருக்கும். PickMe அல்லது Uber இன் வாராந்திர வருமான அறிக்கையுடன் கமிஷனைச் சரிபாருங்கள்.</string>
+    <string name="how_limit_2">கோரிக்கைத் திரையில் பிக்அப் தூரம் தெரியவில்லை என்றால் அது 0 ஆகக் கணக்கிடப்படும், எனவே லாபம் உண்மையை விடச் சற்று அதிகமாகத் தெரியலாம்.</string>
+    <string name="how_limit_3">செயலிக்கு எல்லாம் தெரியாது: Uber சந்தா கட்டணம், வாகனக் கடன் அல்லது காப்பீடு, பார்க்கிங் மற்றும் சுங்கக் கட்டணம் சேர்க்கப்படவில்லை.</string>
+    <string name="how_limit_4">\"Requests\" என்பது செயலி மதிப்பிட்ட சவாரிகள். \"Taken\" என்பது நீங்கள் குறியிட்ட சவாரிகள். ரூபாய் மொத்தங்கள் நீங்கள் ஏற்ற சவாரிகளை மட்டுமே கணக்கிடும்.</string>
+    <string name="how_limit_5">எரிபொருளும் சர்வீஸும் ஏற்கனவே இயக்கச் செலவில் உள்ளன, எனவே செலவுகள் (Expenses) அவற்றை இரண்டாவது முறை கழிக்காது.</string>
 </resources>

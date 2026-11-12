@@ -450,4 +450,54 @@
     <string name="weekly_setting_title">Weekly summary</string>
     <string name="weekly_setting_desc">Every Monday morning, a notification with last week\'s rides, profit and best day.</string>
     <string name="weekly_setting_locked">The weekly summary is part of Pro.</string>
+    <string name="how_title">How it is calculated</string>
+    <string name="how_link">How is this calculated?</string>
+    <string name="how_intro">Every number on the ride card comes from the steps below. Change the numbers to try any ride: the result is exactly what the card would show.</string>
+    <string name="how_vehicle">Your vehicle: %1$s. The commission and running cost come from Settings.</string>
+    <string name="how_no_vehicle">Choose a vehicle in Settings to see the steps with your own numbers.</string>
+    <string name="how_try_title">Try a ride</string>
+    <string name="how_field_fare">Fare (Rs.)</string>
+    <string name="how_field_trip">Trip distance (km)</string>
+    <string name="how_field_pickup">Pickup distance (km)</string>
+    <string name="how_invalid">Enter a fare and a trip distance above 0 to see the steps.</string>
+    <string name="how_s1_title">1. The fare</string>
+    <string name="how_s1_formula">The price shown on the ride request</string>
+    <string name="how_s1_numbers">Rs. %1$s</string>
+    <string name="how_s2_title">2. What the ride app keeps</string>
+    <string name="how_s2_formula">fare x commission</string>
+    <string name="how_s2_numbers">Rs. %1$s x %2$s%% = Rs. %3$s</string>
+    <string name="how_s3_title">3. What you get</string>
+    <string name="how_s3_formula">fare - commission</string>
+    <string name="how_s3_numbers">Rs. %1$s - Rs. %2$s = Rs. %3$s</string>
+    <string name="how_s4_title">4. The distance you drive</string>
+    <string name="how_s4_formula">pickup distance + trip distance</string>
+    <string name="how_s4_numbers">%1$s km + %2$s km = %3$s km</string>
+    <string name="how_s5_title">5. Running cost</string>
+    <string name="how_s5_formula">running cost per km x the distance you drive</string>
+    <string name="how_s5_numbers">Rs. %1$s x %2$s km = Rs. %3$s</string>
+    <string name="how_s6_title">6. Your profit</string>
+    <string name="how_s6_formula">what you get - running cost</string>
+    <string name="how_s6_numbers">Rs. %1$s - Rs. %2$s = Rs. %3$s</string>
+    <string name="how_s6_loss">A minus profit means this ride costs you more than it pays.</string>
+    <string name="how_s7_title">7. Profit per km (the big number)</string>
+    <string name="how_s7_formula">profit / the distance you drive</string>
+    <string name="how_s7_numbers">Rs. %1$s / %2$s km = Rs. %3$s per km</string>
+    <string name="how_run_title">Where the running cost per km comes from</string>
+    <string name="how_run_fuel">Fuel: Rs. %1$s per litre / %2$s km per litre = Rs. %3$s per km</string>
+    <string name="how_run_maint">Plus servicing, tyres and wear: Rs. %1$s per km</string>
+    <string name="how_run_total">Running cost = Rs. %1$s per km</string>
+    <string name="how_run_manual">You typed Rs. %1$s per km yourself in Settings.</string>
+    <string name="how_colour_title">What the colour means</string>
+    <string name="how_colour_green">Green: Rs. %1$s per km or more</string>
+    <string name="how_colour_amber">Amber: Rs. %1$s to Rs. %2$s per km</string>
+    <string name="how_colour_red">Red: below Rs. %1$s per km</string>
+    <string name="how_colour_this">This ride: %1$s</string>
+    <string name="how_pickup_title">Why the pickup distance counts</string>
+    <string name="how_pickup_body">You drive to the passenger without being paid for it. That distance burns fuel too, so it is added to your cost and to the distance. A short ride with a far pickup can be a poor ride.</string>
+    <string name="how_limits_title">Good to know</string>
+    <string name="how_limit_1">These are estimates. They are only as good as the commission and running cost you set. Check your commission against the weekly earnings statement of PickMe or Uber.</string>
+    <string name="how_limit_2">If the request screen does not show the pickup distance, it counts as 0, so the profit can look a little higher than it is.</string>
+    <string name="how_limit_3">The app does not know everything: Uber subscription fees, a vehicle loan or insurance, parking and tolls are not included.</string>
+    <string name="how_limit_4">\"Requests\" are the rides the app rated. \"Taken\" are the rides you ticked. Rupee totals count only the rides you took.</string>
+    <string name="how_limit_5">Fuel and servicing are already inside the running cost, so Expenses does not subtract them a second time.</string>
 </resources>

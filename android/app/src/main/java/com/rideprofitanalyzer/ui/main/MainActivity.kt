@@ -23,6 +23,7 @@ import com.rideprofitanalyzer.ui.besttimes.BestTimesScreen
 import com.rideprofitanalyzer.ui.diagnostics.ReaderTestScreen
 import com.rideprofitanalyzer.ui.expenses.ExpensesScreen
 import com.rideprofitanalyzer.ui.history.HistoryScreen
+import com.rideprofitanalyzer.ui.howitworks.HowItWorksScreen
 import com.rideprofitanalyzer.ui.permissions.PermissionsScreen
 import com.rideprofitanalyzer.ui.permissions.PermissionsScreen
 import com.rideprofitanalyzer.ui.pro.UpgradeScreen
@@ -53,7 +54,7 @@ class MainActivity : AppCompatActivity() {
     }
 }
 
-private enum class Screen { HOME, SETTINGS, READER_TEST, UPGRADE, HISTORY, BEST_TIMES, PERMISSIONS, EXPENSES }
+private enum class Screen { HOME, SETTINGS, READER_TEST, UPGRADE, HISTORY, BEST_TIMES, PERMISSIONS, EXPENSES, HOW_IT_WORKS }
 
 @Composable
 private fun AppRoot() {
@@ -82,6 +83,7 @@ private fun AppRoot() {
             onOpenUpgrade = { screen = Screen.UPGRADE },
             onOpenHistory = { screen = Screen.HISTORY },
             onOpenPermissions = { screen = Screen.PERMISSIONS },
+            onOpenHowItWorks = { screen = Screen.HOW_IT_WORKS },
         )
         Screen.HISTORY -> HistoryScreen(
             onBack = { screen = Screen.HOME },
@@ -102,7 +104,9 @@ private fun AppRoot() {
             onOpenReaderTest = { screen = Screen.READER_TEST },
             onOpenUpgrade = { screen = Screen.UPGRADE },
             onOpenPermissions = { screen = Screen.PERMISSIONS },
+            onOpenHowItWorks = { screen = Screen.HOW_IT_WORKS },
         )
+        Screen.HOW_IT_WORKS -> HowItWorksScreen(onBack = { screen = Screen.HOME })
         Screen.PERMISSIONS -> PermissionsScreen(onBack = { screen = Screen.HOME })
         Screen.READER_TEST -> ReaderTestScreen(onBack = { screen = Screen.SETTINGS })
         Screen.UPGRADE -> UpgradeScreen(

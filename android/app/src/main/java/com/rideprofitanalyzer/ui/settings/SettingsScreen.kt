@@ -98,6 +98,7 @@ fun SettingsScreen(
     onOpenReaderTest: () -> Unit,
     onOpenUpgrade: () -> Unit,
     onOpenPermissions: () -> Unit,
+    onOpenHowItWorks: () -> Unit,
     viewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.Factory),
 ) {
     val isPro by viewModel.isPro.collectAsStateWithLifecycle()
@@ -159,6 +160,7 @@ fun SettingsScreen(
             if (commission != null) {
                 item { CommissionSettingsCard(percents = commission, onSave = viewModel::saveCommission) }
             }
+            item { EntryCard(titleRes = R.string.how_title, onClick = onOpenHowItWorks) }
             item { LanguageCard() }
             item {
                 RideAlertsCard(
@@ -193,7 +195,7 @@ fun SettingsScreen(
                     onOpenUpgrade = onOpenUpgrade,
                 )
             }
-            item { PermissionsEntryCard(onClick = onOpenPermissions) }
+            item { EntryCard(titleRes = R.string.perm_title, onClick = onOpenPermissions) }
             if (ReaderDiagnostics.enabled) {
                 item { ReaderTestEntryCard(onClick = onOpenReaderTest) }
             }
@@ -507,7 +509,7 @@ private fun AutoDetectVehicleCard(checked: Boolean, enabled: Boolean, onCheckedC
 /** Opens the screen that explains every permission (and links to the privacy policy). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun PermissionsEntryCard(onClick: () -> Unit) {
+private fun EntryCard(titleRes: Int, onClick: () -> Unit) {
     Card(
         onClick = onClick,
         shape = RoundedCornerShape(20.dp),
@@ -516,7 +518,7 @@ private fun PermissionsEntryCard(onClick: () -> Unit) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(20.dp)) {
             Text(
-                stringResource(R.string.perm_title),
+                stringResource(titleRes),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.weight(1f),
             )

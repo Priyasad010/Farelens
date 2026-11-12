@@ -38,6 +38,58 @@ class FareCalculatorTest {
     }
 
     @Test
+    fun `each platform uses its own commission rate`() {
+        val profile = tuk.copy(pickmeCommissionRate = 0.20, uberCommissionRate = 0.25)
+        val pickme = FareCalculator.calculateRideProfit(1_000.0, 10.0, 0.0, profile, RidePlatform.PICKME)
+        val uber = FareCalculator.calculateRideProfit(1_000.0, 10.0, 0.0, profile, RidePlatform.UBER)
+        assertEquals(800.0, pickme.driverEarnings, 0.001)
+        assertEquals(750.0, uber.driverEarnings, 0.001)
+    }
+
+    @Test
+    fun `zero commission keeps the whole fare`() {
+        val profile = tuk.copy(uberCommissionRate = 0.0)
+        val r = FareCalculator.calculateRideProfit(500.0, 5.0, 0.0, profile, RidePlatform.UBER)
+        assertEquals(500.0, r.driverEarnings, 0.001)
+        assertEquals(420.0, r.profit, 0.001)
+    }
+
+    @Test
+    fun `green and amber limits are inclusive and red is below amber`() {
+        // Green from 60, amber from 40.
+        assertEquals(ProfitabilityLevel.GREEN, FareCalculator.getProfitabilityLevel(60.0, tuk))
+        assertEquals(ProfitabilityLevel.AMBER, FareCalculator.getProfitabilityLevel(59.99, tuk))
+        assertEquals(ProfitabilityLevel.AMBER, FareCalculator.getProfitabilityLevel(40.0, tuk))
+        assertEquals(ProfitabilityLevel.RED, FareCalculator.getProfitabilityLevel(39.99, tuk))
+        assertEquals(ProfitabilityLevel.RED, FareCalculator.getProfitabilityLevel(-5.0, tuk))
+    }
+
+    @Test
+    fun `gross rate per km is the fare over the trip distance only`() {
+        val r = FareCalculator.calculateRideProfit(600.0, 5.0, 4.0, tuk, RidePlatform.PICKME)
+        assertEquals(120.0, r.grossRatePerKm, 0.001)
+        assertEquals(9.0, r.totalKm, 0.001)
+    }
+
+    @Test
+    fun `bad input is rejected`() {
+        val bad = listOf<() -> Unit>(
+            { FareCalculator.calculateRideProfit(600.0, 0.0, 1.0, tuk, RidePlatform.PICKME) },
+            { FareCalculator.calculateRideProfit(-1.0, 5.0, 1.0, tuk, RidePlatform.PICKME) },
+            { FareCalculator.calculateRideProfit(600.0, 5.0, -1.0, tuk, RidePlatform.PICKME) },
+            { FareCalculator.calculateRideProfit(Double.NaN, 5.0, 1.0, tuk, RidePlatform.PICKME) },
+        )
+        bad.forEach { call ->
+            try {
+                call()
+                org.junit.Assert.fail("expected IllegalArgumentException")
+            } catch (_: IllegalArgumentException) {
+                // expected
+            }
+        }
+    }
+
+    @Test
     fun `no pickup matches the trip-only figure`() {
         val withPickupZero = FareCalculator.calculateRideProfit(600.0, 5.0, 0.0, tuk, RidePlatform.PICKME)
         val tripOnly = FareCalculator.calculateNetProfitPerKm(600.0, 5.0, tuk, RidePlatform.PICKME)
