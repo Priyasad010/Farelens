@@ -1,4 +1,6 @@
-# RideProfit
+# FareLens
+
+> Formerly "RideProfit". The code, the Android package (`com.rideprofitanalyzer`), the Vercel project (`rideprofit-api`) and the APK file name (`rideprofit.apk`) keep the old name on purpose: changing the package name would stop installed apps from updating, and changing the URLs would break links already shared.
 
 Android overlay app for PickMe and Uber drivers in Sri Lanka. While a ride request is on screen, a floating card shows
 how profitable it is (profit per km and per hour, colour rated), after commission, running cost and the pickup drive.
@@ -57,12 +59,12 @@ To point the app at a backend on your PC, put `apiBaseUrl=http://10.0.2.2:3000/a
 1. Create a keystore once and keep two backups of it: the file and its password. Without them an installed app can
    never be updated. Put the details in `android/keystore.properties` (git-ignored):
    `storeFile`, `storePassword`, `keyAlias`, `keyPassword`.
-2. Raise `versionCode` and `versionName` in `android/app/build.gradle.kts`.
-3. `./gradlew :app:assembleRelease`, then copy `app/build/outputs/apk/release/app-release.apk` to
-   `backend/public/downloads/rideprofit.apk`.
-4. Commit and push. The APK is then served at `/downloads/rideprofit.apk` on the backend host.
-5. In Vercel (backend project) set `APP_LATEST_VERSION_CODE` (and `APP_LATEST_VERSION_NAME`) so drivers are offered the
-   update. Raise `APP_MIN_VERSION_CODE` only to force everyone onto the new version. Redeploy after changing env vars.
+2. From the repository root run `.\scripts\release.ps1 -VersionName 0.2.0`. It raises `versionCode`, runs the tests,
+   builds the signed APK, copies it to `backend/public/downloads/rideprofit.apk` and writes `backend/src/releaseInfo.ts`.
+3. Commit on `dev`, wait for CI, merge into `main`. The push deploys the APK and the update notice together: every
+   installed app that is older then shows "A new version is available" and opens the download link. Android never
+   installs a sideloaded app silently, so the driver taps Install once. Nothing has to be changed in Vercel.
+4. Raise `APP_MIN_VERSION_CODE` in Vercel (and redeploy) only to force everyone onto the new version.
 
 ## Running the business (admin)
 

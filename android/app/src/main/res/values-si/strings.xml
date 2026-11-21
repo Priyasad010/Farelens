@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- සිංහල (Sinhala). Brand names (PickMe, Uber, RideProfit) and units (LKR, km) stay in English. -->
+<!-- සිංහල (Sinhala). Brand names (PickMe, Uber, FareLens) and units (LKR, km) stay in English. -->
 <resources>
     <!-- Accessibility service -->
-    <string name="accessibility_service_label">RideProfitAnalyzer ගමන් කියවනය</string>
-    <string name="accessibility_service_description">ඔබේ කිලෝමීටරයකට ලාභය තත්‍ය කාලීනව පෙන්වීම සඳහා, PickMe සහ Uber ගමන් ඉල්ලීම්වල පෙන්වන ගාස්තුව සහ ගමන් දුර RideProfitAnalyzer කියවයි. කියවන්නේ PickMe සහ Uber තිර පමණි. පුද්ගලික දත්ත, මුරපද හෝ පණිවිඩ කිසිවක් එකතු නොකෙරේ.</string>
+    <string name="accessibility_service_label">FareLens ගමන් කියවනය</string>
+    <string name="accessibility_service_description">ඔබේ කිලෝමීටරයකට ලාභය තත්‍ය කාලීනව පෙන්වීම සඳහා, PickMe සහ Uber ගමන් ඉල්ලීම්වල පෙන්වන ගාස්තුව සහ ගමන් දුර FareLens කියවයි. කියවන්නේ PickMe සහ Uber තිර පමණි. පුද්ගලික දත්ත, මුරපද හෝ පණිවිඩ කිසිවක් එකතු නොකෙරේ.</string>
 
     <!-- Overlay foreground service -->
 
     <!-- Notification channel -->
     <string name="notification_channel_name">ලාභ කාඩ්පත</string>
     <string name="notification_channel_description">ලාභ/km කාඩ්පත ක්‍රියාත්මක වන විට පෙන්වයි.</string>
-    <string name="notification_overlay_title">RideProfit ක්‍රියාත්මකයි</string>
+    <string name="notification_overlay_title">FareLens ක්‍රියාත්මකයි</string>
     <string name="notification_overlay_text">PickMe සහ Uber ගමන් ඉල්ලීම් බලාගෙන සිටී.</string>
     <string name="notification_action_stop">නවත්වන්න</string>
 
@@ -19,7 +19,7 @@
     <string name="overlay_waiting">ගමනක් එනතුරු…</string>
     <string name="overlay_waiting_hint">PickMe හෝ Uber විවෘත කර online වන්න</string>
     <string name="overlay_no_profile">වාහනයක් තෝරා නැත</string>
-    <string name="overlay_no_profile_hint">RideProfit තුළ ඔබේ වාහනය තෝරන්න</string>
+    <string name="overlay_no_profile_hint">FareLens තුළ ඔබේ වාහනය තෝරන්න</string>
     <string name="overlay_net_caption">ධාවනය කරන km එකකට LKR</string>
     <string name="overlay_net_caption_with_pickup">ධාවනය කරන km එකකට LKR · පිකප් ඇතුළුව</string>
     <string name="overlay_trip_label">ගමන</string>
@@ -55,7 +55,7 @@
     <string name="setup_title">සැකසුම අවසන් කරන්න</string>
     <!-- %1$d done, %2$d total: "3 න් 1" -->
     <string name="setup_progress">%2$d න් %1$d</string>
-    <string name="setup_reader_desc">ගමන් ඉල්ලීම්වල ගාස්තුව සහ දුර කියවීමට RideProfit හට ඉඩ දෙයි.</string>
+    <string name="setup_reader_desc">ගමන් ඉල්ලීම්වල ගාස්තුව සහ දුර කියවීමට FareLens හට ඉඩ දෙයි.</string>
     <string name="setup_vehicle_title">ඔබේ වාහනය තෝරන්න</string>
     <string name="setup_vehicle_desc">හොඳ ගමනක් කුමක්දැයි තීරණය වන්නේ ඔබේ ධාවන වියදම අනුවයි.</string>
 
@@ -222,7 +222,7 @@
     <string name="upgrade_copy">Copy</string>
     <string name="upgrade_copied">Copy වුණා</string>
     <string name="upgrade_send_receipt">Receipt එක WhatsApp කරන්න</string>
-    <string name="upgrade_whatsapp_message">ආයුබෝවන්, මම RideProfit Pro සඳහා %1$s ගෙව්වා (%2$s). Reference: %3$s. Receipt එක අමුණා ඇත.</string>
+    <string name="upgrade_whatsapp_message">ආයුබෝවන්, මම FareLens Pro සඳහා %1$s ගෙව්වා (%2$s). Reference: %3$s. Receipt එක අමුණා ඇත.</string>
     <string name="upgrade_no_whatsapp">WhatsApp අංකය තවම සකසා නැහැ.</string>
     <string name="upgrade_whatsapp_missing_app">WhatsApp විවෘත කරන්න බැරි වුණා.</string>
     <string name="upgrade_payment_unavailable">ගෙවීම් විස්තර තවම නැහැ. Internet එකට සම්බන්ධ වෙලා refresh කරන්න.</string>
@@ -340,11 +340,11 @@
     <string name="update_required_title">යාවත්කාලීන කිරීම අවශ්‍යයි</string>
     <string name="update_available_title">යාවත්කාලීන කිරීමක් ඇත</string>
     <string name="update_required_text">මෙම අනුවාදය තවදුරටත් ක්‍රියා කිරීමට නොහැකි තරම් පැරණියි. ඉදිරියට යාමට කරුණාකර %1$s අනුවාදය බාගන්න.</string>
-    <string name="update_available_text">RideProfit හි නව අනුවාදයක් (%1$s) ඇත.</string>
+    <string name="update_available_text">FareLens හි නව අනුවාදයක් (%1$s) ඇත.</string>
     <string name="update_download">බාගන්න</string>
     <string name="update_later">පසුව</string>
-    <string name="perm_title">RideProfit ට මෙම අවසර අවශ්‍ය ඇයි</string>
-    <string name="perm_intro">ride request කියවීමටත්, ඒවා මත කාඩ්පතක් පෙන්වීමටත් Android අවසර දුන්නොත් පමණක් RideProfit ක්‍රියා කරයි. එක් එක් අවසරය කුමකටදැයි මෙහි හරියටම දැක්වේ.</string>
+    <string name="perm_title">FareLens ට මෙම අවසර අවශ්‍ය ඇයි</string>
+    <string name="perm_intro">ride request කියවීමටත්, ඒවා මත කාඩ්පතක් පෙන්වීමටත් Android අවසර දුන්නොත් පමණක් FareLens ක්‍රියා කරයි. එක් එක් අවසරය කුමකටදැයි මෙහි හරියටම දැක්වේ.</string>
     <string name="perm_accessibility_title">Accessibility සේවාව</string>
     <string name="perm_accessibility_reads">කියවන දේ: PickMe සහ Uber රියදුරු යෙදුම් පමණි, ඒවායේ ride request එකක ඇති ඉලක්කම් පමණි: ගාස්තුව, ගමන් දුර, pickup දුර සහ ගමන් කාලය.</string>
     <string name="perm_accessibility_not_reads">නොකියවන දේ: වෙනත් යෙදුම්, මුරපද, පණිවිඩ, මගියාගේ නම් හෝ දුරකථන අංක. තිරයේ අන්තර්ගතය කිසිවිටක උඩුගත නොකෙරේ.</string>
@@ -399,10 +399,10 @@
     <string name="export_text">තිරයේ ඇති කාලයේ ride සහ වියදම් WhatsApp, email හෝ Drive වෙත යවන්න. ගොනුව Excel සහ Google Sheets වල විවෘත වේ.</string>
     <string name="export_button">වාර්තාව බෙදාගන්න</string>
     <string name="export_failed">වාර්තාව සෑදිය නොහැකි විය. කරුණාකර නැවත උත්සාහ කරන්න.</string>
-    <string name="export_subject">RideProfit වාර්තාව</string>
+    <string name="export_subject">FareLens වාර්තාව</string>
     <string name="weekly_channel_name">සතිපතා සාරාංශය</string>
     <string name="weekly_channel_description">ඔබේ පසුගිය සතියේ සාරාංශයක් සඳුදා උදේ</string>
-    <string name="weekly_title">RideProfit හි ඔබේ සතිය</string>
+    <string name="weekly_title">FareLens හි ඔබේ සතිය</string>
     <string name="weekly_text_taken">ඔබ ride %1$d ක් ගෙන ආසන්න වශයෙන් රු. %2$s ක ලාභයක් ලැබුවා.</string>
     <string name="weekly_text_best">ඔබ ride %1$d ක් ගෙන ආසන්න වශයෙන් රු. %2$s ක ලාභයක් ලැබුවා. හොඳම දවස: %3$s (රු. %4$s).</string>
     <string name="weekly_text_untaken">පසුගිය සතියේ ඔබ ride request %1$d ක් ඇගයුවා. ඔබේ ලාභය බැලීමට ඔබ ගත් ride ලකුණු කරන්න.</string>

@@ -6,7 +6,7 @@ import { startFuelPriceScheduler } from './fuel/scheduler';
 const app = createApp();
 
 const server = app.listen(config.PORT, () => {
-  console.log(`RideProfitAnalyzer API listening on http://localhost:${config.PORT} (${config.NODE_ENV})`);
+  console.log(`FareLens API listening on http://localhost:${config.PORT} (${config.NODE_ENV})`);
   startFuelPriceScheduler();
 });
 

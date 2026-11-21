@@ -227,7 +227,7 @@ private fun buildReport(
     recent: List<ReaderSnapshotLog>,
     eventCounts: Map<String, Int>,
 ): String = buildString {
-    appendLine("RideProfit reader report")
+    appendLine("FareLens reader report")
     appendLine("Apps seen: " + eventCounts.entries.joinToString { "${it.key} (${it.value})" })
     fun section(title: String, entries: List<ReaderSnapshotLog>) {
         appendLine()

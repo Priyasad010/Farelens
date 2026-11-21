@@ -40,7 +40,7 @@ export function middleware(request: NextRequest) {
 
   return new NextResponse('Authentication required', {
     status: 401,
-    headers: { 'WWW-Authenticate': 'Basic realm="RideProfit Dashboard", charset="UTF-8"' },
+    headers: { 'WWW-Authenticate': 'Basic realm="FareLens Dashboard", charset="UTF-8"' },
   });
 }
 

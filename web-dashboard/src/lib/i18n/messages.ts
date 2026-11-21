@@ -82,7 +82,7 @@ const en = {
   'grant.whatsapp': 'Send WhatsApp message',
   'grant.another': 'Add another payment',
   'grant.waMessage':
-    'Hello {name}, your payment was received, thank you! RideProfit Pro is active until {date}. Open the Home screen in the app and pull to refresh.',
+    'Hello {name}, your payment was received, thank you! FareLens Pro is active until {date}. Open the Home screen in the app and pull to refresh.',
   'grant.err.confirm': 'Please confirm the money reached your bank account (tick the box).',
   'grant.err.plan': 'Choose a plan.',
   'grant.err.form': 'Please reopen the form.',
@@ -120,7 +120,7 @@ const en = {
   'drivers.key.whatsapp': 'Send on WhatsApp',
   'drivers.key.dismiss': 'Done',
   'drivers.key.waMessage':
-    'Hello {name}, your RideProfit API key is: {key}\nIn the app go to Settings and paste it into the API key field. Do not share it with anyone.',
+    'Hello {name}, your FareLens API key is: {key}\nIn the app go to Settings and paste it into the API key field. Do not share it with anyone.',
 
   'common.loadError': 'Could not load data',
   'dash.title': 'Dashboard',
@@ -272,7 +272,7 @@ const si: Dict = {
   'grant.whatsapp': 'WhatsApp පණිවිඩය යවන්න',
   'grant.another': 'තව ගෙවීමක් එකතු කරන්න',
   'grant.waMessage':
-    'ආයුබෝවන් {name}, ඔබේ ගෙවීම ලැබුණා, ස්තූතියි! RideProfit Pro {date} දක්වා සක්‍රීයයි. App එකේ Home screen එකට ගිහින් refresh කරන්න.',
+    'ආයුබෝවන් {name}, ඔබේ ගෙවීම ලැබුණා, ස්තූතියි! FareLens Pro {date} දක්වා සක්‍රීයයි. App එකේ Home screen එකට ගිහින් refresh කරන්න.',
   'grant.err.confirm': 'බැංකු ගිණුමට සල්ලි ආපු බව තහවුරු කරන්න (tick කරන්න).',
   'grant.err.plan': 'Plan එකක් තෝරන්න.',
   'grant.err.form': 'Form එක නැවත open කරන්න.',
@@ -311,7 +311,7 @@ const si: Dict = {
   'drivers.key.whatsapp': 'WhatsApp එකෙන් යවන්න',
   'drivers.key.dismiss': 'ඉවරයි',
   'drivers.key.waMessage':
-    'ආයුබෝවන් {name}, ඔබේ RideProfit API key එක: {key}\nApp එකේ Settings වලට ගිහින් API key කොටුවට මේක paste කරන්න. මේක වෙන කාටවත් දෙන්න එපා.',
+    'ආයුබෝවන් {name}, ඔබේ FareLens API key එක: {key}\nApp එකේ Settings වලට ගිහින් API key කොටුවට මේක paste කරන්න. මේක වෙන කාටවත් දෙන්න එපා.',
 
   'common.loadError': 'දත්ත පූරණය කළ නොහැකි විය',
   'dash.title': 'Dashboard',
@@ -460,7 +460,7 @@ const ta: Dict = {
   'grant.whatsapp': 'WhatsApp செய்தி அனுப்பு',
   'grant.another': 'மற்றொரு கொடுப்பனவைச் சேர்',
   'grant.waMessage':
-    'வணக்கம் {name}, உங்கள் கொடுப்பனவு கிடைத்தது, நன்றி! RideProfit Pro {date} வரை செயலில் உள்ளது. செயலியின் முகப்புத் திரைக்குச் சென்று refresh செய்யவும்.',
+    'வணக்கம் {name}, உங்கள் கொடுப்பனவு கிடைத்தது, நன்றி! FareLens Pro {date} வரை செயலில் உள்ளது. செயலியின் முகப்புத் திரைக்குச் சென்று refresh செய்யவும்.',
   'grant.err.confirm': 'பணம் உங்கள் வங்கிக் கணக்கில் வந்ததை உறுதிப்படுத்தவும் (பெட்டியைத் தேர்வு செய்யவும்).',
   'grant.err.plan': 'ஒரு திட்டத்தைத் தேர்ந்தெடுக்கவும்.',
   'grant.err.form': 'படிவத்தை மீண்டும் திறக்கவும்.',
@@ -499,7 +499,7 @@ const ta: Dict = {
   'drivers.key.whatsapp': 'WhatsApp-இல் அனுப்பு',
   'drivers.key.dismiss': 'முடிந்தது',
   'drivers.key.waMessage':
-    'வணக்கம் {name}, உங்கள் RideProfit API key: {key}\nசெயலியில் Settings-க்குச் சென்று API key பெட்டியில் இதை paste செய்யவும். இதை வேறு யாருடனும் பகிர வேண்டாம்.',
+    'வணக்கம் {name}, உங்கள் FareLens API key: {key}\nசெயலியில் Settings-க்குச் சென்று API key பெட்டியில் இதை paste செய்யவும். இதை வேறு யாருடனும் பகிர வேண்டாம்.',
 
   'common.loadError': 'தரவை ஏற்ற முடியவில்லை',
   'dash.title': 'Dashboard',

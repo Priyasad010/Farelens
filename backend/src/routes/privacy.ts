@@ -24,15 +24,15 @@ const LABELS: Record<Lang, string> = { en: 'English', si: 'සිංහල', ta:
 
 const PAGES: Record<Lang, Page> = {
   en: {
-    title: 'RideProfit Privacy Policy',
+    title: 'FareLens Privacy Policy',
     updated: `Last updated: ${UPDATED}`,
     intro:
-      'RideProfit is an Android app that shows PickMe and Uber drivers in Sri Lanka how profitable a ride request is. This page explains what the app reads, what it stores and what leaves your phone.',
+      'FareLens is an Android app that shows PickMe and Uber drivers in Sri Lanka how profitable a ride request is. This page explains what the app reads, what it stores and what leaves your phone.',
     sections: [
       {
         h: 'What the app reads on your phone',
         p: [
-          'RideProfit uses the Android Accessibility Service only to read the ride-request screens of the PickMe and Uber driver apps. It looks for numbers: the fare, the trip distance, the pickup distance and the trip time.',
+          'FareLens uses the Android Accessibility Service only to read the ride-request screens of the PickMe and Uber driver apps. It looks for numbers: the fare, the trip distance, the pickup distance and the trip time.',
           'It does not read any other app, and it does not read passwords, messages, passenger names or phone numbers. It never taps, swipes or accepts a ride for you.',
         ],
       },
@@ -78,15 +78,15 @@ const PAGES: Record<Lang, Page> = {
     contactLine: 'Contact (WhatsApp):',
   },
   si: {
-    title: 'RideProfit පෞද්ගලිකත්ව ප්‍රතිපත්තිය',
+    title: 'FareLens පෞද්ගලිකත්ව ප්‍රතිපත්තිය',
     updated: `අවසන් යාවත්කාලීන කළේ: ${UPDATED}`,
     intro:
-      'RideProfit යනු ශ්‍රී ලංකාවේ PickMe සහ Uber රියදුරන්ට ride එකක් කොතරම් ලාභදායීදැයි පෙන්වන Android යෙදුමකි. යෙදුම කියවන්නේ කුමක්ද, ගබඩා කරන්නේ කුමක්ද, ඔබේ දුරකථනයෙන් පිටතට යන්නේ කුමක්ද යන්න මෙම පිටුවෙන් පැහැදිලි කරයි.',
+      'FareLens යනු ශ්‍රී ලංකාවේ PickMe සහ Uber රියදුරන්ට ride එකක් කොතරම් ලාභදායීදැයි පෙන්වන Android යෙදුමකි. යෙදුම කියවන්නේ කුමක්ද, ගබඩා කරන්නේ කුමක්ද, ඔබේ දුරකථනයෙන් පිටතට යන්නේ කුමක්ද යන්න මෙම පිටුවෙන් පැහැදිලි කරයි.',
     sections: [
       {
         h: 'ඔබේ දුරකථනයේ යෙදුම කියවන දේ',
         p: [
-          'RideProfit Android Accessibility Service එක භාවිත කරන්නේ PickMe සහ Uber රියදුරු යෙදුම්වල ride request තිරයන් කියවීමට පමණි. එය සොයන්නේ ඉලක්කම් පමණි: ගාස්තුව, ගමන් දුර, pickup දුර සහ ගමන් කාලය.',
+          'FareLens Android Accessibility Service එක භාවිත කරන්නේ PickMe සහ Uber රියදුරු යෙදුම්වල ride request තිරයන් කියවීමට පමණි. එය සොයන්නේ ඉලක්කම් පමණි: ගාස්තුව, ගමන් දුර, pickup දුර සහ ගමන් කාලය.',
           'වෙනත් කිසිදු යෙදුමක් එය කියවන්නේ නැත. මුරපද, පණිවිඩ, මගියාගේ නම් හෝ දුරකථන අංක කියවන්නේද නැත. එය ඔබ වෙනුවෙන් ස්පර්ශ කිරීමක්, swipe කිරීමක් හෝ ride එකක් භාර ගැනීමක් කිසිදා නොකරයි.',
         ],
       },
@@ -132,15 +132,15 @@ const PAGES: Record<Lang, Page> = {
     contactLine: 'සම්බන්ධ වන්න (WhatsApp):',
   },
   ta: {
-    title: 'RideProfit தனியுரிமைக் கொள்கை',
+    title: 'FareLens தனியுரிமைக் கொள்கை',
     updated: `கடைசியாகப் புதுப்பிக்கப்பட்டது: ${UPDATED}`,
     intro:
-      'RideProfit என்பது இலங்கையில் PickMe மற்றும் Uber ஓட்டுநர்களுக்கு ஒரு சவாரி எவ்வளவு லாபகரமானது என்பதைக் காட்டும் Android செயலி. இந்தச் செயலி எதைப் படிக்கிறது, எதைச் சேமிக்கிறது, உங்கள் தொலைபேசியிலிருந்து எது வெளியே செல்கிறது என்பதை இந்தப் பக்கம் விளக்குகிறது.',
+      'FareLens என்பது இலங்கையில் PickMe மற்றும் Uber ஓட்டுநர்களுக்கு ஒரு சவாரி எவ்வளவு லாபகரமானது என்பதைக் காட்டும் Android செயலி. இந்தச் செயலி எதைப் படிக்கிறது, எதைச் சேமிக்கிறது, உங்கள் தொலைபேசியிலிருந்து எது வெளியே செல்கிறது என்பதை இந்தப் பக்கம் விளக்குகிறது.',
     sections: [
       {
         h: 'உங்கள் தொலைபேசியில் செயலி படிப்பது',
         p: [
-          'PickMe மற்றும் Uber ஓட்டுநர் செயலிகளின் சவாரி கோரிக்கைத் திரைகளைப் படிக்க மட்டுமே RideProfit Android Accessibility Service ஐப் பயன்படுத்துகிறது. அது எண்களை மட்டுமே தேடுகிறது: கட்டணம், பயண தூரம், பிக்அப் தூரம், பயண நேரம்.',
+          'PickMe மற்றும் Uber ஓட்டுநர் செயலிகளின் சவாரி கோரிக்கைத் திரைகளைப் படிக்க மட்டுமே FareLens Android Accessibility Service ஐப் பயன்படுத்துகிறது. அது எண்களை மட்டுமே தேடுகிறது: கட்டணம், பயண தூரம், பிக்அப் தூரம், பயண நேரம்.',
           'வேறு எந்தச் செயலியையும் அது படிக்காது. கடவுச்சொற்கள், செய்திகள், பயணிகளின் பெயர்கள் அல்லது தொலைபேசி எண்களையும் படிக்காது. உங்கள் சார்பாகத் தொடுவது, ஸ்வைப் செய்வது அல்லது சவாரியை ஏற்பது போன்றவற்றை அது ஒருபோதும் செய்யாது.',
         ],
       },

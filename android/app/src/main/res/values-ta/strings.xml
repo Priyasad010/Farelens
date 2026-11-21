@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- தமிழ் (Tamil). Brand names (PickMe, Uber, RideProfit) and units (LKR, km) stay in English. -->
+<!-- தமிழ் (Tamil). Brand names (PickMe, Uber, FareLens) and units (LKR, km) stay in English. -->
 <resources>
     <!-- Accessibility service -->
-    <string name="accessibility_service_label">RideProfitAnalyzer பயண வாசிப்பான்</string>
-    <string name="accessibility_service_description">உங்கள் ஒரு கிலோமீட்டருக்கான லாபத்தை நிகழ்நேரத்தில் காட்ட, PickMe மற்றும் Uber பயணக் கோரிக்கைகளில் காட்டப்படும் கட்டணத்தையும் பயண தூரத்தையும் RideProfitAnalyzer படிக்கிறது. PickMe மற்றும் Uber திரைகள் மட்டுமே படிக்கப்படும். தனிப்பட்ட தரவு, கடவுச்சொற்கள் அல்லது செய்திகள் எதுவும் சேகரிக்கப்படுவதில்லை.</string>
+    <string name="accessibility_service_label">FareLens பயண வாசிப்பான்</string>
+    <string name="accessibility_service_description">உங்கள் ஒரு கிலோமீட்டருக்கான லாபத்தை நிகழ்நேரத்தில் காட்ட, PickMe மற்றும் Uber பயணக் கோரிக்கைகளில் காட்டப்படும் கட்டணத்தையும் பயண தூரத்தையும் FareLens படிக்கிறது. PickMe மற்றும் Uber திரைகள் மட்டுமே படிக்கப்படும். தனிப்பட்ட தரவு, கடவுச்சொற்கள் அல்லது செய்திகள் எதுவும் சேகரிக்கப்படுவதில்லை.</string>
 
     <!-- Overlay foreground service -->
 
     <!-- Notification channel -->
     <string name="notification_channel_name">லாப அட்டை</string>
     <string name="notification_channel_description">லாபம்/km அட்டை இயங்கும்போது காட்டப்படும்.</string>
-    <string name="notification_overlay_title">RideProfit இயங்குகிறது</string>
+    <string name="notification_overlay_title">FareLens இயங்குகிறது</string>
     <string name="notification_overlay_text">PickMe மற்றும் Uber பயணக் கோரிக்கைகளைக் கவனிக்கிறது.</string>
     <string name="notification_action_stop">நிறுத்து</string>
 
@@ -19,7 +19,7 @@
     <string name="overlay_waiting">பயணத்திற்காகக் காத்திருக்கிறது…</string>
     <string name="overlay_waiting_hint">PickMe அல்லது Uber ஐத் திறந்து ஆன்லைனில் செல்லவும்</string>
     <string name="overlay_no_profile">வாகனம் தேர்ந்தெடுக்கப்படவில்லை</string>
-    <string name="overlay_no_profile_hint">RideProfit இல் உங்கள் வாகனத்தைத் தேர்ந்தெடுக்கவும்</string>
+    <string name="overlay_no_profile_hint">FareLens இல் உங்கள் வாகனத்தைத் தேர்ந்தெடுக்கவும்</string>
     <string name="overlay_net_caption">நீங்கள் ஓட்டும் km க்கு LKR</string>
     <string name="overlay_net_caption_with_pickup">நீங்கள் ஓட்டும் km க்கு LKR · பிக்அப் உட்பட</string>
     <string name="overlay_trip_label">பயணம்</string>
@@ -55,7 +55,7 @@
     <string name="setup_title">அமைப்பை முடிக்கவும்</string>
     <!-- %1$d done, %2$d total: "3 இல் 1" -->
     <string name="setup_progress">%2$d இல் %1$d</string>
-    <string name="setup_reader_desc">பயணக் கோரிக்கைகளில் உள்ள கட்டணத்தையும் தூரத்தையும் RideProfit படிக்க அனுமதிக்கிறது.</string>
+    <string name="setup_reader_desc">பயணக் கோரிக்கைகளில் உள்ள கட்டணத்தையும் தூரத்தையும் FareLens படிக்க அனுமதிக்கிறது.</string>
     <string name="setup_vehicle_title">உங்கள் வாகனத்தைத் தேர்ந்தெடுக்கவும்</string>
     <string name="setup_vehicle_desc">நல்ல பயணம் எது என்பதை உங்கள் இயக்கச் செலவே தீர்மானிக்கிறது.</string>
 
@@ -222,7 +222,7 @@
     <string name="upgrade_copy">நகலெடு</string>
     <string name="upgrade_copied">நகலெடுக்கப்பட்டது</string>
     <string name="upgrade_send_receipt">ரசீதை WhatsApp-இல் அனுப்பு</string>
-    <string name="upgrade_whatsapp_message">வணக்கம், RideProfit Pro-வுக்காக %1$s செலுத்தினேன் (%2$s). Reference: %3$s. ரசீது இணைக்கப்பட்டுள்ளது.</string>
+    <string name="upgrade_whatsapp_message">வணக்கம், FareLens Pro-வுக்காக %1$s செலுத்தினேன் (%2$s). Reference: %3$s. ரசீது இணைக்கப்பட்டுள்ளது.</string>
     <string name="upgrade_no_whatsapp">WhatsApp எண் இன்னும் அமைக்கப்படவில்லை.</string>
     <string name="upgrade_whatsapp_missing_app">WhatsApp-ஐத் திறக்க முடியவில்லை.</string>
     <string name="upgrade_payment_unavailable">கொடுப்பனவு விவரங்கள் இன்னும் இல்லை. இணையத்துடன் இணைந்து refresh செய்யவும்.</string>
@@ -340,11 +340,11 @@
     <string name="update_required_title">புதுப்பிப்பு அவசியம்</string>
     <string name="update_available_title">புதுப்பிப்பு உள்ளது</string>
     <string name="update_required_text">இந்த பதிப்பு இனி செயல்படாது. தொடர %1$s பதிப்பைப் பதிவிறக்கவும்.</string>
-    <string name="update_available_text">RideProfit இன் புதிய பதிப்பு (%1$s) கிடைக்கிறது.</string>
+    <string name="update_available_text">FareLens இன் புதிய பதிப்பு (%1$s) கிடைக்கிறது.</string>
     <string name="update_download">பதிவிறக்கு</string>
     <string name="update_later">பின்னர்</string>
-    <string name="perm_title">RideProfit க்கு இந்த அனுமதிகள் ஏன் தேவை</string>
-    <string name="perm_intro">சவாரி கோரிக்கைகளைப் படிக்கவும் அவற்றின் மேல் அட்டையைக் காட்டவும் Android அனுமதித்தால் மட்டுமே RideProfit செயல்படும். ஒவ்வொரு அனுமதியும் எதற்காக என்பது இங்கே சரியாக உள்ளது.</string>
+    <string name="perm_title">FareLens க்கு இந்த அனுமதிகள் ஏன் தேவை</string>
+    <string name="perm_intro">சவாரி கோரிக்கைகளைப் படிக்கவும் அவற்றின் மேல் அட்டையைக் காட்டவும் Android அனுமதித்தால் மட்டுமே FareLens செயல்படும். ஒவ்வொரு அனுமதியும் எதற்காக என்பது இங்கே சரியாக உள்ளது.</string>
     <string name="perm_accessibility_title">Accessibility சேவை</string>
     <string name="perm_accessibility_reads">படிப்பது: PickMe மற்றும் Uber ஓட்டுநர் செயலிகளை மட்டும், அவற்றில் சவாரி கோரிக்கையில் உள்ள எண்களை மட்டும்: கட்டணம், பயண தூரம், பிக்அப் தூரம், பயண நேரம்.</string>
     <string name="perm_accessibility_not_reads">படிக்காதது: வேறு செயலிகள், கடவுச்சொற்கள், செய்திகள், பயணிகளின் பெயர்கள் அல்லது தொலைபேசி எண்கள். திரை உள்ளடக்கம் ஒருபோதும் பதிவேற்றப்படாது.</string>
@@ -399,10 +399,10 @@
     <string name="export_text">திரையில் உள்ள காலத்தின் சவாரிகள் மற்றும் செலவுகளை WhatsApp, மின்னஞ்சல் அல்லது Drive க்கு அனுப்புங்கள். கோப்பு Excel மற்றும் Google Sheets இல் திறக்கும்.</string>
     <string name="export_button">அறிக்கையைப் பகிர்</string>
     <string name="export_failed">அறிக்கையை உருவாக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.</string>
-    <string name="export_subject">RideProfit அறிக்கை</string>
+    <string name="export_subject">FareLens அறிக்கை</string>
     <string name="weekly_channel_name">வாராந்திர சுருக்கம்</string>
     <string name="weekly_channel_description">கடந்த வாரத்தின் சுருக்கம், திங்கள் காலையில்</string>
-    <string name="weekly_title">RideProfit இல் உங்கள் வாரம்</string>
+    <string name="weekly_title">FareLens இல் உங்கள் வாரம்</string>
     <string name="weekly_text_taken">நீங்கள் %1$d சவாரிகளை ஏற்று சுமார் ரூ. %2$s லாபம் பெற்றீர்கள்.</string>
     <string name="weekly_text_best">நீங்கள் %1$d சவாரிகளை ஏற்று சுமார் ரூ. %2$s லாபம் பெற்றீர்கள். சிறந்த நாள்: %3$s (ரூ. %4$s).</string>
     <string name="weekly_text_untaken">கடந்த வாரம் %1$d சவாரி கோரிக்கைகளை மதிப்பிட்டீர்கள். உங்கள் லாபத்தைப் பார்க்க நீங்கள் ஏற்ற சவாரிகளைக் குறியிடுங்கள்.</string>

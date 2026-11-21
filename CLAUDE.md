@@ -1,4 +1,9 @@
-# RideProfitAnalyzer
+# FareLens (code name: RideProfitAnalyzer)
+
+Product name: **FareLens** (renamed from RideProfit, Nov 2026; only the visible name changed). The Android package
+`com.rideprofitanalyzer`, class names, the Vercel project `rideprofit-api` and the APK file name `rideprofit.apk` keep the
+old name on purpose: a new package name would stop installed apps from updating and the URLs are already shared.
+The launcher icon is the profit gauge (`ic_launcher_*` drawables).
 
 ## Project Goal
 Android Native (Kotlin) + Web Dashboard.

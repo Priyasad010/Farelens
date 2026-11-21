@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">RideProfitAnalyzer</string>
+    <string name="app_name" translatable="false">FareLens</string>
 
     <!-- Accessibility service -->
-    <string name="accessibility_service_label">RideProfitAnalyzer Ride Reader</string>
-    <string name="accessibility_service_description">Reads the fare and trip distance shown on PickMe and Uber ride requests so RideProfitAnalyzer can display your profit per kilometre in real time. Only PickMe and Uber screens are read. No personal data, passwords, or messages are collected.</string>
+    <string name="accessibility_service_label">FareLens Ride Reader</string>
+    <string name="accessibility_service_description">Reads the fare and trip distance shown on PickMe and Uber ride requests so FareLens can display your profit per kilometre in real time. Only PickMe and Uber screens are read. No personal data, passwords, or messages are collected.</string>
 
     <!-- Overlay foreground service -->
     <string name="fgs_special_use_reason" translatable="false">Displays a floating overlay with real-time profit per kilometre on top of ride-hailing driver apps.</string>
@@ -12,7 +12,7 @@
     <!-- Notification channel -->
     <string name="notification_channel_name">Profit overlay</string>
     <string name="notification_channel_description">Shows while the profit/km overlay is active.</string>
-    <string name="notification_overlay_title">RideProfitAnalyzer is active</string>
+    <string name="notification_overlay_title">FareLens is active</string>
     <string name="notification_overlay_text">Watching for PickMe and Uber ride requests.</string>
     <string name="notification_action_stop">Stop</string>
 
@@ -21,7 +21,7 @@
     <string name="overlay_waiting">Waiting for ride…</string>
     <string name="overlay_waiting_hint">Open PickMe or Uber and go online</string>
     <string name="overlay_no_profile">No active vehicle</string>
-    <string name="overlay_no_profile_hint">Choose your vehicle in RideProfit</string>
+    <string name="overlay_no_profile_hint">Choose your vehicle in FareLens</string>
     <string name="overlay_net_caption">LKR/km you drive</string>
     <string name="overlay_net_caption_with_pickup">LKR/km you drive · incl. pickup</string>
     <string name="overlay_trip_label">Trip</string>
@@ -29,7 +29,7 @@
     <string name="overlay_profit_label">Profit LKR</string>
 
     <!-- Brand -->
-    <string name="brand_name" translatable="false">RideProfit</string>
+    <string name="brand_name" translatable="false">FareLens</string>
 
     <!-- Common -->
     <string name="action_allow">Allow</string>
@@ -61,7 +61,7 @@
     <string name="setup_title">Finish setup</string>
     <!-- %1$d done, %2$d total -->
     <string name="setup_progress">%1$d of %2$d</string>
-    <string name="setup_reader_desc">Lets RideProfit read the fare and distance on ride requests.</string>
+    <string name="setup_reader_desc">Lets FareLens read the fare and distance on ride requests.</string>
     <string name="setup_vehicle_title">Choose your vehicle</string>
     <string name="setup_vehicle_desc">Your running cost decides what counts as a good ride.</string>
 
@@ -158,7 +158,7 @@
     <!-- Ride reader test (debug builds) -->
     <string name="reader_test_title" translatable="false">Ride reader test</string>
     <string name="reader_test_entry_desc" translatable="false">See what the app reads from PickMe and Uber, and copy it for calibration.</string>
-    <string name="reader_test_instructions" translatable="false">1. Go live in RideProfit.\n2. Open PickMe Driver and go online.\n3. When a ride request appears, wait 3 seconds.\n4. Come back here and tap Copy, then send the text.\n\nBefore sending, delete passenger names, phone numbers and addresses.</string>
+    <string name="reader_test_instructions" translatable="false">1. Go live in FareLens.\n2. Open PickMe Driver and go online.\n3. When a ride request appears, wait 3 seconds.\n4. Come back here and tap Copy, then send the text.\n\nBefore sending, delete passenger names, phone numbers and addresses.</string>
     <string name="reader_test_apps_seen" translatable="false">Apps the reader can see</string>
     <string name="reader_test_apps_none" translatable="false">Nothing yet. Check that Ride reader is on in Accessibility settings, then open PickMe.</string>
     <string name="reader_test_copy" translatable="false">Copy all</string>
@@ -254,7 +254,7 @@
     <string name="upgrade_copied">Copied</string>
     <string name="upgrade_send_receipt">Send receipt on WhatsApp</string>
     <!-- %1$s = amount, %2$s = plan name, %3$s = reference code -->
-    <string name="upgrade_whatsapp_message">Hello, I paid %1$s for RideProfit Pro (%2$s). Reference: %3$s. The receipt is attached.</string>
+    <string name="upgrade_whatsapp_message">Hello, I paid %1$s for FareLens Pro (%2$s). Reference: %3$s. The receipt is attached.</string>
     <string name="upgrade_no_whatsapp">The WhatsApp number isn\'t set up yet.</string>
     <string name="upgrade_whatsapp_missing_app">Couldn\'t open WhatsApp.</string>
     <string name="upgrade_payment_unavailable">Payment details aren\'t available yet. Connect to the internet and refresh.</string>
@@ -381,11 +381,11 @@
     <string name="update_required_title">Update required</string>
     <string name="update_available_title">Update available</string>
     <string name="update_required_text">This version is too old to work any more. Please download version %1$s to continue.</string>
-    <string name="update_available_text">A new version (%1$s) of RideProfit is available.</string>
+    <string name="update_available_text">A new version (%1$s) of FareLens is available.</string>
     <string name="update_download">Download</string>
     <string name="update_later">Later</string>
-    <string name="perm_title">Why RideProfit needs these permissions</string>
-    <string name="perm_intro">RideProfit only works if Android lets it read ride requests and show a card on top of them. Here is exactly what each permission is for.</string>
+    <string name="perm_title">Why FareLens needs these permissions</string>
+    <string name="perm_intro">FareLens only works if Android lets it read ride requests and show a card on top of them. Here is exactly what each permission is for.</string>
     <string name="perm_accessibility_title">Accessibility service</string>
     <string name="perm_accessibility_reads">What it reads: only the PickMe and Uber driver apps, and only the numbers on a ride request: fare, trip distance, pickup distance and trip time.</string>
     <string name="perm_accessibility_not_reads">What it does not read: any other app, passwords, messages, passenger names or phone numbers. Screen contents are never uploaded.</string>
@@ -440,10 +440,10 @@
     <string name="export_text">Send the rides and expenses of the period on screen to WhatsApp, email or Drive. The file opens in Excel and Google Sheets.</string>
     <string name="export_button">Share report</string>
     <string name="export_failed">Could not create the report. Please try again.</string>
-    <string name="export_subject">RideProfit report</string>
+    <string name="export_subject">FareLens report</string>
     <string name="weekly_channel_name">Weekly summary</string>
     <string name="weekly_channel_description">A Monday-morning summary of your last week</string>
-    <string name="weekly_title">Your week on RideProfit</string>
+    <string name="weekly_title">Your week on FareLens</string>
     <string name="weekly_text_taken">You took %1$d rides for about Rs. %2$s profit.</string>
     <string name="weekly_text_best">You took %1$d rides for about Rs. %2$s profit. Best day: %3$s (Rs. %4$s).</string>
     <string name="weekly_text_untaken">You rated %1$d ride requests last week. Tick the rides you took to see your profit.</string>

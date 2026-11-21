@@ -6,7 +6,7 @@ import { getLang } from '@/lib/i18n/server';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'RideProfit Dashboard',
+  title: 'FareLens Dashboard',
   description: 'Trip profitability for PickMe and Uber drivers',
 };
 
@@ -18,7 +18,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <I18nProvider lang={lang}>
           <header className="border-b border-border bg-surface">
             <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-              <span className="text-base font-semibold">RideProfit Dashboard</span>
+              <span className="text-base font-semibold">FareLens Dashboard</span>
               <Nav />
               <LangSwitcher />
             </div>

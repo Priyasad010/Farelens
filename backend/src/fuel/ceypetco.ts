@@ -53,7 +53,7 @@ export async function fetchCeypetcoPrices(): Promise<FuelPriceSet> {
   let body: unknown;
   try {
     const res = await fetch(config.CEYPETCO_PRICES_URL, {
-      headers: { Accept: 'application/json', 'User-Agent': 'RideProfitAnalyzer/1.0 (fuel price sync)' },
+      headers: { Accept: 'application/json', 'User-Agent': 'FareLens/1.0 (fuel price sync)' },
       signal: AbortSignal.timeout(15_000),
     });
     if (!res.ok) throw new CeypetcoError(`Ceypetco responded HTTP ${res.status}`);
