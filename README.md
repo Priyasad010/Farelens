@@ -1,5 +1,7 @@
 # FareLens
 
+[![CI](https://github.com/Priyasad010/Farelens/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Priyasad010/Farelens/actions/workflows/ci.yml)
+
 > Formerly "RideProfit". The code, the Android package (`com.rideprofitanalyzer`), the Vercel project (`rideprofit-api`) and the APK file name (`rideprofit.apk`) keep the old name on purpose: changing the package name would stop installed apps from updating, and changing the URLs would break links already shared.
 
 Android overlay app for PickMe and Uber drivers in Sri Lanka. While a ride request is on screen, a floating card shows
