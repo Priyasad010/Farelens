@@ -9,7 +9,8 @@
     "build": "tsc -p tsconfig.json",
     "vercel-build": "prisma generate && prisma migrate deploy",
     "start": "node dist/src/index.js",
-    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.test.json",
+    "test": "vitest run",
     "prisma:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
@@ -34,8 +35,11 @@
     "@types/express": "^5.0.1",
     "@types/jsonwebtoken": "^9.0.9",
     "@types/node": "^22.13.10",
+    "@types/supertest": "^7.2.1",
     "prisma": "^6.5.0",
+    "supertest": "^7.3.2",
     "tsx": "^4.19.3",
-    "typescript": "^5.8.2"
+    "typescript": "^5.8.2",
+    "vitest": "^5.1.2"
   }
 }

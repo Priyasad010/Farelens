@@ -30,11 +30,31 @@ jobs:
         run: ./gradlew :app:assembleRelease --no-daemon
 
   backend:
-    name: Backend type check
+    name: Backend type check and tests
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: backend
+    # A throwaway Postgres for the tests. The same credentials as docker-compose.yml;
+    # the tests create/use the "rideprofit_test" database and never touch anything else.
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: rideprofit
+          POSTGRES_PASSWORD: rideprofit
+          POSTGRES_DB: rideprofit_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U rideprofit -d rideprofit_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://rideprofit:rideprofit@localhost:5432/rideprofit_test?schema=public
+      DATABASE_URL: postgresql://rideprofit:rideprofit@localhost:5432/rideprofit_test?schema=public
+      DIRECT_URL: postgresql://rideprofit:rideprofit@localhost:5432/rideprofit_test?schema=public
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -44,10 +64,11 @@ jobs:
           cache-dependency-path: backend/package-lock.json
       - run: npm ci
       - run: npx prisma generate
-        env:
-          DATABASE_URL: postgresql://user:pass@localhost:5432/db
-          DIRECT_URL: postgresql://user:pass@localhost:5432/db
-      - run: npx tsc --noEmit
+      - run: npm run typecheck
+      - name: Apply database migrations to the test database
+        run: npx prisma migrate deploy
+      - name: Tests
+        run: npm test
 
   dashboard:
     name: Dashboard type check and build
