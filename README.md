@@ -104,6 +104,9 @@ Android: `./gradlew :app:testDebugUnitTest` (see "Run it locally" above).
 - `GET /api/health` answers 200 when the server and the database both respond, and 503 when the database is unreachable.
 - `GET /api/health/live` answers 200 whenever the server is up and never touches the database.
 - Live status page: https://stats.uptimerobot.com/O792DTRmfI (UptimeRobot, checks `/api/health/live` every 5 minutes, email alert on downtime).
+
+  ![UptimeRobot status page: all systems operational](docs/img/status-page.png)
+
 - Point an uptime monitor (UptimeRobot, Better Stack) at `https://rideprofit-api.vercel.app/api/health/live`. Neon's free
   compute suspends when idle and has a monthly hours allowance, and a database check every 5 minutes would keep it awake
   around the clock. Check `/api/health` by hand, or with a second monitor on a slow interval, when you want to test the database.
