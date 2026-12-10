@@ -45,6 +45,7 @@ Dashboard: in web-dashboard/: copy .env.example to .env.local (DASHBOARD_API_KEY
 | 12.1 | Expense tracker (Pro, Room v6 `expenses`): fuel/service/food/fees/other per day, week or month, opened from History. Fuel and service are NOT subtracted from ride profit again (already in the running cost per km); only food, fees and other are | Done, unit tested; not yet run on a device |
 | 12.2 | CSV report (Pro): History > Share a report sends the rides and expenses of the period as UTF-8 CSV via the share sheet (FileProvider, cache only, formulas in notes neutralised) | Done, unit tested; the share sheet is not yet tried on a device |
 | 12.3 | Weekly summary notification (Pro): Monday 08:00, last Mon-Sun rides taken, profit and best day; `WeeklyReport` (pure) + `WeeklyReportWorker` (one-time work that re-queues itself); switch in Settings; skipped when not Pro, off, no notification permission or no rides. Time-zone and Doze timing not yet checked on a device | Done, unit tested |
+| 13 | Backend tests: Vitest + Supertest on a real local Postgres (`backend/test/`, guarded so they cannot touch Neon), 51 tests; CI runs them with a Postgres service container. `GET /api/health/live` (no database) for uptime monitors. `docs/ARCHITECTURE.md` | Done, run locally and in the mutation checks; CI run pending |
 
 Phase 9 has only been compiled and unit-tested (JVM). It has NOT been run on a device: the Room migrations v3->v4->v5,
 the overlay per-hour row, and every new screen still need a phone test.
@@ -56,7 +57,7 @@ in Vercel). The app caches the verdict (`CachedPlan`) and works offline until th
 Deploy the backend BEFORE shipping an APK: an old backend returns no plan, so everyone is Free.
 Hosting: Vercel Hobby + Neon are for testing only; Hobby is non-commercial, so move to Vercel Pro or another host before charging.
 
-Free vs Pro (gated on the phone with `isPro`; the server does NOT enforce it, `POST /api/trips` accepts Free drivers too):
+Free vs Pro (gated on the phone with `isPro`; the server enforces only cloud upload: `POST /api/trips` answers 402 `pro_required` to a Free driver):
 - Free: colour rating on the overlay, one short buzz, one active vehicle profile, today on the History screen, last 7 days
   of rides on Home, tick requests as taken, commission check. Trips stay on the phone (upload starts when Pro).
 - Pro: exact LKR/km and LKR/hour on the overlay, spoken alerts + 3 vibration rhythms, vehicle auto-detect, History for

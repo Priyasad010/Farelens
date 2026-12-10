@@ -12,14 +12,16 @@ There is a free plan and a paid Pro plan (14-day trial, then bank transfer).
 | Backend API | `backend/` | Node.js, Express 5, TypeScript, Prisma, PostgreSQL (Neon), deployed on Vercel |
 | Admin dashboard | `web-dashboard/` | Next.js (App Router), TypeScript, Tailwind CSS, English / Sinhala / Tamil |
 
-`CLAUDE.md` is the project log: phases, the Free/Pro feature matrix, data model facts and build notes. Read it first.
+[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) explains how the pieces fit together (diagram, key decisions, data flow, testing).
+`CLAUDE.md` is the project log: phases, the Free/Pro feature matrix, data model facts and build notes.
 
 ## Branches and releases
 
 - `main` is production. Pushing to `main` deploys the backend to Vercel automatically, so keep it working.
 - Do day-to-day work on `dev`, let CI go green, then merge into `main`.
 - Tag each release: `git tag -a v0.1.0 -m "..."` and `git push origin v0.1.0`.
-- CI (`.github/workflows/ci.yml`) runs the Android unit tests and release build, the backend type check, and the dashboard build.
+- CI (`.github/workflows/ci.yml`) runs the Android unit tests and release build, the backend type check and tests (against a
+  Postgres service container), and the dashboard build.
 
 ## Run it locally
 
@@ -54,6 +56,24 @@ cd android
 To point the app at a backend on your PC, put `apiBaseUrl=http://10.0.2.2:3000/api/` in `android/local.properties`
 (emulator). Release builds refuse a non-https URL.
 
+## Tests
+
+Backend (Vitest + Supertest, against a real PostgreSQL):
+
+```bash
+cd backend
+npm test
+```
+
+- The API tests need a Postgres server on this machine. `docker compose up -d` provides one that works without any setup
+  (user and password `rideprofit`). If you use another local Postgres, put its URL in `backend/.env` as
+  `TEST_DATABASE_URL`. The `rideprofit_test` database and its tables are created automatically on the first run.
+- The tests empty every table before each case. They therefore **refuse to run** unless the database is on this machine and
+  its name contains `test`, so they cannot be pointed at Neon by mistake.
+- `npm run typecheck` checks the source and the tests.
+
+Android: `./gradlew :app:testDebugUnitTest` (see "Run it locally" above).
+
 ## Releasing an APK
 
 1. Create a keystore once and keep two backups of it: the file and its password. Without them an installed app can
@@ -75,6 +95,14 @@ To point the app at a backend on your PC, put `apiBaseUrl=http://10.0.2.2:3000/a
 - Prices, bank details and the WhatsApp number are environment variables on the backend (`PRICE_*`, `BANK_*`,
   `WHATSAPP_NUMBER`). Change them in Vercel and redeploy.
 - The server decides who is Pro. The app only caches the answer until the server-given end date.
+
+## Monitoring
+
+- `GET /api/health` answers 200 when the server and the database both respond, and 503 when the database is unreachable.
+- `GET /api/health/live` answers 200 whenever the server is up and never touches the database.
+- Point an uptime monitor (UptimeRobot, Better Stack) at `https://rideprofit-api.vercel.app/api/health/live`. Neon's free
+  compute suspends when idle and has a monthly hours allowance, and a database check every 5 minutes would keep it awake
+  around the clock. Check `/api/health` by hand, or with a second monitor on a slow interval, when you want to test the database.
 
 ## Things to know
 
