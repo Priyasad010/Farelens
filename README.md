@@ -1,6 +1,7 @@
 # FareLens
 
 [![CI](https://github.com/Priyasad010/Farelens/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Priyasad010/Farelens/actions/workflows/ci.yml)
+[![API status](https://img.shields.io/badge/API%20uptime-status%20page-blue)](https://stats.uptimerobot.com/O792DTRmfI)
 
 > Formerly "RideProfit". The code, the Android package (`com.rideprofitanalyzer`), the Vercel project (`rideprofit-api`) and the APK file name (`rideprofit.apk`) keep the old name on purpose: changing the package name would stop installed apps from updating, and changing the URLs would break links already shared.
 
@@ -102,6 +103,7 @@ Android: `./gradlew :app:testDebugUnitTest` (see "Run it locally" above).
 
 - `GET /api/health` answers 200 when the server and the database both respond, and 503 when the database is unreachable.
 - `GET /api/health/live` answers 200 whenever the server is up and never touches the database.
+- Live status page: https://stats.uptimerobot.com/O792DTRmfI (UptimeRobot, checks `/api/health/live` every 5 minutes, email alert on downtime).
 - Point an uptime monitor (UptimeRobot, Better Stack) at `https://rideprofit-api.vercel.app/api/health/live`. Neon's free
   compute suspends when idle and has a monthly hours allowance, and a database check every 5 minutes would keep it awake
   around the clock. Check `/api/health` by hand, or with a second monitor on a slow interval, when you want to test the database.
