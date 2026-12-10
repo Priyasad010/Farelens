@@ -4,7 +4,14 @@ import { z } from 'zod';
 import { prisma } from '../db';
 import { generateApiKey, hashApiKey } from '../lib/apiKey';
 import { HttpError } from '../lib/httpError';
-import { PLAN_DAYS, computePlanStatus, driverReference, extendedExpiry, planPriceLkr } from '../lib/plan';
+import {
+  PLAN_DAYS,
+  computePlanStatus,
+  driverReference,
+  extendedExpiry,
+  newTrialEnd,
+  planPriceLkr,
+} from '../lib/plan';
 import { getAuth, requireAuth, requireRole } from '../middleware/auth';
 
 export const adminRouter = Router();
@@ -120,7 +127,9 @@ const DriverCreate = z.object({ name: z.string().trim().min(1).max(80) }).strict
 adminRouter.post('/drivers', async (req, res) => {
   const { name } = DriverCreate.parse(req.body);
   const apiKey = generateApiKey();
-  const driver = await prisma.driver.create({ data: { name, apiKeyHash: hashApiKey(apiKey) } });
+  const driver = await prisma.driver.create({
+    data: { name, apiKeyHash: hashApiKey(apiKey), trialEndsAt: newTrialEnd() },
+  });
   res.set('Cache-Control', 'no-store');
   res.status(201).json({ driver: serializeDriver(driver), apiKey });
 });

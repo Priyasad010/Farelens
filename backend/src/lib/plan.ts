@@ -33,6 +33,19 @@ export interface PlanStatus {
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
+/** Length of the free Pro trial every new driver gets. */
+export const TRIAL_DAYS = 14;
+
+/**
+ * When a trial that starts now ends. Set from code on purpose instead of
+ * relying on the column's SQL default: that default is evaluated in the
+ * database session's time zone, so on a server that is not on UTC (such as a
+ * local PostgreSQL in Sri Lanka) the trial came out 5.5 hours too long.
+ */
+export function newTrialEnd(now: Date = new Date()): Date {
+  return new Date(now.getTime() + TRIAL_DAYS * MS_PER_DAY);
+}
+
 /**
  * The only place that decides who is Pro. Always computed on the server from
  * stored timestamps; the app never counts days itself, so changing the phone's
